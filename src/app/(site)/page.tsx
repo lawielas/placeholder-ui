@@ -111,7 +111,7 @@ export default function Home() {
             </div>
 
             <p className="mt-8 font-mono text-xs text-muted">
-              React · TypeScript · Tailwind CSS · MIT
+              React · TypeScript · Tailwind CSS
             </p>
           </div>
 
@@ -219,8 +219,7 @@ export default function Home() {
               <span className="font-serif font-normal text-violet-300 italic">Start owning.</span>
             </h2>
             <p className="mx-auto max-w-lg text-neutral-400">
-              Free and open source under the {siteConfig.license} license. No
-              account, no package, no runtime.
+              Free and open source. No account, no package, no runtime.
             </p>
             <Link
               href="/components"

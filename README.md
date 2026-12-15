@@ -32,7 +32,7 @@ Studio links are shareable: the URL keeps your customizations.
 
 34 components across buttons, cards, forms, navigation, feedback, text and
 backgrounds, including a glassmorphism card, aurora and mesh gradients, a
-starfield, a synthwave retro grid, a 3D tilt card,
+starfield, a grain gradient, a 3D tilt card,
 magnetic button, typewriter, scramble and reveal text, a marquee, accessible tabs, a
 container-query navbar, a floating-label input and a loading button.
 
@@ -78,7 +78,3 @@ src/registry/components/<slug>/
 
 New components are very welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md),
 then run `pnpm component:create my-component --category cards` to start.
-
-## License
-
-[MIT](LICENSE)
