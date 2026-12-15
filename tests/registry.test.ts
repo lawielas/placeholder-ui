@@ -1,0 +1,123 @@
+/**
+ * Contract checks for every registry entry. Adding a component automatically
+ * adds it to these tests, so a broken definition fails CI instead of the studio.
+ */
+import { describe, expect, it } from "vitest";
+
+import { registry } from "@/registry/index.generated";
+import { componentSources } from "@/registry/sources.generated";
+
+import { customizedConfig } from "./helpers";
+
+const entries = Object.entries(registry);
+
+const VALUE_TYPE = {
+  text: "string",
+  color: "string",
+  select: "string",
+  slider: "number",
+  number: "number",
+  boolean: "boolean",
+} as const;
+
+it("registry is not empty", () => {
+  expect(entries.length).toBeGreaterThan(0);
+});
+
+describe.each(entries)("%s", (slug, definition) => {
+  const accepts = (patch: Record<string, unknown>) =>
+    definition.schema.safeParse({ ...definition.defaults, ...patch }).success;
+
+  it("id matches its slug", () => {
+    expect(definition.id).toBe(slug);
+  });
+
+  it("has a generated source whose export matches the component", () => {
+    const source = componentSources[slug];
+    expect(source).toBeDefined();
+    expect(source.exportName).toBe(definition.component.name);
+  });
+
+  it("defaults pass the schema", () => {
+    expect(definition.schema.safeParse(definition.defaults).success).toBe(true);
+  });
+
+  it("presets pass the schema and have unique ids", () => {
+    const ids = definition.presets.map((preset) => preset.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    for (const preset of definition.presets) {
+      expect(accepts(preset.values), `preset "${preset.id}"`).toBe(true);
+    }
+  });
+
+  it("has exactly one control per config key", () => {
+    const controlKeys = definition.controls.map((control) => control.key);
+    expect(new Set(controlKeys).size).toBe(controlKeys.length);
+    expect([...controlKeys].sort()).toEqual(
+      Object.keys(definition.defaults).sort(),
+    );
+  });
+
+  it("control types match default value types", () => {
+    for (const control of definition.controls) {
+      expect(typeof definition.defaults[control.key], control.key).toBe(
+        VALUE_TYPE[control.type],
+      );
+    }
+  });
+
+  it("slider and number ranges match the schema bounds", () => {
+    for (const control of definition.controls) {
+      if (control.type !== "slider" && control.type !== "number") continue;
+
+      expect(accepts({ [control.key]: control.min }), `${control.key} min`).toBe(true);
+      expect(accepts({ [control.key]: control.max }), `${control.key} max`).toBe(true);
+      expect(
+        accepts({ [control.key]: control.min - control.step }),
+        `${control.key} below min`,
+      ).toBe(false);
+      expect(
+        accepts({ [control.key]: control.max + control.step }),
+        `${control.key} above max`,
+      ).toBe(false);
+    }
+  });
+
+  it("select options match the schema", () => {
+    for (const control of definition.controls) {
+      if (control.type !== "select") continue;
+
+      for (const option of control.options) {
+        expect(accepts({ [control.key]: option.value }), option.value).toBe(true);
+      }
+      expect(accepts({ [control.key]: "__not-an-option__" })).toBe(false);
+    }
+  });
+
+  it("visibleWhen points at another control with a valid value", () => {
+    for (const control of definition.controls) {
+      if (!control.visibleWhen) continue;
+
+      const { key, equals } = control.visibleWhen;
+      expect(key).not.toBe(control.key);
+      expect(Object.keys(definition.defaults)).toContain(key);
+      expect(accepts({ [key]: equals })).toBe(true);
+    }
+  });
+
+  it("rejects unknown keys and malformed colors", () => {
+    expect(accepts({ __unknown__: 1 })).toBe(false);
+
+    const color = definition.controls.find((control) => control.type === "color");
+    if (color) {
+      expect(accepts({ [color.key]: "red; background: url(x)" })).toBe(false);
+    }
+  });
+
+  it("accepts a fully customized config", () => {
+    expect(
+      definition.schema.safeParse(customizedConfig(definition)).success,
+    ).toBe(true);
+  });
+});
