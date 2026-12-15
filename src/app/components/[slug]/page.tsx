@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { categoryLabel } from "@/config/categories";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 import { StudioLoader } from "@/studio/studio-loader";
 
@@ -39,7 +40,7 @@ export default async function ComponentPage({
             Components
           </Link>
           <span aria-hidden="true" className="mx-2">/</span>
-          <span className="capitalize">{definition.category}</span>
+          <span>{categoryLabel(definition.category)}</span>
         </nav>
 
         <h1 className="font-display text-4xl font-semibold tracking-tight">

@@ -5,12 +5,23 @@ import { HeroDemo } from "@/components/marketing/hero-demo";
 import { siteConfig } from "@/config/site";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 
+const componentCount = getComponentSlugs().length;
+
 const steps = [
   { title: "Discover", text: "Browse a growing collection of polished React components." },
   { title: "Customize", text: "Tune colors, spacing, type and motion with visual controls." },
   { title: "Preview", text: "See every change live, on light and dark canvases." },
   { title: "Export", text: "Copy clean, formatted TSX or JSX with your values baked in." },
   { title: "Own", text: "Paste it into your app. No package, no lock-in." },
+];
+
+const featuredSlugs = [
+  "spotlight-card",
+  "animated-switch",
+  "stat-card",
+  "shimmer-button",
+  "floating-label-input",
+  "gradient-text",
 ];
 
 const principles = [
@@ -33,7 +44,7 @@ const principles = [
 ];
 
 export default function Home() {
-  const featured = getComponentSlugs().flatMap((slug) => {
+  const featured = featuredSlugs.flatMap((slug) => {
     const entry = getComponent(slug);
     return entry ? [{ slug, definition: entry.definition }] : [];
   });
@@ -121,7 +132,7 @@ export default function Home() {
             </p>
           </div>
           <Link href="/components" className="text-sm font-medium text-accent hover:underline">
-            All components →
+            All {componentCount} components →
           </Link>
         </div>
 

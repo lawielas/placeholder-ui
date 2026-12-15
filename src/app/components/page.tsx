@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
+import {
+  ComponentBrowser,
+  type BrowserItem,
+} from "@/components/common/component-browser";
 import { ComponentCard } from "@/components/common/component-card";
+import { categories, categoryLabel } from "@/config/categories";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 
 export const metadata: Metadata = {
@@ -8,18 +13,35 @@ export const metadata: Metadata = {
   description: "Customize a component, then copy it as TSX or JSX.",
 };
 
+const categoryOrder = categories.map((category) => category.id as string);
+
 export default function ComponentsPage() {
-  const components = getComponentSlugs().flatMap((slug) => {
-    const entry = getComponent(slug);
-    return entry ? [{ slug, definition: entry.definition }] : [];
-  });
+  const items: BrowserItem[] = getComponentSlugs()
+    .flatMap((slug) => {
+      const entry = getComponent(slug);
+      return entry ? [{ slug, definition: entry.definition }] : [];
+    })
+    .sort(
+      (a, b) =>
+        categoryOrder.indexOf(a.definition.category) -
+          categoryOrder.indexOf(b.definition.category) ||
+        a.definition.name.localeCompare(b.definition.name),
+    )
+    .map(({ slug, definition }) => ({
+      slug,
+      name: definition.name,
+      description: definition.description,
+      category: definition.category,
+      categoryLabel: categoryLabel(definition.category),
+      tags: definition.tags,
+      card: (
+        <ComponentCard slug={slug} definition={definition} className="w-full" />
+      ),
+    }));
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-10 px-6 py-14">
       <header className="max-w-2xl space-y-3">
-        <p className="text-sm font-medium text-accent">
-          {components.length} components
-        </p>
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
           Components
         </h1>
@@ -29,13 +51,10 @@ export default function ComponentsPage() {
         </p>
       </header>
 
-      <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {components.map(({ slug, definition }) => (
-          <li key={slug} className="flex">
-            <ComponentCard slug={slug} definition={definition} className="w-full" />
-          </li>
-        ))}
-      </ul>
+      <ComponentBrowser
+        items={items}
+        categories={categories.map(({ id, label }) => ({ id, label }))}
+      />
     </main>
   );
 }

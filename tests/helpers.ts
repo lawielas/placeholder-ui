@@ -31,9 +31,23 @@ export function customizedConfig(
       case "color":
         config[control.key] = current === "#123456" ? "#654321" : "#123456";
         break;
-      case "text":
-        config[control.key] = `Custom "${control.key}" \\ </script> \${x}`;
+      case "text": {
+        // Use the most hostile string the field's length limit allows.
+        const candidates = [
+          `Custom "${control.key}" \\ </script> \${x}`,
+          `"\\</>\${x}`,
+          "Custom",
+        ];
+        config[control.key] =
+          candidates.find(
+            (text) =>
+              definition.schema.safeParse({
+                ...definition.defaults,
+                [control.key]: text,
+              }).success,
+          ) ?? current;
         break;
+      }
     }
   }
 

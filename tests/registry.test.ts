@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { categories } from "@/config/categories";
 import { registry } from "@/registry/index.generated";
 import { componentSources } from "@/registry/sources.generated";
 
@@ -30,6 +31,13 @@ describe.each(entries)("%s", (slug, definition) => {
 
   it("id matches its slug", () => {
     expect(definition.id).toBe(slug);
+  });
+
+  it("uses a known category and has search tags", () => {
+    expect(categories.map((category) => category.id)).toContain(
+      definition.category,
+    );
+    expect(definition.tags.length).toBeGreaterThan(0);
   });
 
   it("has a generated source whose export matches the component", () => {

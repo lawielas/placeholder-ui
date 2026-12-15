@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { categoryLabel } from "@/config/categories";
 import type { AnyComponentDefinition } from "@/registry/types";
 
 interface ComponentCardProps {
@@ -26,7 +27,7 @@ export function ComponentCard({
       className={`group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-shadow hover:shadow-md ${className}`}
     >
       <div
-        className={`flex shrink-0 items-center justify-center bg-canvas bg-dots p-8 ${canvasClassName}`}
+        className={`flex shrink-0 items-center justify-center overflow-hidden bg-canvas bg-dots p-8 ${canvasClassName}`}
       >
         <Preview {...definition.defaults} />
       </div>
@@ -34,7 +35,7 @@ export function ComponentCard({
       <div className="flex flex-1 items-end justify-between gap-4 border-t border-line p-5">
         <div className="min-w-0 space-y-1">
           <p className="text-xs font-medium tracking-wider text-muted uppercase">
-            {definition.category}
+            {categoryLabel(definition.category)}
           </p>
           <h3 className="font-display text-lg font-semibold tracking-tight">
             {definition.name}
