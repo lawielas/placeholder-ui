@@ -46,4 +46,34 @@ describe("Contrast panel", () => {
     expect(contrastRatio(suggested, navbar.defaults.backgroundColor)).toBeGreaterThanOrEqual(4.5);
     expect(new URLSearchParams(window.location.search).get("mutedColor")).toBe(suggested);
   });
+
+  it("explains each pair in a hint linked to its chip", () => {
+    const { panel } = renderNavbarStudio();
+    const chip = panel().getByRole("button", { name: /Links, passes AA$/ });
+
+    expect(chip).toHaveAccessibleDescription(/Links .*Normal text\. Passes AA/);
+    expect(chip).toHaveAccessibleDescription(/Needs 4\.5:1 for AA and 7:1 for AAA/);
+  });
+
+  it("suggests a passing color in the hint of a failing pair", () => {
+    window.history.replaceState(null, "", "/components/navbar?mutedColor=%23D6D3D1");
+    const { panel } = renderNavbarStudio();
+    const chip = panel().getByRole("button", { name: /Links, fails AA$/ });
+
+    expect(chip).toHaveAccessibleDescription(/Fails AA/);
+    expect(chip).toHaveAccessibleDescription(/Suggested: #[0-9A-F]{6}/);
+  });
+
+  it("sits in the pinned header, above the controls", () => {
+    const { panel } = renderNavbarStudio();
+    const contrast = screen.getByRole("group", { name: "Contrast" });
+    const header = contrast.closest(".sticky");
+
+    expect(header).toContainElement(screen.getByRole("heading", { name: "Customize" }));
+    expect(
+      contrast.compareDocumentPosition(screen.getByLabelText("Brand", { exact: true })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(panel().getByText("All pass AA")).toBeInTheDocument();
+  });
 });

@@ -191,16 +191,27 @@ export function ComponentStudio<T extends ComponentConfig>({
         aria-label="Customize"
         className="self-start rounded-2xl border border-line bg-surface shadow-xs lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/95 px-5 py-3.5 backdrop-blur">
-          <h2 className="font-display font-semibold">Customize</h2>
-          <button
-            type="button"
-            disabled={!isModified}
-            onClick={resetConfig}
-            className="rounded-md px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-canvas hover:text-ink disabled:pointer-events-none disabled:opacity-40"
-          >
-            Reset all
-          </button>
+        {/* Header and contrast stay pinned while the controls scroll. */}
+        <div className="sticky top-0 z-20 space-y-3 border-b border-line bg-surface/95 px-5 py-3.5 backdrop-blur">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display font-semibold">Customize</h2>
+            <button
+              type="button"
+              disabled={!isModified}
+              onClick={resetConfig}
+              className="rounded-md px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-canvas hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+            >
+              Reset all
+            </button>
+          </div>
+
+          {definition.contrastPairs && (
+            <ContrastPanel
+              pairs={definition.contrastPairs}
+              config={config}
+              onFix={(key, value) => updateConfig(key, value as T[typeof key])}
+            />
+          )}
         </div>
 
         <div className="space-y-6 p-5">
@@ -264,14 +275,6 @@ export function ComponentStudio<T extends ComponentConfig>({
                 ))}
             </div>
           ))}
-
-          {definition.contrastPairs && (
-            <ContrastPanel
-              pairs={definition.contrastPairs}
-              config={config}
-              onFix={(key, value) => updateConfig(key, value as T[typeof key])}
-            />
-          )}
         </div>
       </aside>
     </div>

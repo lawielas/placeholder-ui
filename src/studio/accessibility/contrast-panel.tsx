@@ -15,132 +15,148 @@ interface ContrastPanelProps<T extends ComponentConfig> {
   onFix: (key: ContrastPair<T>["foreground"], value: string) => void;
 }
 
-const KIND_TEXT = {
-  text: "Normal text",
-  "large-text": "Large text",
-  graphic: "UI graphic",
+const KINDS = {
+  text: {
+    name: "Normal text",
+    rule: "Needs 4.5:1 for AA and 7:1 for AAA.",
+  },
+  "large-text": {
+    name: "Large text",
+    rule: "Large text (24px, or 19px bold) needs 3:1 for AA and 4.5:1 for AAA.",
+  },
+  graphic: {
+    name: "UI graphic",
+    rule: "Icons, controls and state indicators need 3:1 against what's next to them (WCAG 1.4.11).",
+  },
 };
 
-function Badge({ pass, label }: { pass: boolean | null; label: string }) {
-  if (pass === null) return null;
-  return (
-    <span
-      className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
-        pass ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"
-      }`}
-    >
-      {label} {pass ? "✓" : "✗"}
-      <span className="sr-only">{pass ? " passes" : " fails"}</span>
-    </span>
-  );
-}
-
 /**
- * Live WCAG contrast results for the component's declared color pairs, with
- * a one-click fix that nudges the foreground just far enough to pass AA.
+ * Compact, always-visible WCAG contrast results. Each pair is a chip with a
+ * hover/focus hint explaining the result; failing pairs get a one-click fix
+ * that nudges the foreground just far enough to pass AA.
  */
 export function ContrastPanel<T extends ComponentConfig>({
   pairs,
   config,
   onFix,
 }: ContrastPanelProps<T>) {
-  const headingId = useId();
+  const baseId = useId();
   const active = pairs.filter(
     (pair) => !pair.when || config[pair.when.key] === pair.when.equals,
   );
   if (active.length === 0) return null;
 
-  const results = active.map((pair) => {
+  const results = active.map((pair, index) => {
     const kind = pair.kind ?? "text";
     const foreground = String(config[pair.foreground]);
     const background = String(config[pair.background]);
     const result = checkContrast(foreground, background, kind !== "text");
-    return { pair, kind, foreground, background, ...result };
+    const suggestion = result.aa
+      ? null
+      : suggestForeground(foreground, background, kind === "text" ? 4.5 : 3);
+    return { pair, kind, foreground, background, suggestion, hintId: `${baseId}-hint-${index}`, ...result };
   });
-  const failing = results.filter((result) => !result.aa).length;
+  const failing = results.filter((result) => !result.aa);
 
   return (
-    <div
-      role="group"
-      aria-labelledby={headingId}
-      className="space-y-3 border-t border-line pt-5"
-    >
+    <div role="group" aria-labelledby={`${baseId}-heading`} className="relative space-y-2">
       <div className="flex items-center justify-between gap-2">
         <h3
-          id={headingId}
+          id={`${baseId}-heading`}
           className="text-xs font-semibold tracking-wider text-muted uppercase"
         >
           Contrast
         </h3>
         <span
-          className={`text-xs font-medium ${failing ? "text-red-700" : "text-emerald-700"}`}
+          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+            failing.length ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800"
+          }`}
         >
-          {failing ? `${failing} below AA` : "All pass AA"}
+          {failing.length ? `${failing.length} below AA` : "All pass AA"}
         </span>
       </div>
 
-      <ul className="space-y-2">
-        {results.map(({ pair, kind, foreground, background, ratio, aa, aaa }) => {
-          const target = kind === "text" ? 4.5 : 3;
-          const suggestion = aa ? null : suggestForeground(foreground, background, target);
-
-          return (
-            <li
-              key={pair.label}
-              className={`rounded-lg border p-2.5 ${aa ? "border-line" : "border-red-200 bg-red-50/40"}`}
+      <ul className="flex flex-wrap gap-1.5">
+        {results.map(({ pair, kind, foreground, background, ratio, aa, aaa, suggestion, hintId }) => (
+          <li key={pair.label} className="group/chip">
+            <button
+              type="button"
+              aria-describedby={hintId}
+              className={`flex cursor-help items-center gap-1.5 rounded-lg border py-1 pr-2 pl-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+                aa ? "border-line bg-surface hover:border-line-strong" : "border-red-200 bg-red-50/60 hover:border-red-300"
+              }`}
             >
-              <div className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  // Large-text pairs are sampled at large size (bold ≥ 18.66px),
-                  // so the sample shows exactly what is being judged.
-                  className={`grid size-9 shrink-0 place-items-center rounded-md border border-line ${
-                    kind === "large-text" ? "text-[19px] font-bold" : "text-sm font-semibold"
-                  }`}
-                  style={{ color: foreground, backgroundColor: background }}
-                >
-                  {kind === "graphic" ? "●" : "Aa"}
-                </span>
+              <span
+                aria-hidden="true"
+                // Large-text pairs are sampled at large size, so the sample
+                // shows exactly what is being judged.
+                className={`grid size-6 shrink-0 place-items-center rounded border border-line ${
+                  kind === "large-text" ? "text-[19px] leading-none font-bold" : "text-[11px] font-semibold"
+                }`}
+                style={{ color: foreground, backgroundColor: background }}
+              >
+                {kind === "graphic" ? "●" : "A"}
+              </span>
+              <span className="font-mono text-ink-soft">{formatRatio(ratio)}</span>
+              <span aria-hidden="true" className={aa ? "text-emerald-700" : "text-red-700"}>
+                {aa ? "✓" : "✗"}
+              </span>
+              <span className="sr-only">
+                {pair.label}, {aa ? "passes" : "fails"} AA
+              </span>
+            </button>
 
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-ink-soft">{pair.label}</p>
-                  <p className="text-xs text-muted">
-                    <span className="font-mono text-ink-soft">{formatRatio(ratio)}</span>
-                    {" · "}
-                    {KIND_TEXT[kind]}
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 gap-1">
-                  <Badge pass={aa} label="AA" />
-                  <Badge pass={kind === "graphic" ? null : aaa} label="AAA" />
-                </div>
-              </div>
-
+            {/* Hint: shown on hover or keyboard focus, read via aria-describedby. */}
+            <div
+              id={hintId}
+              role="tooltip"
+              className="pointer-events-none invisible absolute inset-x-0 top-full z-30 mt-2 space-y-1.5 rounded-xl border border-line bg-surface p-3 text-xs text-ink-soft opacity-0 shadow-lg transition-opacity duration-150 group-hover/chip:visible group-hover/chip:opacity-100 group-has-[:focus-visible]/chip:visible group-has-[:focus-visible]/chip:opacity-100 motion-reduce:transition-none"
+            >
+              <p className="font-semibold text-ink">{pair.label}</p>
+              <p>
+                <span className="font-mono">{formatRatio(ratio)}</span> · {KINDS[kind].name}.{" "}
+                {aa
+                  ? kind === "graphic"
+                    ? "Passes WCAG 1.4.11."
+                    : aaa
+                      ? "Passes AA and AAA."
+                      : "Passes AA; AAA needs more contrast."
+                  : "Fails AA, so some people won't be able to read it."}
+              </p>
+              <p className="text-muted">{KINDS[kind].rule}</p>
               {suggestion && (
-                <button
-                  type="button"
-                  aria-label={`Fix ${pair.label}: use ${suggestion}`}
-                  onClick={() => onFix(pair.foreground, suggestion)}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-accent hover:text-accent"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-3 rounded-sm border border-line"
-                    style={{ backgroundColor: suggestion }}
-                  />
-                  Fix: use {suggestion}
-                </button>
+                <p>
+                  Suggested: <span className="font-mono text-ink">{suggestion}</span>, the closest color that passes.
+                </p>
               )}
-            </li>
-          );
-        })}
+              <p className="text-muted">Checks solid colors only; gradients and images need a manual look.</p>
+            </div>
+          </li>
+        ))}
       </ul>
 
-      <p className="text-xs text-muted">
-        Checks solid colors only. Gradients, images and overall accessibility
-        still need a manual review.
-      </p>
+      {failing.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {failing.map(({ pair, suggestion }) =>
+            suggestion ? (
+              <button
+                key={pair.label}
+                type="button"
+                aria-label={`Fix ${pair.label}: use ${suggestion}`}
+                onClick={() => onFix(pair.foreground, suggestion)}
+                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-accent hover:text-accent"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-3 rounded-sm border border-line"
+                  style={{ backgroundColor: suggestion }}
+                />
+                Fix {pair.label}
+              </button>
+            ) : null,
+          )}
+        </div>
+      )}
     </div>
   );
 }
