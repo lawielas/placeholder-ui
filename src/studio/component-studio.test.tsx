@@ -53,14 +53,139 @@ describe("ComponentStudio", () => {
     expect(code()).toContain('label: "Dark mode",');
   });
 
-  it("rejects values the schema does not allow", async () => {
-    const { user, code } = renderStudio();
+  describe("text fields", () => {
+    it("lets a field be cleared and retyped, keeping the preview valid meanwhile", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Label");
 
-    // The label must not be empty, so clearing it keeps the last valid value.
-    await user.clear(screen.getByLabelText("Label"));
+      await user.clear(field);
 
-    expect(screen.getByLabelText("Label")).toHaveValue("Enable notifications");
-    expect(code()).toContain('label: "Enable notifications",');
+      expect(field).toHaveValue("");
+      expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(field).toHaveAccessibleDescription(/can't be empty/);
+      expect(code()).toContain('label: "Enable notifications",');
+
+      await user.type(field, "Dark mode");
+
+      expect(field).not.toHaveAttribute("aria-invalid");
+      expect(screen.queryByText(/can't be empty/)).not.toBeInTheDocument();
+      expect(code()).toContain('label: "Dark mode",');
+    });
+
+    it("explains a value that is too long", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Label");
+
+      await user.clear(field);
+      await user.type(field, "x".repeat(61));
+
+      expect(screen.getByText("Use at most 60 characters.")).toBeInTheDocument();
+      expect(code()).toContain(`label: "${"x".repeat(60)}",`);
+    });
+
+    it("restores the last valid value on blur", async () => {
+      const { user } = renderStudio();
+      const field = screen.getByLabelText("Label");
+
+      await user.clear(field);
+      await user.tab();
+
+      expect(field).toHaveValue("Enable notifications");
+      expect(field).not.toHaveAttribute("aria-invalid");
+    });
+
+    it("restores the last valid value on Escape", async () => {
+      const { user } = renderStudio();
+      const field = screen.getByLabelText("Label");
+
+      await user.clear(field);
+      await user.keyboard("{Escape}");
+
+      expect(field).toHaveValue("Enable notifications");
+    });
+  });
+
+  describe("number fields", () => {
+    it("accepts a value typed through an out-of-range intermediate", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Size value");
+
+      await user.clear(field);
+      await user.type(field, "3");
+
+      // 3 is below the 18px minimum: error shown, preview untouched.
+      expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(field).toHaveAccessibleDescription("Minimum is 18px.");
+      expect(code()).toContain("size: 28,");
+
+      await user.type(field, "2");
+
+      expect(field).not.toHaveAttribute("aria-invalid");
+      expect(code()).toContain("size: 32,");
+      expect(screen.getByLabelText("Size")).toHaveValue("32");
+    });
+
+    it("clamps to the range on blur", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Size value");
+
+      await user.clear(field);
+      await user.type(field, "99");
+      expect(screen.getByText("Maximum is 44px.")).toBeInTheDocument();
+
+      await user.tab();
+
+      expect(field).toHaveValue(44);
+      expect(code()).toContain("size: 44,");
+    });
+
+    it("keeps exact in-range values the slider can't reach", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Duration value");
+
+      await user.clear(field);
+      await user.type(field, "333");
+      await user.tab();
+
+      expect(field).toHaveValue(333);
+      expect(code()).toContain("duration: 333,");
+    });
+
+    it("rounds a fractional value on blur when the schema needs whole numbers", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Size value");
+
+      await user.clear(field);
+      await user.type(field, "32.5");
+      expect(field).toHaveAccessibleDescription("Use a whole number.");
+
+      await user.tab();
+
+      expect(field).toHaveValue(33);
+      expect(code()).toContain("size: 33,");
+    });
+
+    it("reverts an empty field on blur", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Size value");
+
+      await user.clear(field);
+      expect(field).toHaveAccessibleDescription("Enter a number.");
+
+      await user.tab();
+
+      expect(field).toHaveValue(28);
+      expect(code()).toContain("size: 28,");
+    });
+
+    it("follows the slider and presets", async () => {
+      const { user } = renderStudio();
+      const field = screen.getByLabelText("Duration value");
+
+      await user.click(screen.getByRole("button", { name: "Mono" }));
+
+      expect(field).toHaveValue(150);
+    });
   });
 
   it("applies presets and marks the active one", async () => {

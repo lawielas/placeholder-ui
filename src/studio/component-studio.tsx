@@ -38,6 +38,7 @@ export function ComponentStudio<T extends ComponentConfig>({
   const {
     config,
     updateConfig,
+    validateValue,
     applyPreset,
     resetProperty,
     resetConfig,
@@ -199,6 +200,13 @@ export function ComponentStudio<T extends ComponentConfig>({
                       updateConfig(control.key, value as T[typeof control.key])
                     }
                     onReset={() => resetProperty(control.key)}
+                    validate={(value) =>
+                      validateValue(
+                        control.key,
+                        value,
+                        "unit" in control ? control.unit : undefined,
+                      )
+                    }
                   />
                 ))}
             </div>

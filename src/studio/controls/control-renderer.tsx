@@ -8,12 +8,16 @@ import type {
   ConfigValue,
 } from "@/registry/types";
 
+import { NumberField, TextField } from "./draft-fields";
+
 interface ControlRendererProps<T extends ComponentConfig> {
   control: ComponentControl<T>;
   value: ConfigValue;
   isModified: boolean;
   onChange: (value: ConfigValue) => void;
   onReset: () => void;
+  /** Returns a readable error for an invalid candidate value, or null. */
+  validate: (value: ConfigValue) => string | null;
 }
 
 const fieldClass =
@@ -25,6 +29,7 @@ export function ControlRenderer<T extends ComponentConfig>({
   isModified,
   onChange,
   onReset,
+  validate,
 }: ControlRendererProps<T>) {
   const id = useId();
   const descriptionId = `${id}-description`;
@@ -80,10 +85,18 @@ export function ControlRenderer<T extends ComponentConfig>({
         <div className="flex items-center gap-2">
           {reset}
           {control.type === "slider" && (
-            <span className="rounded-md bg-canvas px-1.5 py-0.5 font-mono text-xs text-ink-soft tabular-nums">
-              {Number(value)}
-              {control.unit}
-            </span>
+            <NumberField
+              compact
+              id={`${id}-value`}
+              label={`${control.label} value`}
+              value={Number(value)}
+              min={control.min}
+              max={control.max}
+              step={control.step}
+              unit={control.unit}
+              validate={validate}
+              onCommit={onChange}
+            />
           )}
         </div>
       </div>
@@ -104,25 +117,14 @@ export function ControlRenderer<T extends ComponentConfig>({
         </div>
       )}
 
-      {control.type === "text" && control.multiline && (
-        <textarea
+      {control.type === "text" && (
+        <TextField
           id={id}
-          rows={3}
           value={String(value)}
-          aria-describedby={describedBy}
-          onChange={(e) => onChange(e.target.value)}
-          className={`${fieldClass} resize-y`}
-        />
-      )}
-
-      {control.type === "text" && !control.multiline && (
-        <input
-          id={id}
-          type="text"
-          value={String(value)}
-          aria-describedby={describedBy}
-          onChange={(e) => onChange(e.target.value)}
-          className={fieldClass}
+          multiline={control.multiline}
+          descriptionId={describedBy}
+          validate={validate}
+          onCommit={onChange}
         />
       )}
 
@@ -142,20 +144,16 @@ export function ControlRenderer<T extends ComponentConfig>({
       )}
 
       {control.type === "number" && (
-        <input
+        <NumberField
           id={id}
-          type="number"
+          value={Number(value)}
           min={control.min}
           max={control.max}
           step={control.step}
-          value={Number(value)}
-          aria-describedby={describedBy}
-          onChange={(e) => {
-            if (Number.isFinite(e.target.valueAsNumber)) {
-              onChange(e.target.valueAsNumber);
-            }
-          }}
-          className={fieldClass}
+          unit={control.unit}
+          descriptionId={describedBy}
+          validate={validate}
+          onCommit={onChange}
         />
       )}
 

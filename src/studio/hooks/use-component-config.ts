@@ -7,6 +7,8 @@ import type {
   ComponentDefinition,
 } from "@/registry/types";
 
+import { validationMessage } from "./validation-message";
+
 export function useComponentConfig<
   T extends ComponentConfig
 >(definition: ComponentDefinition<T>) {
@@ -26,6 +28,27 @@ export function useComponentConfig<
 
       return result.success ? result.data : previous;
     });
+  }
+
+  /**
+   * Check a candidate value against the schema without applying it.
+   * Returns a readable error, or null when the value is valid.
+   */
+  function validateValue<K extends keyof T>(
+    key: K,
+    value: unknown,
+    unit?: string
+  ): string | null {
+    const result = definition.schema.safeParse({
+      ...config,
+      [key]: value,
+    });
+    if (result.success) return null;
+
+    const issue =
+      result.error.issues.find((item) => item.path[0] === key) ??
+      result.error.issues[0];
+    return issue ? validationMessage(issue, unit) : "This value isn't valid.";
   }
 
   function applyPreset(values: Partial<T>) {
@@ -54,6 +77,7 @@ export function useComponentConfig<
   return {
     config,
     updateConfig,
+    validateValue,
     applyPreset,
     resetProperty,
     resetConfig,

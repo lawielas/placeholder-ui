@@ -77,8 +77,19 @@ export interface ComponentDefinition<
       value: unknown
     ):
       | { success: true; data: T }
-      | { success: false };
+      | { success: false; error: { issues: ValidationIssue[] } };
   };
+}
+
+/** The subset of a Zod issue the studio uses to explain invalid input. */
+export interface ValidationIssue {
+  code: string;
+  path: PropertyKey[];
+  message: string;
+  minimum?: unknown;
+  maximum?: unknown;
+  origin?: string;
+  expected?: string;
 }
 
 // Registry entries have different config shapes; the studio narrows them at use.
