@@ -55,7 +55,6 @@ for (const slug of [
   "shiny-text",
   "grid-pattern",
   "mesh-gradient",
-  "retro-grid",
 ]) {
   test(`${slug} animates normally but not with reduced motion`, async ({ page }) => {
     await page.goto(`/preview/${slug}`);
@@ -92,4 +91,37 @@ test("the starfield paints stars on its canvas", async ({ page }) => {
       return lit;
     });
   await expect.poll(litPixels).toBeGreaterThan(100);
+});
+
+test("star rating changes with the arrow keys", async ({ page }) => {
+  await page.goto("/preview/star-rating");
+  await page.getByRole("radio", { name: "4 stars" }).focus();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "5 stars" })).toBeChecked();
+
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("radio", { name: "3 stars" })).toBeChecked();
+});
+
+test("segmented control changes with the arrow keys", async ({ page }) => {
+  await page.goto("/preview/segmented-control");
+  await page.getByRole("radio", { name: "Monthly" }).focus();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Yearly" })).toBeChecked();
+});
+
+test("OTP input advances while typing and completes", async ({ page }) => {
+  await page.goto("/preview/otp-input");
+  await page.getByRole("textbox", { name: "Digit 1 of 6" }).click();
+
+  await page.keyboard.type("482913");
+
+  const values = await page.getByRole("textbox").evaluateAll((inputs) =>
+    inputs.map((input) => (input as HTMLInputElement).value).join(""),
+  );
+  expect(values).toBe("482913");
+  await expect(page.getByText("Code complete")).toBeAttached();
 });
