@@ -51,10 +51,11 @@ export function HeroDemo() {
 
         <pre
           aria-label="Exported code"
-          className="overflow-x-auto bg-neutral-950 p-6 font-mono text-[13px] leading-relaxed text-neutral-400"
+          tabIndex={0}
+          className="overflow-x-auto bg-neutral-950 p-6 font-mono text-[13px] leading-relaxed text-neutral-400 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-400"
         >
           <code>
-            <span className="text-neutral-500">{"// gradient-button.tsx\n"}</span>
+            <span className="text-neutral-400">{"// gradient-button.tsx\n"}</span>
             <span className="text-violet-300">export const</span>
             {" gradientButtonDefaults = {\n"}
             {Object.entries(config).map(([key, value]) => {

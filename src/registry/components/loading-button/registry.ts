@@ -20,7 +20,7 @@ export const loadingButton: ComponentDefinition<LoadingButtonConfig> = {
 
   dependencies: [],
   styling: "tailwind",
-  clientComponent: false,
+  clientComponent: true,
 
   component: LoadingButton,
   defaults: loadingButtonDefaults,

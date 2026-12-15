@@ -33,15 +33,28 @@ function setup() {
 }
 
 describe("PreviewFrame", () => {
-  it("does not send anything before the preview is ready", () => {
-    const { send } = setup();
+  it("says hello on mount and sends no config before the preview is ready", () => {
+    // The spy is attached after mount, so check the hello via a fresh frame load.
+    const { frame, send } = setup();
     expect(send).not.toHaveBeenCalled();
+
+    frame.dispatchEvent(new Event("load"));
+    expect(send).toHaveBeenCalledWith(
+      { type: "pui:hello", slug: "alert" },
+      window.location.origin,
+    );
+    expect(send).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: "pui:render" }),
+      expect.anything(),
+    );
   });
 
   it("answers a trusted handshake with the configuration", () => {
-    const { send, receive } = setup();
+    const { frame, send, receive } = setup();
+    expect(frame).not.toHaveAttribute("data-ready");
 
     receive({ type: "pui:ready", slug: "alert" });
+    expect(frame).toHaveAttribute("data-ready", "true");
 
     expect(send).toHaveBeenCalledWith(
       { type: "pui:render", slug: "alert", config: { title: "Hi" }, canvas: "light", replay: 0 },
@@ -56,7 +69,10 @@ describe("PreviewFrame", () => {
     receive({ type: "pui:ready", slug: "alert" }, { source: window });
     receive({ type: "pui:ready", slug: "tabs" });
 
-    expect(send).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: "pui:render" }),
+      expect.anything(),
+    );
   });
 
   it("grows to the reported content height, never below the minimum", () => {

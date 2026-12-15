@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ComponentConfig } from "@/registry/types";
 
 import {
+  type HelloMessage,
   isPreviewMessage,
   isTrustedEvent,
   type PreviewCanvas,
@@ -20,6 +21,11 @@ export const VIEWPORTS = {
 export type Viewport = keyof typeof VIEWPORTS;
 
 const MIN_HEIGHT = 416;
+
+function sayHello(iframe: HTMLIFrameElement | null, slug: string) {
+  const hello: HelloMessage = { type: "pui:hello", slug };
+  iframe?.contentWindow?.postMessage(hello, window.location.origin);
+}
 
 interface PreviewFrameProps {
   slug: string;
@@ -72,6 +78,9 @@ export function PreviewFrame({
     }
 
     window.addEventListener("message", onMessage);
+    // The preview may have hydrated (and announced itself) before this
+    // listener existed; ask again so the handshake can't be missed.
+    sayHello(iframeRef.current, slug);
     return () => window.removeEventListener("message", onMessage);
   }, [slug]);
 
@@ -114,8 +123,11 @@ export function PreviewFrame({
           ref={iframeRef}
           src={`/preview/${slug}`}
           title={title}
+          // Set once the handshake completes: both studio and preview are live.
+          data-ready={handshakes > 0 || undefined}
           // Blocks popups, form submission and top-level navigation.
           sandbox="allow-scripts allow-same-origin"
+          onLoad={(event) => sayHello(event.currentTarget, slug)}
           className="block border-0"
           style={{
             width: width ?? "100%",

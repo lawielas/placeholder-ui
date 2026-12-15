@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { isPreviewMessage, isRenderMessage, isTrustedEvent } from "./protocol";
+import {
+  isHelloMessage,
+  isPreviewMessage,
+  isRenderMessage,
+  isTrustedEvent,
+} from "./protocol";
+
+describe("isHelloMessage", () => {
+  it("accepts a hello with a slug only", () => {
+    expect(isHelloMessage({ type: "pui:hello", slug: "alert" })).toBe(true);
+    expect(isHelloMessage({ type: "pui:hello" })).toBe(false);
+    expect(isHelloMessage({ type: "pui:ready", slug: "alert" })).toBe(false);
+  });
+});
 
 const render = {
   type: "pui:render",

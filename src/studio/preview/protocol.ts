@@ -17,6 +17,20 @@ export interface RenderMessage {
   replay: number;
 }
 
+/**
+ * Studio → preview: "are you there?". Either side may hydrate first, so the
+ * studio asks once its listener is attached and the preview answers with
+ * `pui:ready`; the preview also announces itself on start.
+ */
+export interface HelloMessage {
+  type: "pui:hello";
+  slug: string;
+}
+
+export function isHelloMessage(data: unknown): data is HelloMessage {
+  return isRecord(data) && data.type === "pui:hello" && typeof data.slug === "string";
+}
+
 /** Preview → studio: the iframe is ready to receive a configuration. */
 export interface ReadyMessage {
   type: "pui:ready";
