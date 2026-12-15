@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentPropsWithoutRef } from "react";
+import { useEffect, useState, type ComponentPropsWithoutRef } from "react";
 
 export type AlertConfig = {
   title: string;
@@ -8,6 +8,7 @@ export type AlertConfig = {
   variant: "info" | "success" | "warning" | "error";
   showIcon: boolean;
   dismissible: boolean;
+  reappearAfter: number;
   accentColor: string;
   backgroundColor: string;
   textColor: string;
@@ -21,6 +22,7 @@ export const alertDefaults: AlertConfig = {
   variant: "info",
   showIcon: true,
   dismissible: true,
+  reappearAfter: 3,
   accentColor: "#2563EB",
   backgroundColor: "#EFF6FF",
   textColor: "#1E3A8A",
@@ -46,6 +48,7 @@ export function Alert({
   variant = alertDefaults.variant,
   showIcon = alertDefaults.showIcon,
   dismissible = alertDefaults.dismissible,
+  reappearAfter = alertDefaults.reappearAfter,
   accentColor = alertDefaults.accentColor,
   backgroundColor = alertDefaults.backgroundColor,
   textColor = alertDefaults.textColor,
@@ -57,6 +60,14 @@ export function Alert({
   ...props
 }: AlertProps) {
   const [open, setOpen] = useState(true);
+
+  // Bring a dismissed alert back after `reappearAfter` seconds (0 = never).
+  useEffect(() => {
+    if (open || reappearAfter <= 0) return;
+    const timeout = setTimeout(() => setOpen(true), reappearAfter * 1000);
+    return () => clearTimeout(timeout);
+  }, [open, reappearAfter]);
+
   if (!open) return null;
 
   // Errors and warnings interrupt; info and success are announced politely.

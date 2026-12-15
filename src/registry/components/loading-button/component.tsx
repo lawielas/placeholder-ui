@@ -1,11 +1,19 @@
 "use client";
 
-import type { ComponentPropsWithoutRef } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type MouseEvent,
+} from "react";
 
 export type LoadingButtonConfig = {
   label: string;
   loadingLabel: string;
   loading: boolean;
+  loadOnClick: boolean;
+  duration: number;
   spinnerPosition: "start" | "end" | "replace";
   backgroundColor: string;
   textColor: string;
@@ -20,6 +28,8 @@ export const loadingButtonDefaults: LoadingButtonConfig = {
   label: "Save changes",
   loadingLabel: "Saving…",
   loading: false,
+  loadOnClick: true,
+  duration: 5,
   spinnerPosition: "start",
   backgroundColor: "#6D28D9",
   textColor: "#FFFFFF",
@@ -31,7 +41,13 @@ export const loadingButtonDefaults: LoadingButtonConfig = {
 };
 
 type LoadingButtonProps = Partial<LoadingButtonConfig> &
-  ComponentPropsWithoutRef<"button">;
+  Omit<ComponentPropsWithoutRef<"button">, "onClick"> & {
+    /**
+     * Return a Promise to stay loading until it settles. Otherwise, with
+     * `loadOnClick`, the button shows its loading state for `duration` seconds.
+     */
+    onClick?: (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
+  };
 
 function Spinner({ size }: { size: number }) {
   return (
@@ -50,13 +66,17 @@ function Spinner({ size }: { size: number }) {
 }
 
 /**
- * While loading, the button stays focusable (aria-disabled, not disabled) so
- * keyboard focus isn't lost, ignores clicks, and announces `loadingLabel`.
+ * Loading state comes from (in order) the `loading` prop, a Promise returned
+ * by `onClick`, or `loadOnClick` for `duration` seconds. While loading, the
+ * button stays focusable (aria-disabled, not disabled) so keyboard focus
+ * isn't lost, ignores clicks, and announces `loadingLabel`.
  */
 export function LoadingButton({
   label = loadingButtonDefaults.label,
   loadingLabel = loadingButtonDefaults.loadingLabel,
-  loading = loadingButtonDefaults.loading,
+  loading: loadingProp = loadingButtonDefaults.loading,
+  loadOnClick = loadingButtonDefaults.loadOnClick,
+  duration = loadingButtonDefaults.duration,
   spinnerPosition = loadingButtonDefaults.spinnerPosition,
   backgroundColor = loadingButtonDefaults.backgroundColor,
   textColor = loadingButtonDefaults.textColor,
@@ -71,6 +91,42 @@ export function LoadingButton({
   type = "button",
   ...props
 }: LoadingButtonProps) {
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
+
+  const loading = loadingProp || busy;
+
+  function handleClick(event: MouseEvent<HTMLButtonElement>) {
+    if (loading) {
+      event.preventDefault();
+      return;
+    }
+
+    const result = onClick?.(event);
+    if (event.defaultPrevented) return;
+
+    if (result && typeof result.then === "function") {
+      setBusy(true);
+      result.then(
+        () => mounted.current && setBusy(false),
+        () => mounted.current && setBusy(false),
+      );
+    } else if (loadOnClick) {
+      setBusy(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setBusy(false), duration * 1000);
+    }
+  }
+
   const text = children ?? label;
   const spinner = <Spinner size={Math.round(fontSize * 1.15)} />;
   const replace = loading && spinnerPosition === "replace";
@@ -82,7 +138,7 @@ export function LoadingButton({
         type={type}
         aria-busy={loading || undefined}
         aria-disabled={loading || props["aria-disabled"] || undefined}
-        onClick={loading ? (event) => event.preventDefault() : onClick}
+        onClick={handleClick}
         className={`relative inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-progress aria-disabled:opacity-80 ${className}`}
         style={{
           backgroundColor,
