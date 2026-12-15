@@ -1,0 +1,218 @@
+import Link from "next/link";
+
+import { ComponentCard } from "@/components/common/component-card";
+import { HeroDemo } from "@/components/marketing/hero-demo";
+import { siteConfig } from "@/config/site";
+import { getComponent, getComponentSlugs } from "@/registry/lookup";
+
+const componentCount = getComponentSlugs().length;
+
+const steps = [
+  { title: "Discover", text: "Browse a growing collection of polished React components." },
+  { title: "Customize", text: "Tune colors, spacing, type and motion with visual controls." },
+  { title: "Preview", text: "See every change live, on light and dark canvases." },
+  { title: "Export", text: "Copy clean, formatted TSX or JSX with your values baked in." },
+  { title: "Own", text: "Paste it into your app. No package, no lock-in." },
+];
+
+const featuredSlugs = [
+  "spotlight-card",
+  "animated-switch",
+  "stat-card",
+  "shimmer-button",
+  "floating-label-input",
+  "gradient-text",
+];
+
+const principles = [
+  {
+    title: "Zero runtime dependencies",
+    text: "Exported components need React and Tailwind. Nothing else to install or keep updated.",
+  },
+  {
+    title: "You own the code",
+    text: "It's a file in your repo, not a library in node_modules. Change anything.",
+  },
+  {
+    title: "One source of truth",
+    text: "The preview and the export come from the same file, so what you see is what you copy.",
+  },
+  {
+    title: "Accessible by default",
+    text: "Semantic HTML, visible focus, keyboard support and reduced-motion handling built in.",
+  },
+];
+
+export default function Home() {
+  const featured = featuredSlugs.flatMap((slug) => {
+    const entry = getComponent(slug);
+    return entry ? [{ slug, definition: entry.definition }] : [];
+  });
+
+  return (
+    <main>
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-dots [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[-12rem] left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-violet-300/30 blur-3xl"
+        />
+
+        <div className="relative mx-auto w-full max-w-7xl px-6 pt-20 pb-16 sm:pt-28">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-medium text-ink-soft shadow-xs backdrop-blur">
+              <span className="size-1.5 rounded-full bg-accent" />
+              The open-source component studio
+            </p>
+
+            <h1 className="mt-6 font-display text-5xl leading-[1.02] font-semibold tracking-tight text-balance sm:text-7xl">
+              Your imagination.
+              <br />
+              <span className="font-serif text-[1.08em] font-normal tracking-normal text-accent italic">
+                Your interface.
+              </span>
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-xl text-lg text-pretty text-muted">
+              {siteConfig.description} Customize them visually, then copy the
+              source straight into your app.
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/components"
+                className="rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ink-soft"
+              >
+                Explore components
+              </Link>
+              {siteConfig.links.github ? (
+                <a
+                  href={siteConfig.links.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold transition-colors hover:border-line-strong"
+                >
+                  View on GitHub
+                </a>
+              ) : (
+                <Link
+                  href="/components/spotlight-card"
+                  className="rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold transition-colors hover:border-line-strong"
+                >
+                  Try the studio
+                </Link>
+              )}
+            </div>
+
+            <p className="mt-8 font-mono text-xs text-muted">
+              React · TypeScript · Tailwind CSS · MIT
+            </p>
+          </div>
+
+          <div className="mx-auto mt-16 max-w-5xl">
+            <HeroDemo />
+          </div>
+        </div>
+      </section>
+
+      {/* Live components */}
+      <section className="mx-auto w-full max-w-7xl px-6 py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-xl space-y-3">
+            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+              Live, not screenshots
+            </h2>
+            <p className="text-muted">
+              Every card below is the real component. Hover the spotlight,
+              flip the switch, then customize any of them.
+            </p>
+          </div>
+          <Link href="/components" className="text-sm font-medium text-accent hover:underline">
+            All {componentCount} components →
+          </Link>
+        </div>
+
+        <ul className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {featured.map(({ slug, definition }) => (
+            <li key={slug} className="flex">
+              <ComponentCard slug={slug} definition={definition} className="w-full" />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* How it works */}
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto w-full max-w-7xl px-6 py-20">
+          <h2 className="max-w-xl font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+            From browsing to{" "}
+            <span className="font-serif font-normal text-accent italic">shipped</span>{" "}
+            in under a minute
+          </h2>
+
+          <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
+            {steps.map((step, index) => (
+              <li key={step.title} className="space-y-3 bg-surface p-6">
+                <span className="font-mono text-xs text-accent">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="font-display text-lg font-semibold">{step.title}</h3>
+                <p className="text-sm text-muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Principles */}
+      <section className="mx-auto w-full max-w-7xl px-6 py-20">
+        <h2 className="max-w-xl font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          Built on a few stubborn principles
+        </h2>
+
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {principles.map((principle) => (
+            <li key={principle.title} className="space-y-2 rounded-2xl border border-line bg-surface p-6">
+              <h3 className="font-semibold">{principle.title}</h3>
+              <p className="text-sm text-muted">{principle.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto w-full max-w-7xl px-6">
+        <div className="relative overflow-hidden rounded-3xl bg-ink px-8 py-16 text-center text-white sm:px-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-dots-dark opacity-60"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-violet-600/40 blur-3xl"
+          />
+          <div className="relative space-y-6">
+            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-5xl">
+              Stop installing.{" "}
+              <span className="font-serif font-normal text-violet-300 italic">Start owning.</span>
+            </h2>
+            <p className="mx-auto max-w-lg text-neutral-400">
+              Free and open source under the {siteConfig.license} license. No
+              account, no package, no runtime.
+            </p>
+            <Link
+              href="/components"
+              className="inline-block rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-neutral-200"
+            >
+              Browse components
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

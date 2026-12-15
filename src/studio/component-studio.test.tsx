@@ -1,0 +1,273 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+import { animatedSwitch } from "@/registry/components/animated-switch/registry";
+import { componentSources } from "@/registry/sources.generated";
+
+import { ComponentStudio } from "./component-studio";
+
+function renderStudio() {
+  const user = userEvent.setup();
+  render(
+    <ComponentStudio
+      definition={animatedSwitch}
+      source={componentSources["animated-switch"]}
+    />,
+  );
+  const code = () =>
+    within(screen.getByRole("region", { name: "Code" })).getByRole("code")
+      .textContent ?? "";
+  return { user, code };
+}
+
+describe("ComponentStudio", () => {
+  it("renders a control for every visible setting", () => {
+    renderStudio();
+
+    expect(screen.getByLabelText("Label")).toHaveValue("Enable notifications");
+    expect(screen.getByLabelText("Duration")).toBeInTheDocument();
+    expect(screen.getByLabelText("Easing")).toBeInTheDocument();
+  });
+
+  it("hides controls whose visibleWhen condition is not met", async () => {
+    const { user } = renderStudio();
+
+    await user.click(screen.getByLabelText("Animate"));
+
+    expect(screen.queryByLabelText("Duration")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Easing")).not.toBeInTheDocument();
+
+    await user.click(screen.getByLabelText("Animate"));
+    expect(screen.getByLabelText("Duration")).toBeInTheDocument();
+  });
+
+  it("updates the preview and exported code as settings change", async () => {
+    const { user, code } = renderStudio();
+    const frame = screen.getByTitle("Animated Switch preview") as HTMLIFrameElement;
+    const send = vi.spyOn(frame.contentWindow!, "postMessage");
+
+    // The isolated preview announces itself; the studio answers with the config.
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "pui:ready", slug: "animated-switch" },
+          origin: window.location.origin,
+          source: frame.contentWindow,
+        }),
+      );
+    });
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: "pui:render", slug: "animated-switch" }),
+      window.location.origin,
+    );
+
+    // Select-all then type: the label may never be empty (see next test).
+    await user.tripleClick(screen.getByLabelText("Label"));
+    await user.keyboard("Dark mode");
+
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        config: expect.objectContaining({ label: "Dark mode" }),
+      }),
+      window.location.origin,
+    );
+    expect(code()).toContain('label: "Dark mode",');
+  });
+
+  it("renders the preview in an isolated, sandboxed frame", async () => {
+    const { user } = renderStudio();
+    const frame = screen.getByTitle("Animated Switch preview");
+
+    expect(frame).toHaveAttribute("src", "/preview/animated-switch");
+    expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin");
+
+    await user.click(screen.getByRole("button", { name: "Mobile 375" }));
+    expect(frame.style.width).toBe("375px");
+
+    await user.click(screen.getByRole("button", { name: "Full" }));
+    expect(frame.style.width).toBe("100%");
+  });
+
+  describe("text fields", () => {
+    it("lets a field be cleared and retyped, keeping the preview valid meanwhile", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Label");
+
+      await user.clear(field);
+
+      expect(field).toHaveValue("");
+      expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(field).toHaveAccessibleDescription(/can't be empty/);
+      expect(code()).toContain('label: "Enable notifications",');
+
+      await user.type(field, "Dark mode");
+
+      expect(field).not.toHaveAttribute("aria-invalid");
+      expect(screen.queryByText(/can't be empty/)).not.toBeInTheDocument();
+      expect(code()).toContain('label: "Dark mode",');
+    });
+
+    it("explains a value that is too long", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Label");
+
+      await user.clear(field);
+      await user.type(field, "x".repeat(61));
+
+      expect(screen.getByText("Use at most 60 characters.")).toBeInTheDocument();
+      expect(code()).toContain(`label: "${"x".repeat(60)}",`);
+    });
+
+    it("restores the last valid value on blur", async () => {
+      const { user } = renderStudio();
+      const field = screen.getByLabelText("Label");
+
+      await user.clear(field);
+      await user.tab();
+
+      expect(field).toHaveValue("Enable notifications");
+      expect(field).not.toHaveAttribute("aria-invalid");
+    });
+
+    it("restores the last valid value on Escape", async () => {
+      const { user } = renderStudio();
+      const field = screen.getByLabelText("Label");
+
+      await user.clear(field);
+      await user.keyboard("{Escape}");
+
+      expect(field).toHaveValue("Enable notifications");
+    });
+  });
+
+  describe("number fields", () => {
+    it("accepts a value typed through an out-of-range intermediate", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Size value");
+
+      await user.clear(field);
+      await user.type(field, "3");
+
+      // 3 is below the 18px minimum: error shown, preview untouched.
+      expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(field).toHaveAccessibleDescription("Minimum is 18px.");
+      expect(code()).toContain("size: 28,");
+
+      await user.type(field, "2");
+
+      expect(field).not.toHaveAttribute("aria-invalid");
+      expect(code()).toContain("size: 32,");
+      expect(screen.getByLabelText("Size")).toHaveValue("32");
+    });
+
+    it("clamps to the range on blur", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Size value");
+
+      await user.clear(field);
+      await user.type(field, "99");
+      expect(screen.getByText("Maximum is 44px.")).toBeInTheDocument();
+
+      await user.tab();
+
+      expect(field).toHaveValue(44);
+      expect(code()).toContain("size: 44,");
+    });
+
+    it("keeps exact in-range values the slider can't reach", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Duration value");
+
+      await user.clear(field);
+      await user.type(field, "333");
+      await user.tab();
+
+      expect(field).toHaveValue(333);
+      expect(code()).toContain("duration: 333,");
+    });
+
+    it("rounds a fractional value on blur when the schema needs whole numbers", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Size value");
+
+      await user.clear(field);
+      await user.type(field, "32.5");
+      expect(field).toHaveAccessibleDescription("Use a whole number.");
+
+      await user.tab();
+
+      expect(field).toHaveValue(33);
+      expect(code()).toContain("size: 33,");
+    });
+
+    it("reverts an empty field on blur", async () => {
+      const { user, code } = renderStudio();
+      const field = screen.getByLabelText("Size value");
+
+      await user.clear(field);
+      expect(field).toHaveAccessibleDescription("Enter a number.");
+
+      await user.tab();
+
+      expect(field).toHaveValue(28);
+      expect(code()).toContain("size: 28,");
+    });
+
+    it("follows the slider and presets", async () => {
+      const { user } = renderStudio();
+      const field = screen.getByLabelText("Duration value");
+
+      await user.click(screen.getByRole("button", { name: "Mono" }));
+
+      expect(field).toHaveValue(150);
+    });
+  });
+
+  it("applies presets and marks the active one", async () => {
+    const { user, code } = renderStudio();
+    const mono = screen.getByRole("button", { name: "Mono" });
+
+    await user.click(mono);
+
+    expect(mono).toHaveAttribute("aria-pressed", "true");
+    expect(code()).toContain('onColor: "#18181B",');
+    expect(code()).toContain('easing: "linear",');
+  });
+
+  it("resets a single value and everything", async () => {
+    const { user, code } = renderStudio();
+    const resetAll = screen.getByRole("button", { name: "Reset all" });
+    expect(resetAll).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Mono" }));
+    await user.click(screen.getByRole("button", { name: "Reset Easing" }));
+    expect(code()).toContain('easing: "spring",');
+    expect(code()).toContain('onColor: "#18181B",');
+
+    await user.click(resetAll);
+    expect(code()).toContain('onColor: "#6D28D9",');
+    expect(resetAll).toBeDisabled();
+  });
+
+  it("switches between TSX, JSX and usage code", async () => {
+    const { user, code } = renderStudio();
+    expect(code()).toContain("export type AnimatedSwitchConfig");
+
+    await user.click(screen.getByRole("button", { name: "JSX" }));
+    expect(code()).not.toContain("export type");
+    expect(code()).toContain("export function AnimatedSwitch");
+
+    await user.click(screen.getByRole("button", { name: "Usage" }));
+    expect(code()).toContain('import { AnimatedSwitch } from "./animated-switch";');
+  });
+
+  it("copies exactly the displayed code", async () => {
+    const { user, code } = renderStudio();
+
+    await user.click(screen.getByRole("button", { name: "Copy code" }));
+
+    expect(screen.getByRole("button", { name: "Copied!" })).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(code());
+  });
+});

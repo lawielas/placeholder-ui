@@ -1,0 +1,83 @@
+import type {
+  ComponentConfig,
+  ComponentSource,
+  ConfigValue,
+} from "@/registry/types";
+
+export type ExportLanguage = "tsx" | "jsx";
+
+const DEFAULTS_START = "// @pui-defaults-start";
+const DEFAULTS_END = "// @pui-defaults-end";
+
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+
+/**
+ * Serialize a config value as a JavaScript literal.
+ * Values are data only, never code: strings go through JSON.stringify,
+ * which escapes quotes, backslashes and line breaks.
+ */
+function toLiteral(value: ConfigValue): string {
+  switch (typeof value) {
+    case "string":
+      return JSON.stringify(value);
+    case "number":
+      if (!Number.isFinite(value)) {
+        throw new Error(`Cannot export non-finite number: ${value}`);
+      }
+      return String(value);
+    case "boolean":
+      return value ? "true" : "false";
+    default:
+      throw new Error(`Unsupported config value type: ${typeof value}`);
+  }
+}
+
+function toPropertyKey(key: string) {
+  return IDENTIFIER.test(key) ? key : JSON.stringify(key);
+}
+
+/**
+ * Replace the marked defaults block in a canonical component source with the
+ * given (already validated) config, and remove the markers.
+ */
+export function generateComponentCode(
+  source: string,
+  config: ComponentConfig,
+  options: { clientComponent?: boolean } = {},
+): string {
+  const lines = source.split("\n");
+  const start = lines.findIndex((line) => line.trim() === DEFAULTS_START);
+  const end = lines.findIndex((line) => line.trim() === DEFAULTS_END);
+
+  if (start === -1 || end === -1 || end < start) {
+    throw new Error("Component source is missing its defaults markers.");
+  }
+
+  const indent = lines[start].match(/^\s*/)?.[0] ?? "";
+
+  const defaults = Object.entries(config).map(
+    ([key, value]) => `${indent}${toPropertyKey(key)}: ${toLiteral(value)},`,
+  );
+
+  let code = [
+    ...lines.slice(0, start),
+    ...defaults,
+    ...lines.slice(end + 1),
+  ].join("\n");
+
+  if (options.clientComponent && !/^\s*["']use client["']/.test(code)) {
+    code = `"use client";\n\n${code}`;
+  }
+
+  return code;
+}
+
+/** A minimal example showing how to import and render the exported component. */
+export function generateUsageCode(source: ComponentSource): string {
+  return `import { ${source.exportName} } from "./${source.fileName}";
+
+export function Example() {
+  return <${source.exportName} />;
+}
+`;
+}

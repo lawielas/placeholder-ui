@@ -1,0 +1,231 @@
+"use client";
+
+import { useState } from "react";
+
+import type {
+  ComponentConfig,
+  ComponentControl,
+  ComponentDefinition,
+  ComponentSource,
+} from "@/registry/types";
+
+import { CodePanel } from "./code-editor/code-panel";
+import { ControlRenderer } from "./controls/control-renderer";
+import { useComponentConfig } from "./hooks/use-component-config";
+import { PreviewFrame, VIEWPORTS, type Viewport } from "./preview/preview-frame";
+import type { PreviewCanvas } from "./preview/protocol";
+import { Segmented } from "./toolbar/segmented";
+
+interface ComponentStudioProps<T extends ComponentConfig> {
+  definition: ComponentDefinition<T>;
+  source: ComponentSource;
+}
+
+function isVisible<T extends ComponentConfig>(
+  control: ComponentControl<T>,
+  config: T,
+) {
+  return (
+    !control.visibleWhen ||
+    config[control.visibleWhen.key] === control.visibleWhen.equals
+  );
+}
+
+export function ComponentStudio<T extends ComponentConfig>({
+  definition,
+  source,
+}: ComponentStudioProps<T>) {
+  const {
+    config,
+    updateConfig,
+    validateValue,
+    applyPreset,
+    resetProperty,
+    resetConfig,
+    isModified,
+  } = useComponentConfig(definition);
+
+  const [canvas, setCanvas] = useState<PreviewCanvas>("light");
+  const [viewport, setViewport] = useState<Viewport>("full");
+  const [replayCount, setReplayCount] = useState(0);
+
+  const visibleControls = definition.controls.filter((control) =>
+    isVisible(control, config),
+  );
+  const groups = [...new Set(visibleControls.map((control) => control.group))];
+
+  const activePreset = definition.presets.find((preset) =>
+    Object.entries(preset.values).every(
+      ([key, value]) => config[key] === value,
+    ),
+  );
+
+  const badges = [
+    definition.dependencies.length === 0
+      ? "0 dependencies"
+      : `${definition.dependencies.length} dependencies`,
+    definition.styling === "tailwind" ? "Tailwind CSS" : definition.styling,
+    definition.clientComponent ? "Client component" : "Server-safe",
+    `v${definition.version}`,
+  ];
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0 space-y-6">
+        <section
+          aria-label="Preview"
+          className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <span className="size-2 rounded-full bg-emerald-500" />
+              <h2 className="text-sm font-medium">Live preview</h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Segmented
+                label="Viewport"
+                value={viewport}
+                onChange={setViewport}
+                options={Object.entries(VIEWPORTS).map(([value, item]) => ({
+                  value: value as Viewport,
+                  label: item.width ? `${item.label} ${item.width}` : item.label,
+                }))}
+              />
+              <button
+                type="button"
+                onClick={() => setReplayCount((count) => count + 1)}
+                className="rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:text-ink"
+              >
+                Replay
+              </button>
+              <Segmented
+                label="Canvas"
+                value={canvas}
+                onChange={setCanvas}
+                options={[
+                  { value: "light", label: "Light" },
+                  { value: "dark", label: "Dark" },
+                ]}
+              />
+            </div>
+          </div>
+
+          <div
+            className={
+              viewport === "full"
+                ? ""
+                : "bg-[repeating-linear-gradient(45deg,var(--color-canvas),var(--color-canvas)_8px,var(--color-line)_8px,var(--color-line)_9px)] p-4 sm:p-6"
+            }
+          >
+            <PreviewFrame
+              slug={definition.id}
+              title={`${definition.name} preview`}
+              config={config}
+              canvas={canvas}
+              replay={replayCount}
+              viewport={viewport}
+            />
+          </div>
+
+          <ul className="flex flex-wrap gap-2 border-t border-line px-4 py-3">
+            {badges.map((badge) => (
+              <li
+                key={badge}
+                className="rounded-full border border-line bg-canvas px-2.5 py-0.5 text-xs text-muted"
+              >
+                {badge}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <CodePanel
+          source={source}
+          config={config}
+          clientComponent={definition.clientComponent}
+        />
+      </div>
+
+      <aside
+        aria-label="Customize"
+        className="self-start rounded-2xl border border-line bg-surface shadow-xs lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/95 px-5 py-3.5 backdrop-blur">
+          <h2 className="font-display font-semibold">Customize</h2>
+          <button
+            type="button"
+            disabled={!isModified}
+            onClick={resetConfig}
+            className="rounded-md px-2 py-1 text-xs font-medium text-muted transition-colors hover:bg-canvas hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+          >
+            Reset all
+          </button>
+        </div>
+
+        <div className="space-y-6 p-5">
+          {definition.presets.length > 0 && (
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">
+                Presets
+              </h3>
+              <div className="flex flex-wrap gap-1.5">
+                {definition.presets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    aria-pressed={activePreset?.id === preset.id}
+                    onClick={() => applyPreset(preset.values)}
+                    className="rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-strong"
+                  >
+                    {preset.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {groups.map((group) => (
+            <div
+              key={group}
+              role="group"
+              aria-labelledby={`group-${group}`}
+              className="space-y-4 border-t border-line pt-5"
+            >
+              <h3
+                id={`group-${group}`}
+                className="text-xs font-semibold tracking-wider text-muted uppercase"
+              >
+                {group}
+              </h3>
+
+              {visibleControls
+                .filter((control) => control.group === group)
+                .map((control) => (
+                  <ControlRenderer<T>
+                    key={control.key}
+                    control={control}
+                    value={config[control.key]}
+                    isModified={
+                      config[control.key] !== definition.defaults[control.key]
+                    }
+                    onChange={(value) =>
+                      updateConfig(control.key, value as T[typeof control.key])
+                    }
+                    onReset={() => resetProperty(control.key)}
+                    validate={(value) =>
+                      validateValue(
+                        control.key,
+                        value,
+                        "unit" in control ? control.unit : undefined,
+                      )
+                    }
+                  />
+                ))}
+            </div>
+          ))}
+        </div>
+      </aside>
+    </div>
+  );
+}
