@@ -270,4 +270,54 @@ describe("ComponentStudio", () => {
     expect(screen.getByRole("button", { name: "Copied!" })).toBeInTheDocument();
     expect(await navigator.clipboard.readText()).toBe(code());
   });
+  describe("shareable links", () => {
+    it("loads the configuration from the URL", () => {
+      window.history.replaceState(null, "", "/components/animated-switch?label=Dark+mode&size=32");
+      const { code } = renderStudio();
+
+      expect(screen.getByLabelText("Label")).toHaveValue("Dark mode");
+      expect(code()).toContain('label: "Dark mode",');
+      expect(code()).toContain("size: 32,");
+    });
+
+    it("writes only changed values back to the URL", async () => {
+      window.history.replaceState(null, "", "/components/animated-switch");
+      const { user } = renderStudio();
+
+      await user.click(screen.getByRole("button", { name: "Mono" }));
+
+      const params = new URLSearchParams(window.location.search);
+      expect(Object.fromEntries(params)).toEqual({
+        onColor: "#18181B",
+        easing: "linear",
+        duration: "150",
+      });
+      expect(window.location.pathname).toBe("/components/animated-switch");
+
+      await user.click(screen.getByRole("button", { name: "Reset all" }));
+      expect(window.location.search).toBe("");
+    });
+
+    it("ignores invalid values and says which ones", () => {
+      window.history.replaceState(null, "", "/x?label=Hello&size=999&onColor=red&utm_source=newsletter");
+      const { code } = renderStudio();
+
+      expect(code()).toContain('label: "Hello",');
+      expect(code()).toContain("size: 28,");
+      expect(screen.getByRole("status")).toHaveTextContent("size, onColor");
+      // The bad values are dropped from the URL; unrelated params are not kept either.
+      expect(window.location.search).toBe("?label=Hello");
+    });
+
+    it("copies the current link", async () => {
+      window.history.replaceState(null, "", "/components/animated-switch?size=40");
+      const { user } = renderStudio();
+
+      await user.click(screen.getByRole("button", { name: "Copy link" }));
+
+      expect(screen.getByRole("button", { name: "Link copied" })).toBeInTheDocument();
+      expect(await navigator.clipboard.readText()).toBe(window.location.href);
+      expect(window.location.href).toContain("size=40");
+    });
+  });
 });

@@ -46,6 +46,23 @@ export type ComponentControl<T extends ComponentConfig> =
       }[];
     });
 
+/**
+ * A foreground/background color pair the studio checks for WCAG contrast.
+ * - "text": normal text (AA 4.5:1, AAA 7:1)
+ * - "large-text": 24px+, or 18.66px+ bold (AA 3:1, AAA 4.5:1)
+ * - "graphic": UI parts and state indicators (WCAG 1.4.11, 3:1)
+ */
+export interface ContrastPair<T extends ComponentConfig> {
+  label: string;
+  foreground: KeysMatching<T, string>;
+  background: KeysMatching<T, string>;
+  kind?: "text" | "large-text" | "graphic";
+  /** Only check while another config value equals `equals`. */
+  when?: {
+    [P in keyof T & string]: { key: P; equals: T[P] };
+  }[keyof T & string];
+}
+
 export interface ComponentPreset<T extends ComponentConfig> {
   id: string;
   name: string;
@@ -71,6 +88,7 @@ export interface ComponentDefinition<
   defaults: T;
   controls: ComponentControl<T>[];
   presets: ComponentPreset<T>[];
+  contrastPairs?: ContrastPair<T>[];
 
   schema: {
     safeParse(

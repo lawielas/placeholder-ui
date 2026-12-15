@@ -59,6 +59,10 @@ export const alert: ComponentDefinition<AlertConfig> = {
     { key: "borderRadius", label: "Border Radius", type: "slider", group: "Shape", min: 0, max: 24, step: 1, unit: "px" },
   ],
 
+  contrastPairs: [
+    { label: "Text", foreground: "textColor", background: "backgroundColor" },
+  ],
+
   presets: [
     { id: "info", name: "Info", values: { variant: "info", title: "Heads up", accentColor: "#2563EB", backgroundColor: "#EFF6FF", textColor: "#1E3A8A" } },
     { id: "success", name: "Success", values: { variant: "success", title: "Payment received", message: "We've emailed your receipt. Thanks for your order!", accentColor: "#16A34A", backgroundColor: "#F0FDF4", textColor: "#14532D" } },

@@ -64,6 +64,11 @@ export const floatingLabelInput: ComponentDefinition<FloatingLabelInputConfig> =
     { key: "width", label: "Max Width", type: "slider", group: "Layout & Spacing", min: 200, max: 480, step: 10, unit: "px" },
   ],
 
+  contrastPairs: [
+    { label: "Input text", foreground: "textColor", background: "backgroundColor" },
+    { label: "Label and helper", foreground: "labelColor", background: "backgroundColor" },
+  ],
+
   presets: [
     { id: "violet", name: "Violet", values: { accentColor: "#6D28D9", borderColor: "#D6D3D1", backgroundColor: "#FFFFFF", textColor: "#0C0A09", labelColor: "#6B6866" } },
     { id: "ocean", name: "Ocean", values: { accentColor: "#0369A1", borderColor: "#CBD5E1", backgroundColor: "#FFFFFF", textColor: "#0F172A", labelColor: "#64748B" } },

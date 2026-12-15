@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import { categories } from "@/config/categories";
+import { checkContrast, formatRatio } from "@/lib/contrast";
 import { registry } from "@/registry/index.generated";
 import { componentSources } from "@/registry/sources.generated";
 
@@ -112,6 +113,44 @@ describe.each(entries)("%s", (slug, definition) => {
       expect(Object.keys(definition.defaults)).toContain(key);
       expect(accepts({ [key]: equals })).toBe(true);
     }
+  });
+
+  it("contrast pairs reference color controls", () => {
+    const colorKeys = definition.controls
+      .filter((control) => control.type === "color")
+      .map((control) => control.key);
+
+    for (const pair of definition.contrastPairs ?? []) {
+      expect(colorKeys, pair.label).toContain(pair.foreground);
+      expect(colorKeys, pair.label).toContain(pair.background);
+    }
+  });
+
+  it("defaults and every preset meet WCAG AA contrast", () => {
+    const failures: string[] = [];
+    const configs = [
+      ["defaults", definition.defaults],
+      ...definition.presets.map((preset) => [
+        `preset "${preset.id}"`,
+        { ...definition.defaults, ...preset.values },
+      ]),
+    ] as const;
+
+    for (const [name, config] of configs) {
+      for (const pair of definition.contrastPairs ?? []) {
+        if (pair.when && config[pair.when.key] !== pair.when.equals) continue;
+
+        const kind = pair.kind ?? "text";
+        const { ratio, aa } = checkContrast(
+          String(config[pair.foreground]),
+          String(config[pair.background]),
+          kind !== "text",
+        );
+        if (!aa) failures.push(`${name}: ${pair.label} is ${formatRatio(ratio)}`);
+      }
+    }
+
+    expect(failures).toEqual([]);
   });
 
   it("rejects unknown keys and malformed colors", () => {

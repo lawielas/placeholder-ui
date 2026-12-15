@@ -71,6 +71,12 @@ export const navbar: ComponentDefinition<NavbarConfig> = {
     { key: "borderRadius", label: "Border Radius", type: "slider", group: "Shape", min: 0, max: 24, step: 1, unit: "px" },
   ],
 
+  contrastPairs: [
+    { label: "Brand", foreground: "textColor", background: "backgroundColor" },
+    { label: "Links", foreground: "mutedColor", background: "backgroundColor" },
+    { label: "Button text", foreground: "ctaTextColor", background: "accentColor", when: { key: "showCta", equals: true } },
+  ],
+
   presets: [
     { id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", mutedColor: "#57534E", accentColor: "#6D28D9", ctaTextColor: "#FFFFFF", borderColor: "#E7E5E4" } },
     { id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", textColor: "#FAFAF9", mutedColor: "#A8A29E", accentColor: "#A78BFA", ctaTextColor: "#0C0A09", borderColor: "#292524" } },

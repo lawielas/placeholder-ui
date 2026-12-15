@@ -69,6 +69,13 @@ export const statCard: ComponentDefinition<StatCardConfig> = {
     { key: "padding", label: "Padding", type: "slider", group: "Layout & Spacing", min: 12, max: 48, step: 1, unit: "px" },
   ],
 
+  contrastPairs: [
+    { label: "Label", foreground: "labelColor", background: "backgroundColor" },
+    { label: "Value", foreground: "valueColor", background: "backgroundColor" },
+    { label: "Positive change", foreground: "positiveColor", background: "backgroundColor", when: { key: "trend", equals: "up" } },
+    { label: "Negative change", foreground: "negativeColor", background: "backgroundColor", when: { key: "trend", equals: "down" } },
+  ],
+
   presets: [
     { id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", borderColor: "#E7E5E4", labelColor: "#6B6866", valueColor: "#0C0A09", positiveColor: "#15803D", negativeColor: "#B91C1C" } },
     { id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", borderColor: "#292524", labelColor: "#A8A29E", valueColor: "#FAFAF9", positiveColor: "#4ADE80", negativeColor: "#F87171" } },

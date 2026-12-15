@@ -123,6 +123,11 @@ export const gradientButton: ComponentDefinition<
     },
   ],
 
+  contrastPairs: [
+    { label: "Text on gradient start", foreground: "textColor", background: "gradientFrom" },
+    { label: "Text on gradient end", foreground: "textColor", background: "gradientTo" },
+  ],
+
   presets: [
     {
       id: "purple",
