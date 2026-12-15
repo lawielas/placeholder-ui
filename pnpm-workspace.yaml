@@ -1,3 +1,7 @@
+packages:
+  # Clean apps that build the exported components (pnpm test:exports).
+  - tests/fixtures/*
+
 allowBuilds:
   sharp: false
   unrs-resolver: false

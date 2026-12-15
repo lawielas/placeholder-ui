@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Export fixtures are generated and built by pnpm test:exports.
+    "tests/fixtures/*-app/**",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

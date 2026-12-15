@@ -1,0 +1,58 @@
+import { expect, test } from "@playwright/test";
+
+test("tabs move with arrow keys, Home and End", async ({ page }) => {
+  await page.goto("/preview/tabs");
+
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("tab", { name: "Overview" })).toBeFocused();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Features" })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Features" })).toBeVisible();
+
+  await page.keyboard.press("End");
+  await expect(page.getByRole("tab", { name: "FAQ" })).toHaveAttribute("aria-selected", "true");
+
+  await page.keyboard.press("Home");
+  await expect(page.getByRole("tab", { name: "Overview" })).toBeFocused();
+});
+
+test("the switch toggles with Space", async ({ page }) => {
+  await page.goto("/preview/animated-switch");
+  const toggle = page.getByRole("switch", { name: "Enable notifications" });
+
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+});
+
+test("the navbar menu closes with Escape and restores focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/preview/navbar");
+
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(page.getByRole("navigation", { name: "Main mobile" })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  await expect(page.getByRole("navigation", { name: "Main mobile" })).toBeHidden();
+});
+
+test("the alert dismiss button works from the keyboard", async ({ page }) => {
+  await page.goto("/preview/alert");
+  await page.getByRole("button", { name: "Dismiss" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toHaveCount(0);
+});
+
+for (const slug of ["shimmer-button", "gradient-text"]) {
+  test(`${slug} animates normally but not with reduced motion`, async ({ page }) => {
+    await page.goto(`/preview/${slug}`);
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  });
+}

@@ -1,0 +1,56 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+import { componentSources } from "../../src/registry/sources.generated";
+
+const slugs = Object.keys(componentSources);
+
+// axe results don't depend on the engine; one browser keeps the suite fast.
+test.skip(({ browserName }) => browserName !== "chromium", "axe runs in Chromium");
+
+async function expectNoSeriousViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+
+  const serious = violations
+    .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+    .map((violation) => ({
+      rule: violation.id,
+      impact: violation.impact,
+      help: violation.help,
+      targets: violation.nodes.map((node) => node.target.join(" ")).slice(0, 5),
+    }));
+
+  expect(serious).toEqual([]);
+}
+
+for (const path of ["/", "/components"]) {
+  test(`page ${path} has no serious accessibility violations`, async ({ page }) => {
+    await page.goto(path);
+    await expectNoSeriousViolations(page);
+  });
+}
+
+for (const slug of slugs) {
+  test(`studio for ${slug} has no serious accessibility violations`, async ({ page }) => {
+    await page.goto(`/components/${slug}`);
+    // Wait for the live preview so axe also scans inside the iframe.
+    await expect(page.locator("iframe[data-ready]")).toBeAttached();
+    await expectNoSeriousViolations(page);
+  });
+
+  for (const canvas of ["light", "dark"] as const) {
+    test(`preview of ${slug} on ${canvas} canvas has no serious violations`, async ({ page }) => {
+      await page.goto(`/components/${slug}`);
+      // Clicks before hydration are lost; wait until the studio is live.
+      await expect(page.locator("iframe[data-ready]")).toBeAttached();
+      if (canvas === "dark") {
+        await page.getByRole("group", { name: "Canvas" }).getByRole("button", { name: "Dark" }).click();
+      }
+      const frame = page.frameLocator("iframe");
+      await expect(frame.locator(`[data-canvas="${canvas}"]`)).toBeVisible();
+      await expectNoSeriousViolations(page);
+    });
+  }
+}
