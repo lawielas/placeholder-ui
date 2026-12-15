@@ -6,7 +6,7 @@ export const siteConfig = {
   version: "0.1.0-beta",
   license: "MIT",
   links: {
-    github: "",
+    github: "https://github.com/lawielas/placeholder-ui",
     discord: "",
     website: "",
   },

@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PlaceholderUI
 
-## Getting Started
+**The open-source component studio.** Find a React component, customize it
+visually, and copy clean TSX or JSX into your app. No package to install, no
+runtime to keep updated: the code is yours.
 
-First, run the development server:
+> PlaceholderUI is a working name. Product name, links and metadata live in
+> [`src/config/site.ts`](src/config/site.ts) so a rename touches one file.
+
+## Why
+
+- **You own the code.** Components are copied into your project, not imported
+  from a library.
+- **Zero runtime dependencies.** Exported components need React and Tailwind
+  CSS, nothing else.
+- **What you see is what you copy.** The studio preview and the exported code
+  come from the same source file, and CI proves they render identically.
+- **Accessible by default.** Semantic HTML, keyboard support, visible focus,
+  reduced-motion handling and a live WCAG contrast checker.
+
+## Using a component
+
+1. Open a component on the website and tune it in the studio.
+2. Copy the code (TSX or JSX) or download the file.
+3. Paste it into your project, for example `components/ui/gradient-button.tsx`.
+
+Requirements: React 18 or newer and Tailwind CSS v4. Components that use
+hooks or event handlers start with `"use client"` for the Next.js App Router.
+Studio links are shareable: the URL keeps your customizations.
+
+## Components
+
+15 components across buttons, cards, forms, navigation, feedback, text and
+backgrounds, including a spotlight card, animated switch, accessible tabs, a
+container-query navbar, a floating-label input and a loading button.
+
+## Development
+
+Requires Node.js 22.18+ (CI uses 24) and pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Script | What it does |
+| --- | --- |
+| `pnpm dev` | Builds the registry and starts the dev server |
+| `pnpm test` | Unit, component, registry and export tests (Vitest) |
+| `pnpm test:exports` | Exports every component into clean Vite and Next.js apps and builds them |
+| `pnpm test:e2e` | End-to-end and axe accessibility tests (Playwright, 3 browsers) |
+| `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript |
+| `pnpm component:create <slug> --category <id>` | Scaffold a new component |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+First-time Playwright setup: `pnpm exec playwright install chromium firefox webkit`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How it works
 
-## Learn More
+```
+src/registry/components/<slug>/
+  component.tsx   the component: one source for preview and export
+  registry.ts     metadata, Zod schema, controls, presets, contrast pairs
+```
 
-To learn more about Next.js, take a look at the following resources:
+- `scripts/build-registry.mts` validates every component (imports, markers,
+  ids) and generates the registry index plus TSX/JSX export sources.
+- The **studio** renders controls from the schema, previews the component in
+  an isolated iframe, and generates code by replacing the marked defaults
+  block with your validated values.
+- **Quality gates** in CI: every export must compile standalone, render
+  identically to the preview, build in clean Vite and Next.js apps, keep its
+  Tailwind utilities, pass WCAG AA contrast for defaults and presets, and
+  have no serious axe violations.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Contributing
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+New components are very welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md),
+then run `pnpm component:create my-component --category cards` to start.
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[MIT](LICENSE)

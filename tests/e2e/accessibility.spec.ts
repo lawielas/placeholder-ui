@@ -25,7 +25,7 @@ async function expectNoSeriousViolations(page: Page) {
   expect(serious).toEqual([]);
 }
 
-for (const path of ["/", "/components"]) {
+for (const path of ["/", "/components", "/docs", "/docs/getting-started", "/docs/contributing"]) {
   test(`page ${path} has no serious accessibility violations`, async ({ page }) => {
     await page.goto(path);
     await expectNoSeriousViolations(page);

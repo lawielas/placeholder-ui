@@ -3,17 +3,25 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { gradientButton } from "@/registry/components/gradient-button/registry";
+import {
+  GradientButton,
+  type GradientButtonConfig,
+} from "@/registry/components/gradient-button/component";
+import type { ComponentPreset } from "@/registry/types";
+
+interface HeroDemoProps {
+  /** Passed in as data so this client bundle doesn't pull in the registry (and Zod). */
+  defaults: GradientButtonConfig;
+  presets: ComponentPreset<GradientButtonConfig>[];
+}
 
 /** A tiny version of the studio: pick a preset, watch preview and code change together. */
-export function HeroDemo() {
-  const [presetId, setPresetId] = useState(gradientButton.presets[0].id);
+export function HeroDemo({ defaults, presets }: HeroDemoProps) {
+  const [presetId, setPresetId] = useState(presets[0].id);
 
-  const preset =
-    gradientButton.presets.find((item) => item.id === presetId) ??
-    gradientButton.presets[0];
-  const config = { ...gradientButton.defaults, ...preset.values };
-  const Button = gradientButton.component;
+  const preset = presets.find((item) => item.id === presetId) ?? presets[0];
+  const config = { ...defaults, ...preset.values };
+  const Button = GradientButton;
 
   const highlighted = ["gradientFrom", "gradientTo"] as const;
 
@@ -31,7 +39,7 @@ export function HeroDemo() {
       <div className="grid md:grid-cols-2">
         <div className="flex flex-col gap-6 border-b border-line bg-canvas bg-dots p-6 md:border-r md:border-b-0">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Preset">
-            {gradientButton.presets.map((item) => (
+            {presets.map((item) => (
               <button
                 key={item.id}
                 type="button"

@@ -19,6 +19,13 @@ export function SiteHeader() {
             Components
           </Link>
 
+          <Link
+            href="/docs"
+            className="rounded-md px-3 py-2 font-medium text-ink-soft transition-colors hover:bg-line/60 hover:text-ink"
+          >
+            Docs
+          </Link>
+
           {siteConfig.links.github && (
             <a
               href={siteConfig.links.github}
