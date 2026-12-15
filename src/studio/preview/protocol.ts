@@ -1,0 +1,94 @@
+/**
+ * Messages between the studio (parent window) and the isolated preview
+ * (iframe at /preview/[slug]). Both sides only accept messages from the same
+ * origin and from the expected window, and check the shape before use.
+ * The preview additionally validates `config` against the component schema.
+ */
+import type { ComponentConfig } from "@/registry/types";
+
+export type PreviewCanvas = "light" | "dark";
+
+/** Studio → preview: render this configuration. */
+export interface RenderMessage {
+  type: "pui:render";
+  slug: string;
+  config: ComponentConfig;
+  canvas: PreviewCanvas;
+  replay: number;
+}
+
+/** Preview → studio: the iframe is ready to receive a configuration. */
+export interface ReadyMessage {
+  type: "pui:ready";
+  slug: string;
+}
+
+/** Preview → studio: rendered content height, so the frame can fit it. */
+export interface ResizeMessage {
+  type: "pui:resize";
+  slug: string;
+  height: number;
+}
+
+/** Preview → studio: a configuration was rejected. */
+export interface RejectedMessage {
+  type: "pui:rejected";
+  slug: string;
+}
+
+export type PreviewMessage = ReadyMessage | ResizeMessage | RejectedMessage;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isPrimitiveRecord(value: unknown): value is ComponentConfig {
+  return (
+    isRecord(value) &&
+    Object.values(value).every((item) =>
+      ["string", "number", "boolean"].includes(typeof item),
+    )
+  );
+}
+
+export function isRenderMessage(data: unknown): data is RenderMessage {
+  return (
+    isRecord(data) &&
+    data.type === "pui:render" &&
+    typeof data.slug === "string" &&
+    isPrimitiveRecord(data.config) &&
+    (data.canvas === "light" || data.canvas === "dark") &&
+    typeof data.replay === "number" &&
+    Number.isFinite(data.replay)
+  );
+}
+
+export function isPreviewMessage(data: unknown): data is PreviewMessage {
+  if (!isRecord(data) || typeof data.slug !== "string") return false;
+
+  switch (data.type) {
+    case "pui:ready":
+    case "pui:rejected":
+      return true;
+    case "pui:resize":
+      return (
+        typeof data.height === "number" &&
+        Number.isFinite(data.height) &&
+        data.height >= 0
+      );
+    default:
+      return false;
+  }
+}
+
+/** True when a message event comes from `expected` on our own origin. */
+export function isTrustedEvent(
+  event: MessageEvent,
+  expected: MessageEventSource | null | undefined,
+) {
+  return (
+    expected != null &&
+    event.source === expected &&
+    event.origin === window.location.origin
+  );
+}

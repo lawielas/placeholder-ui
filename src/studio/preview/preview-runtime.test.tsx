@@ -1,0 +1,94 @@
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { PreviewRuntime } from "./preview-runtime";
+
+/**
+ * In jsdom the test window is its own parent, which the runtime treats as
+ * "opened directly". Give it a fake parent so it behaves as if embedded.
+ */
+const parent = { postMessage: vi.fn() };
+
+beforeEach(() => {
+  parent.postMessage.mockClear();
+  vi.spyOn(window, "parent", "get").mockReturnValue(parent as unknown as Window);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+function send(data: unknown, overrides: Partial<MessageEventInit> = {}) {
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data,
+        origin: window.location.origin,
+        source: parent as unknown as Window,
+        ...overrides,
+      }),
+    );
+  });
+}
+
+const renderMessage = (config: Record<string, unknown>, extra = {}) => ({
+  type: "pui:render",
+  slug: "progress-bar",
+  config,
+  canvas: "light",
+  replay: 0,
+  ...extra,
+});
+
+describe("PreviewRuntime", () => {
+  it("renders the component's defaults and announces it is ready", () => {
+    render(<PreviewRuntime slug="progress-bar" />);
+
+    expect(screen.getByRole("progressbar", { name: "Uploading files" })).toBeInTheDocument();
+    expect(parent.postMessage).toHaveBeenCalledWith(
+      { type: "pui:ready", slug: "progress-bar" },
+      window.location.origin,
+    );
+  });
+
+  it("applies a valid configuration from the studio", async () => {
+    const { progressBar } = await import("@/registry/components/progress-bar/registry");
+    render(<PreviewRuntime slug="progress-bar" />);
+
+    send(renderMessage({ ...progressBar.defaults, label: "Syncing", value: 90 }, { canvas: "dark" }));
+
+    const bar = screen.getByRole("progressbar", { name: "Syncing" });
+    expect(bar).toHaveAttribute("aria-valuenow", "90");
+    expect(document.querySelector("[data-canvas]")).toHaveAttribute("data-canvas", "dark");
+  });
+
+  it("rejects configurations that fail the schema", async () => {
+    const { progressBar } = await import("@/registry/components/progress-bar/registry");
+    render(<PreviewRuntime slug="progress-bar" />);
+
+    send(renderMessage({ ...progressBar.defaults, value: 5000 }));
+
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "64");
+    expect(parent.postMessage).toHaveBeenCalledWith(
+      { type: "pui:rejected", slug: "progress-bar" },
+      window.location.origin,
+    );
+  });
+
+  it("ignores messages from other origins, other windows or other slugs", async () => {
+    const { progressBar } = await import("@/registry/components/progress-bar/registry");
+    render(<PreviewRuntime slug="progress-bar" />);
+    const config = { ...progressBar.defaults, label: "Hijacked" };
+
+    send(renderMessage(config), { origin: "https://evil.example" });
+    send(renderMessage(config), { source: window });
+    send(renderMessage(config, { slug: "alert" }));
+
+    expect(screen.getByRole("progressbar", { name: "Uploading files" })).toBeInTheDocument();
+  });
+
+  it("renders nothing for an unknown slug", () => {
+    const { container } = render(<PreviewRuntime slug="not-a-component" />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});

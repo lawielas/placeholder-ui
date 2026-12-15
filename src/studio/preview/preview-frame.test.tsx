@@ -1,0 +1,79 @@
+import { act, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { PreviewFrame } from "./preview-frame";
+
+function setup() {
+  render(
+    <PreviewFrame
+      slug="alert"
+      title="Alert preview"
+      config={{ title: "Hi" }}
+      canvas="light"
+      replay={0}
+      viewport="full"
+    />,
+  );
+  const frame = screen.getByTitle("Alert preview") as HTMLIFrameElement;
+  const send = vi.spyOn(frame.contentWindow!, "postMessage");
+
+  const receive = (data: unknown, overrides: Partial<MessageEventInit> = {}) =>
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data,
+          origin: window.location.origin,
+          source: frame.contentWindow,
+          ...overrides,
+        }),
+      );
+    });
+
+  return { frame, send, receive };
+}
+
+describe("PreviewFrame", () => {
+  it("does not send anything before the preview is ready", () => {
+    const { send } = setup();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("answers a trusted handshake with the configuration", () => {
+    const { send, receive } = setup();
+
+    receive({ type: "pui:ready", slug: "alert" });
+
+    expect(send).toHaveBeenCalledWith(
+      { type: "pui:render", slug: "alert", config: { title: "Hi" }, canvas: "light", replay: 0 },
+      window.location.origin,
+    );
+  });
+
+  it("ignores handshakes from other origins, windows or slugs", () => {
+    const { send, receive } = setup();
+
+    receive({ type: "pui:ready", slug: "alert" }, { origin: "https://evil.example" });
+    receive({ type: "pui:ready", slug: "alert" }, { source: window });
+    receive({ type: "pui:ready", slug: "tabs" });
+
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("grows to the reported content height, never below the minimum", () => {
+    const { frame, receive } = setup();
+
+    receive({ type: "pui:resize", slug: "alert", height: 720 });
+    expect(frame.style.height).toBe("720px");
+
+    receive({ type: "pui:resize", slug: "alert", height: 100 });
+    expect(frame.style.height).toBe("416px");
+  });
+
+  it("tells the user when the preview rejects a configuration", () => {
+    const { receive } = setup();
+
+    receive({ type: "pui:rejected", slug: "alert" });
+
+    expect(screen.getByRole("status")).toHaveTextContent("rejected");
+  });
+});

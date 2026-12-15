@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { animatedSwitch } from "@/registry/components/animated-switch/registry";
 import { componentSources } from "@/registry/sources.generated";
@@ -44,13 +44,49 @@ describe("ComponentStudio", () => {
 
   it("updates the preview and exported code as settings change", async () => {
     const { user, code } = renderStudio();
+    const frame = screen.getByTitle("Animated Switch preview") as HTMLIFrameElement;
+    const send = vi.spyOn(frame.contentWindow!, "postMessage");
+
+    // The isolated preview announces itself; the studio answers with the config.
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "pui:ready", slug: "animated-switch" },
+          origin: window.location.origin,
+          source: frame.contentWindow,
+        }),
+      );
+    });
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ type: "pui:render", slug: "animated-switch" }),
+      window.location.origin,
+    );
 
     // Select-all then type: the label may never be empty (see next test).
     await user.tripleClick(screen.getByLabelText("Label"));
     await user.keyboard("Dark mode");
 
-    expect(screen.getByRole("switch", { name: "Dark mode" })).toBeInTheDocument();
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        config: expect.objectContaining({ label: "Dark mode" }),
+      }),
+      window.location.origin,
+    );
     expect(code()).toContain('label: "Dark mode",');
+  });
+
+  it("renders the preview in an isolated, sandboxed frame", async () => {
+    const { user } = renderStudio();
+    const frame = screen.getByTitle("Animated Switch preview");
+
+    expect(frame).toHaveAttribute("src", "/preview/animated-switch");
+    expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin");
+
+    await user.click(screen.getByRole("button", { name: "Mobile 375" }));
+    expect(frame.style.width).toBe("375px");
+
+    await user.click(screen.getByRole("button", { name: "Full" }));
+    expect(frame.style.width).toBe("100%");
   });
 
   describe("text fields", () => {

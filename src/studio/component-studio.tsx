@@ -12,9 +12,9 @@ import type {
 import { CodePanel } from "./code-editor/code-panel";
 import { ControlRenderer } from "./controls/control-renderer";
 import { useComponentConfig } from "./hooks/use-component-config";
+import { PreviewFrame, VIEWPORTS, type Viewport } from "./preview/preview-frame";
+import type { PreviewCanvas } from "./preview/protocol";
 import { Segmented } from "./toolbar/segmented";
-
-type Canvas = "light" | "dark";
 
 interface ComponentStudioProps<T extends ComponentConfig> {
   definition: ComponentDefinition<T>;
@@ -45,10 +45,9 @@ export function ComponentStudio<T extends ComponentConfig>({
     isModified,
   } = useComponentConfig(definition);
 
-  const [canvas, setCanvas] = useState<Canvas>("light");
+  const [canvas, setCanvas] = useState<PreviewCanvas>("light");
+  const [viewport, setViewport] = useState<Viewport>("full");
   const [replayCount, setReplayCount] = useState(0);
-
-  const Preview = definition.component;
 
   const visibleControls = definition.controls.filter((control) =>
     isVisible(control, config),
@@ -83,7 +82,16 @@ export function ComponentStudio<T extends ComponentConfig>({
               <h2 className="text-sm font-medium">Live preview</h2>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Segmented
+                label="Viewport"
+                value={viewport}
+                onChange={setViewport}
+                options={Object.entries(VIEWPORTS).map(([value, item]) => ({
+                  value: value as Viewport,
+                  label: item.width ? `${item.label} ${item.width}` : item.label,
+                }))}
+              />
               <button
                 type="button"
                 onClick={() => setReplayCount((count) => count + 1)}
@@ -104,15 +112,20 @@ export function ComponentStudio<T extends ComponentConfig>({
           </div>
 
           <div
-            className={`flex min-h-[26rem] items-center justify-center p-10 ${
-              canvas === "dark"
-                ? "bg-neutral-950 bg-dots-dark"
-                : "bg-canvas bg-dots"
-            }`}
+            className={
+              viewport === "full"
+                ? ""
+                : "bg-[repeating-linear-gradient(45deg,var(--color-canvas),var(--color-canvas)_8px,var(--color-line)_8px,var(--color-line)_9px)] p-4 sm:p-6"
+            }
           >
-            {/* Remount on change so uncontrolled state and entry animations
-                always reflect the current configuration. */}
-            <Preview key={`${JSON.stringify(config)}:${replayCount}`} {...config} />
+            <PreviewFrame
+              slug={definition.id}
+              title={`${definition.name} preview`}
+              config={config}
+              canvas={canvas}
+              replay={replayCount}
+              viewport={viewport}
+            />
           </div>
 
           <ul className="flex flex-wrap gap-2 border-t border-line px-4 py-3">
