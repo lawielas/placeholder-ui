@@ -50,6 +50,7 @@ export const spotlightCard: ComponentDefinition<SpotlightCardConfig> = {
       label: "Description",
       type: "text",
       group: "Content",
+      multiline: true,
     },
     {
       key: "textAlign",

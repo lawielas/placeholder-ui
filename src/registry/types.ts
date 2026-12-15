@@ -8,28 +8,37 @@ type KeysMatching<T, V> = {
   [K in keyof T]-?: T[K] extends V ? K : never;
 }[keyof T] & string;
 
-type BaseControl<K extends string> = {
+type BaseControl<T extends ComponentConfig, K extends string> = {
   key: K;
   label: string;
   group: string;
   description?: string;
+  /** Show this control only while another config value equals `equals`. */
+  visibleWhen?: {
+    [P in keyof T & string]: { key: P; equals: T[P] };
+  }[keyof T & string];
 };
 
 export type ComponentControl<T extends ComponentConfig> =
-  | (BaseControl<KeysMatching<T, string>> & {
-      type: "text" | "color";
+  | (BaseControl<T, KeysMatching<T, string>> & {
+      type: "text";
+      /** Render a textarea instead of a single-line input. */
+      multiline?: boolean;
     })
-  | (BaseControl<KeysMatching<T, number>> & {
+  | (BaseControl<T, KeysMatching<T, string>> & {
+      type: "color";
+    })
+  | (BaseControl<T, KeysMatching<T, number>> & {
       type: "slider" | "number";
       min: number;
       max: number;
       step: number;
       unit?: string;
     })
-  | (BaseControl<KeysMatching<T, boolean>> & {
+  | (BaseControl<T, KeysMatching<T, boolean>> & {
       type: "boolean";
     })
-  | (BaseControl<KeysMatching<T, string>> & {
+  | (BaseControl<T, KeysMatching<T, string>> & {
       type: "select";
       options: {
         label: string;

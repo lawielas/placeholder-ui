@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { siteConfig } from "@/config/site";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 import { StudioLoader } from "@/studio/studio-loader";
 
@@ -18,7 +17,7 @@ export async function generateMetadata({
   if (!entry) return {};
 
   return {
-    title: `${entry.definition.name} — ${siteConfig.name}`,
+    title: entry.definition.name,
     description: entry.definition.description,
   };
 }
@@ -33,18 +32,21 @@ export default async function ComponentPage({
   const { definition, source } = entry;
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-8 p-6">
-      <header className="space-y-2">
-        <p className="text-sm text-neutral-500">
-          <Link href="/components" className="hover:underline">
+    <main className="mx-auto w-full max-w-7xl space-y-8 px-6 py-10">
+      <header className="space-y-3">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted">
+          <Link href="/components" className="hover:text-ink hover:underline">
             Components
-          </Link>{" "}
-          / <span className="capitalize">{definition.category}</span>
-        </p>
+          </Link>
+          <span aria-hidden="true" className="mx-2">/</span>
+          <span className="capitalize">{definition.category}</span>
+        </nav>
 
-        <h1 className="text-3xl font-bold">{definition.name}</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-tight">
+          {definition.name}
+        </h1>
 
-        <p className="text-neutral-500">{definition.description}</p>
+        <p className="max-w-2xl text-lg text-muted">{definition.description}</p>
       </header>
 
       <StudioLoader slug={slug} source={source} />

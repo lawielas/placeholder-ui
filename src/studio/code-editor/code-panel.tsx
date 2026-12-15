@@ -9,6 +9,7 @@ import {
   generateUsageCode,
   type ExportLanguage,
 } from "../code-generator/generate-code";
+import { Segmented } from "../toolbar/segmented";
 
 type CodeView = "component" | "usage";
 type CopyStatus = "idle" | "copied" | "failed";
@@ -17,36 +18,6 @@ interface CodePanelProps {
   source: ComponentSource;
   config: ComponentConfig;
   clientComponent: boolean;
-}
-
-interface SegmentedProps<V extends string> {
-  label: string;
-  value: V;
-  options: { value: V; label: string }[];
-  onChange: (value: V) => void;
-}
-
-function Segmented<V extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: SegmentedProps<V>) {
-  return (
-    <div role="group" aria-label={label} className="flex rounded-md border p-0.5">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-          className="rounded px-3 py-1 text-xs font-medium aria-pressed:bg-neutral-900 aria-pressed:text-white"
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 export function CodePanel({ source, config, clientComponent }: CodePanelProps) {
@@ -92,12 +63,14 @@ export function CodePanel({ source, config, clientComponent }: CodePanelProps) {
   }
 
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Code</h2>
-
-        <div className="flex flex-wrap items-center gap-2">
+    <section
+      aria-label="Code"
+      className="overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950 text-neutral-200 shadow-xs"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 px-4 py-2.5">
+        <div className="flex items-center gap-2">
           <Segmented
+            tone="dark"
             label="Code view"
             value={view}
             onChange={setView}
@@ -107,6 +80,7 @@ export function CodePanel({ source, config, clientComponent }: CodePanelProps) {
             ]}
           />
           <Segmented
+            tone="dark"
             label="Language"
             value={language}
             onChange={setLanguage}
@@ -116,38 +90,35 @@ export function CodePanel({ source, config, clientComponent }: CodePanelProps) {
             ]}
           />
         </div>
-      </div>
 
-      <div className="overflow-hidden rounded-xl border bg-neutral-950 text-neutral-200">
-        <div className="flex items-center justify-between gap-2 border-b border-neutral-800 px-4 py-2">
-          <span className="font-mono text-xs text-neutral-400">{fileName}</span>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={download}
-              className="rounded-md px-2 py-1 text-xs hover:bg-neutral-800"
-            >
-              Download
-            </button>
-            <button
-              type="button"
-              onClick={copy}
-              className="rounded-md bg-white px-3 py-1 text-xs font-medium text-neutral-900 hover:bg-neutral-200"
-            >
-              {copyStatus === "copied"
-                ? "Copied!"
-                : copyStatus === "failed"
-                  ? "Copy failed"
-                  : "Copy code"}
-            </button>
-          </div>
+        <div className="flex items-center gap-2">
+          <span className="hidden font-mono text-xs text-neutral-500 sm:inline">
+            {fileName}
+          </span>
+          <button
+            type="button"
+            onClick={download}
+            className="rounded-lg px-2.5 py-1 text-xs font-medium text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-100"
+          >
+            Download
+          </button>
+          <button
+            type="button"
+            onClick={copy}
+            className="min-w-24 rounded-lg bg-white px-3 py-1 text-xs font-semibold text-neutral-900 transition-colors hover:bg-neutral-200"
+          >
+            {copyStatus === "copied"
+              ? "Copied!"
+              : copyStatus === "failed"
+                ? "Copy failed"
+                : "Copy code"}
+          </button>
         </div>
-
-        <pre className="max-h-[32rem] overflow-auto p-4 text-sm leading-relaxed">
-          <code>{code}</code>
-        </pre>
       </div>
+
+      <pre className="max-h-[32rem] overflow-auto p-5 font-mono text-[13px] leading-relaxed">
+        <code>{code}</code>
+      </pre>
 
       <p aria-live="polite" className="sr-only">
         {copyStatus === "copied"
