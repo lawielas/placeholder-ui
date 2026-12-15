@@ -45,7 +45,15 @@ test("the alert dismiss button works from the keyboard", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveCount(0);
 });
 
-for (const slug of ["shimmer-button", "gradient-text", "glass-card", "aurora-background", "glow-border-card"]) {
+for (const slug of [
+  "shimmer-button",
+  "gradient-text",
+  "glass-card",
+  "aurora-background",
+  "glow-border-card",
+  "marquee",
+  "shiny-text",
+]) {
   test(`${slug} animates normally but not with reduced motion`, async ({ page }) => {
     await page.goto(`/preview/${slug}`);
     await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
@@ -56,3 +64,16 @@ for (const slug of ["shimmer-button", "gradient-text", "glass-card", "aurora-bac
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 }
+
+test("the marquee pause button stops the motion", async ({ page }) => {
+  await page.goto("/preview/marquee");
+  const playing = () =>
+    page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === "running").length);
+  await expect.poll(playing).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Pause scrolling text" }).click();
+  await expect.poll(playing).toBe(0);
+
+  await page.getByRole("button", { name: "Play scrolling text" }).click();
+  await expect.poll(playing).toBeGreaterThan(0);
+});

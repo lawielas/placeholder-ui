@@ -4,6 +4,7 @@ import { ComponentCard } from "@/components/common/component-card";
 import { HeroDemo } from "@/components/marketing/hero-demo";
 import { siteConfig } from "@/config/site";
 import { gradientButton } from "@/registry/components/gradient-button/registry";
+import { Marquee } from "@/registry/components/marquee/component";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 
 const componentCount = getComponentSlugs().length;
@@ -118,6 +119,22 @@ export default function Home() {
             <HeroDemo defaults={gradientButton.defaults} presets={gradientButton.presets} />
           </div>
         </div>
+      </section>
+
+      {/* Every component, scrolling by (our own Marquee) */}
+      <section aria-label="Component names" className="border-y border-line bg-surface py-5">
+        <Marquee
+          items={getComponentSlugs()
+            .map((slug) => getComponent(slug)?.definition.name)
+            .filter(Boolean)
+            .join(", ")}
+          fontSize={20}
+          speed={35}
+          gap={24}
+          textColor="#44403C"
+          separatorColor="#7C3AED"
+          className="mx-auto max-w-7xl px-6"
+        />
       </section>
 
       {/* Live components */}
