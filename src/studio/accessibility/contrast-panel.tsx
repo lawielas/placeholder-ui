@@ -92,7 +92,11 @@ export function ContrastPanel<T extends ComponentConfig>({
               <div className="flex items-center gap-3">
                 <span
                   aria-hidden="true"
-                  className="grid size-9 shrink-0 place-items-center rounded-md border border-line text-sm font-semibold"
+                  // Large-text pairs are sampled at large size (bold ≥ 18.66px),
+                  // so the sample shows exactly what is being judged.
+                  className={`grid size-9 shrink-0 place-items-center rounded-md border border-line ${
+                    kind === "large-text" ? "text-[19px] font-bold" : "text-sm font-semibold"
+                  }`}
                   style={{ color: foreground, backgroundColor: background }}
                 >
                   {kind === "graphic" ? "●" : "Aa"}

@@ -53,6 +53,9 @@ for (const slug of [
   "glow-border-card",
   "marquee",
   "shiny-text",
+  "grid-pattern",
+  "mesh-gradient",
+  "retro-grid",
 ]) {
   test(`${slug} animates normally but not with reduced motion`, async ({ page }) => {
     await page.goto(`/preview/${slug}`);
@@ -76,4 +79,17 @@ test("the marquee pause button stops the motion", async ({ page }) => {
 
   await page.getByRole("button", { name: "Play scrolling text" }).click();
   await expect.poll(playing).toBeGreaterThan(0);
+});
+
+test("the starfield paints stars on its canvas", async ({ page }) => {
+  await page.goto("/preview/starfield");
+  const litPixels = () =>
+    page.evaluate(() => {
+      const canvas = document.querySelector("canvas")!;
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      let lit = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 0) lit++;
+      return lit;
+    });
+  await expect.poll(litPixels).toBeGreaterThan(100);
 });
