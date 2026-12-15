@@ -49,6 +49,10 @@ export const dotBackground: ComponentDefinition<DotBackgroundConfig> = {
     { key: "borderRadius", label: "Border Radius", type: "slider", group: "Shape", min: 0, max: 32, step: 1, unit: "px" },
   ],
 
+  contrastPairs: [
+    { label: "Heading", foreground: "headingColor", background: "backgroundColor", kind: "large-text" },
+  ],
+
   presets: [
     { id: "paper", name: "Paper", values: { dotColor: "#A8A29E", backgroundColor: "#FAFAF9", headingColor: "#0C0A09" } },
     { id: "midnight", name: "Midnight", values: { dotColor: "#3F3F46", backgroundColor: "#09090B", headingColor: "#FAFAFA" } },

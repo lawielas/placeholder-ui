@@ -62,6 +62,10 @@ export const progressBar: ComponentDefinition<ProgressBarConfig> = {
     { key: "width", label: "Max Width", type: "slider", group: "Layout & Spacing", min: 160, max: 560, step: 10, unit: "px" },
   ],
 
+  contrastPairs: [
+    { label: "Fill against track", foreground: "fillColor", background: "trackColor", kind: "graphic" },
+  ],
+
   presets: [
     { id: "violet", name: "Violet", values: { fillColor: "#6D28D9", fillColorEnd: "#C026D3", gradient: true, trackColor: "#E7E5E4" } },
     { id: "emerald", name: "Emerald", values: { fillColor: "#059669", fillColorEnd: "#84CC16", gradient: true, trackColor: "#D1FAE5" } },

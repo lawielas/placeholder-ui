@@ -28,6 +28,7 @@ export const alert: ComponentDefinition<AlertConfig> = {
       variant: z.enum(["info", "success", "warning", "error"]),
       showIcon: z.boolean(),
       dismissible: z.boolean(),
+      reappearAfter: z.number().int().min(0).max(30),
       accentColor: hexColor,
       backgroundColor: hexColor,
       textColor: hexColor,
@@ -53,10 +54,26 @@ export const alert: ComponentDefinition<AlertConfig> = {
     },
     { key: "showIcon", label: "Show Icon", type: "boolean", group: "Behavior" },
     { key: "dismissible", label: "Dismissible", type: "boolean", group: "Behavior" },
+    {
+      key: "reappearAfter",
+      label: "Reappear After",
+      type: "slider",
+      group: "Behavior",
+      min: 0,
+      max: 30,
+      step: 1,
+      unit: "s",
+      description: "Brings the alert back after it's dismissed. 0 keeps it closed.",
+      visibleWhen: { key: "dismissible", equals: true },
+    },
     { key: "accentColor", label: "Accent", type: "color", group: "Appearance" },
     { key: "backgroundColor", label: "Background", type: "color", group: "Appearance" },
     { key: "textColor", label: "Text Color", type: "color", group: "Appearance" },
     { key: "borderRadius", label: "Border Radius", type: "slider", group: "Shape", min: 0, max: 24, step: 1, unit: "px" },
+  ],
+
+  contrastPairs: [
+    { label: "Text", foreground: "textColor", background: "backgroundColor" },
   ],
 
   presets: [

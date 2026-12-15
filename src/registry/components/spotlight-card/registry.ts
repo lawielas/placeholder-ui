@@ -144,6 +144,11 @@ export const spotlightCard: ComponentDefinition<SpotlightCardConfig> = {
     },
   ],
 
+  contrastPairs: [
+    { label: "Heading", foreground: "headingColor", background: "backgroundColor" },
+    { label: "Description", foreground: "textColor", background: "backgroundColor" },
+  ],
+
   presets: [
     {
       id: "violet",

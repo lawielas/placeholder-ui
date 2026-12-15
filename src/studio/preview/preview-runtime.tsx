@@ -6,6 +6,7 @@ import { registry } from "@/registry/index.generated";
 import type { ComponentConfig } from "@/registry/types";
 
 import {
+  isHelloMessage,
   isRenderMessage,
   isTrustedEvent,
   type PreviewCanvas,
@@ -40,6 +41,12 @@ export function PreviewRuntime({ slug }: PreviewRuntimeProps) {
 
     function onMessage(event: MessageEvent) {
       if (!definition || !isTrustedEvent(event, parent)) return;
+
+      if (isHelloMessage(event.data) && event.data.slug === slug) {
+        post({ type: "pui:ready", slug });
+        return;
+      }
+
       if (!isRenderMessage(event.data) || event.data.slug !== slug) return;
 
       // Never trust the shape alone: validate against the component schema.

@@ -80,8 +80,11 @@ export function ShimmerButton({
       <span
         ref={shimmerRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -translate-x-full"
+        className="pointer-events-none absolute inset-0"
         style={{
+          // Start off-screen via transform (not Tailwind's translate utility,
+          // which would add to the animation's offset).
+          transform: "translateX(-100%)",
           background: `linear-gradient(110deg, transparent 35%, color-mix(in srgb, ${shimmerColor} 35%, transparent) 50%, transparent 65%)`,
         }}
       />

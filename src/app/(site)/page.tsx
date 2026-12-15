@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ComponentCard } from "@/components/common/component-card";
 import { HeroDemo } from "@/components/marketing/hero-demo";
 import { siteConfig } from "@/config/site";
+import { gradientButton } from "@/registry/components/gradient-button/registry";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 
 const componentCount = getComponentSlugs().length;
@@ -16,12 +17,12 @@ const steps = [
 ];
 
 const featuredSlugs = [
-  "spotlight-card",
-  "animated-switch",
-  "stat-card",
-  "shimmer-button",
-  "floating-label-input",
-  "gradient-text",
+  "glass-card",
+  "aurora-background",
+  "tilt-card",
+  "glow-border-card",
+  "magnetic-button",
+  "typewriter-text",
 ];
 
 const principles = [
@@ -114,7 +115,7 @@ export default function Home() {
           </div>
 
           <div className="mx-auto mt-16 max-w-5xl">
-            <HeroDemo />
+            <HeroDemo defaults={gradientButton.defaults} presets={gradientButton.presets} />
           </div>
         </div>
       </section>

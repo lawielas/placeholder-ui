@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { decodeConfig, encodeConfig } from "@/lib/url-state";
 import type {
   ComponentConfig,
   ComponentDefinition,
@@ -9,12 +10,50 @@ import type {
 
 import { validationMessage } from "./validation-message";
 
+// The URL is an external store. On the server and during hydration there is
+// no URL to read (null); after hydration React re-renders with the real one.
+function subscribeToHistory(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+}
+const readSearch = () => window.location.search;
+const noSearch = () => null;
+
+interface Options {
+  /** Read the initial config from the URL and keep the URL in sync. */
+  syncUrl?: boolean;
+}
+
 export function useComponentConfig<
   T extends ComponentConfig
->(definition: ComponentDefinition<T>) {
+>(definition: ComponentDefinition<T>, { syncUrl = false }: Options = {}) {
   const [config, setConfig] = useState<T>(() => ({
     ...definition.defaults,
   }));
+  // The page is prerendered with defaults; the URL is adopted once, as soon
+  // as it is readable ("adjust state during render", no extra effect pass).
+  const search = useSyncExternalStore(subscribeToHistory, readSearch, noSearch);
+  const [urlLoaded, setUrlLoaded] = useState(!syncUrl);
+  const [ignoredParams, setIgnoredParams] = useState<string[]>([]);
+
+  if (!urlLoaded && search !== null) {
+    const { config: fromUrl, applied, rejected } = decodeConfig(definition, search);
+    if (applied.length > 0) setConfig(fromUrl);
+    setIgnoredParams(rejected);
+    setUrlLoaded(true);
+  }
+
+  useEffect(() => {
+    if (!syncUrl || !urlLoaded) return;
+    const search = encodeConfig(definition.defaults, config);
+    const { pathname, hash } = window.location;
+    const url = `${pathname}${search ? `?${search}` : ""}${hash}`;
+
+    if (url !== `${pathname}${window.location.search}${hash}`) {
+      // Keep Next.js' history state so back/forward keep working.
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, [config, definition, syncUrl, urlLoaded]);
 
   function updateConfig<K extends keyof T>(
     key: K,
@@ -82,5 +121,6 @@ export function useComponentConfig<
     resetProperty,
     resetConfig,
     isModified,
+    ignoredParams,
   };
 }

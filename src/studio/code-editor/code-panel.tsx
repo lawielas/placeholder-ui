@@ -92,7 +92,7 @@ export function CodePanel({ source, config, clientComponent }: CodePanelProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="hidden font-mono text-xs text-neutral-500 sm:inline">
+          <span className="hidden font-mono text-xs text-neutral-400 sm:inline">
             {fileName}
           </span>
           <button
@@ -116,7 +116,12 @@ export function CodePanel({ source, config, clientComponent }: CodePanelProps) {
         </div>
       </div>
 
-      <pre className="max-h-[32rem] overflow-auto p-5 font-mono text-[13px] leading-relaxed">
+      {/* Focusable so keyboard users can scroll long code. */}
+      <pre
+        tabIndex={0}
+        aria-label={`${fileName} source`}
+        className="max-h-[32rem] overflow-auto p-5 font-mono text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-400"
+      >
         <code>{code}</code>
       </pre>
 

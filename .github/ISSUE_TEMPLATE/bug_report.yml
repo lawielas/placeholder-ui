@@ -1,0 +1,33 @@
+name: Bug report
+description: Something doesn't work in the studio or in exported code
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: Which component, if any? A studio link with your settings is ideal.
+      placeholder: https://…/components/navbar?brand=Acme
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Change …
+        3. Copy the code into …
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Framework and versions where the exported code runs, and your browser.
+      placeholder: Next.js 16, React 19, Tailwind 4.3, Chrome 140

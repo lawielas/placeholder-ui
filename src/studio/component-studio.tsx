@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type {
   ComponentConfig,
@@ -9,6 +9,7 @@ import type {
   ComponentSource,
 } from "@/registry/types";
 
+import { ContrastPanel } from "./accessibility/contrast-panel";
 import { CodePanel } from "./code-editor/code-panel";
 import { ControlRenderer } from "./controls/control-renderer";
 import { useComponentConfig } from "./hooks/use-component-config";
@@ -43,7 +44,25 @@ export function ComponentStudio<T extends ComponentConfig>({
     resetProperty,
     resetConfig,
     isModified,
-  } = useComponentConfig(definition);
+    ignoredParams,
+  } = useComponentConfig(definition, { syncUrl: true });
+
+  const [linkStatus, setLinkStatus] = useState<"idle" | "copied" | "failed">("idle");
+
+  useEffect(() => {
+    if (linkStatus === "idle") return;
+    const timeout = setTimeout(() => setLinkStatus("idle"), 2000);
+    return () => clearTimeout(timeout);
+  }, [linkStatus]);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setLinkStatus("copied");
+    } catch {
+      setLinkStatus("failed");
+    }
+  }
 
   const [canvas, setCanvas] = useState<PreviewCanvas>("light");
   const [viewport, setViewport] = useState<Viewport>("full");
@@ -94,6 +113,17 @@ export function ComponentStudio<T extends ComponentConfig>({
               />
               <button
                 type="button"
+                onClick={copyLink}
+                className="min-w-20 rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:text-ink"
+              >
+                {linkStatus === "copied"
+                  ? "Link copied"
+                  : linkStatus === "failed"
+                    ? "Copy failed"
+                    : "Copy link"}
+              </button>
+              <button
+                type="button"
                 onClick={() => setReplayCount((count) => count + 1)}
                 className="rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:text-ink"
               >
@@ -110,6 +140,16 @@ export function ComponentStudio<T extends ComponentConfig>({
               />
             </div>
           </div>
+
+          {ignoredParams.length > 0 && (
+            <p
+              role="status"
+              className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900"
+            >
+              Some settings in this link were invalid and were ignored:{" "}
+              <span className="font-mono">{ignoredParams.join(", ")}</span>
+            </p>
+          )}
 
           <div
             className={
@@ -224,6 +264,14 @@ export function ComponentStudio<T extends ComponentConfig>({
                 ))}
             </div>
           ))}
+
+          {definition.contrastPairs && (
+            <ContrastPanel
+              pairs={definition.contrastPairs}
+              config={config}
+              onFix={(key, value) => updateConfig(key, value as T[typeof key])}
+            />
+          )}
         </div>
       </aside>
     </div>

@@ -120,6 +120,10 @@ export const animatedSwitch: ComponentDefinition<AnimatedSwitchConfig> = {
     },
   ],
 
+  contrastPairs: [
+    { label: "Thumb on the \"on\" track", foreground: "thumbColor", background: "onColor", kind: "graphic" },
+  ],
+
   presets: [
     {
       id: "violet",

@@ -87,6 +87,28 @@ describe("PreviewRuntime", () => {
     expect(screen.getByRole("progressbar", { name: "Uploading files" })).toBeInTheDocument();
   });
 
+  it("answers the studio's hello, so a late studio still gets a handshake", () => {
+    render(<PreviewRuntime slug="progress-bar" />);
+    parent.postMessage.mockClear();
+
+    send({ type: "pui:hello", slug: "progress-bar" });
+
+    expect(parent.postMessage).toHaveBeenCalledWith(
+      { type: "pui:ready", slug: "progress-bar" },
+      window.location.origin,
+    );
+  });
+
+  it("ignores hellos from other origins or for other components", () => {
+    render(<PreviewRuntime slug="progress-bar" />);
+    parent.postMessage.mockClear();
+
+    send({ type: "pui:hello", slug: "progress-bar" }, { origin: "https://evil.example" });
+    send({ type: "pui:hello", slug: "alert" });
+
+    expect(parent.postMessage).not.toHaveBeenCalled();
+  });
+
   it("renders nothing for an unknown slug", () => {
     const { container } = render(<PreviewRuntime slug="not-a-component" />);
     expect(container).toBeEmptyDOMElement();

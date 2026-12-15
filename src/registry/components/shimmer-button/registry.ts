@@ -51,6 +51,10 @@ export const shimmerButton: ComponentDefinition<ShimmerButtonConfig> = {
     { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 12, max: 24, step: 1, unit: "px" },
   ],
 
+  contrastPairs: [
+    { label: "Text on button", foreground: "textColor", background: "backgroundColor" },
+  ],
+
   presets: [
     { id: "ink", name: "Ink", values: { backgroundColor: "#0C0A09", textColor: "#FFFFFF", shimmerColor: "#FFFFFF" } },
     { id: "violet", name: "Violet", values: { backgroundColor: "#5B21B6", textColor: "#FFFFFF", shimmerColor: "#DDD6FE" } },
