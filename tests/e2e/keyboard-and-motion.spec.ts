@@ -45,7 +45,7 @@ test("the alert dismiss button works from the keyboard", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveCount(0);
 });
 
-for (const slug of ["shimmer-button", "gradient-text"]) {
+for (const slug of ["shimmer-button", "gradient-text", "glass-card", "aurora-background", "glow-border-card"]) {
   test(`${slug} animates normally but not with reduced motion`, async ({ page }) => {
     await page.goto(`/preview/${slug}`);
     await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);

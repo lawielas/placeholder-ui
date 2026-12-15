@@ -30,8 +30,9 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-15 components across buttons, cards, forms, navigation, feedback, text and
-backgrounds, including a spotlight card, animated switch, accessible tabs, a
+22 components across buttons, cards, forms, navigation, feedback, text and
+backgrounds, including a glassmorphism card, aurora background, 3D tilt card,
+magnetic button, typewriter text, accessible tabs, a
 container-query navbar, a floating-label input and a loading button.
 
 ## Development

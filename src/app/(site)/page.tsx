@@ -17,12 +17,12 @@ const steps = [
 ];
 
 const featuredSlugs = [
-  "spotlight-card",
-  "animated-switch",
-  "stat-card",
-  "shimmer-button",
-  "floating-label-input",
-  "gradient-text",
+  "glass-card",
+  "aurora-background",
+  "tilt-card",
+  "glow-border-card",
+  "magnetic-button",
+  "typewriter-text",
 ];
 
 const principles = [
