@@ -6,6 +6,13 @@ import { componentSources } from "../../src/registry/sources.generated";
 const slugs = Object.keys(componentSources);
 
 // axe results don't depend on the engine; one browser keeps the suite fast.
+// Scan the settled page: with reduced motion, continuously animating
+// components (blurred lights, marquees) stop, so axe is fast and repeatable.
+// Motion itself is covered by keyboard-and-motion.spec.ts.
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+});
+test.describe.configure({ timeout: 60_000 });
 test.skip(({ browserName }) => browserName !== "chromium", "axe runs in Chromium");
 
 async function expectNoSeriousViolations(page: Page) {

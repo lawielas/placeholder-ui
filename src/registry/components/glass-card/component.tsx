@@ -12,6 +12,7 @@ export type GlassCardConfig = {
   orbColorB: string;
   orbColorC: string;
   glassOpacity: number;
+  tint: number;
   blur: number;
   saturation: number;
   borderOpacity: number;
@@ -31,6 +32,7 @@ export const glassCardDefaults: GlassCardConfig = {
   orbColorB: "#EC4899",
   orbColorC: "#06B6D4",
   glassOpacity: 14,
+  tint: 55,
   blur: 18,
   saturation: 160,
   borderOpacity: 28,
@@ -62,6 +64,7 @@ export function GlassCard({
   orbColorB = glassCardDefaults.orbColorB,
   orbColorC = glassCardDefaults.orbColorC,
   glassOpacity = glassCardDefaults.glassOpacity,
+  tint = glassCardDefaults.tint,
   blur = glassCardDefaults.blur,
   saturation = glassCardDefaults.saturation,
   borderOpacity = glassCardDefaults.borderOpacity,
@@ -118,17 +121,20 @@ export function GlassCard({
         style={{
           color: textColor,
           borderRadius,
-          backgroundColor: `color-mix(in srgb, #ffffff ${glassOpacity}%, transparent)`,
+          // Smoked glass: a tint of the stage color mutes the lights drifting
+          // behind, so text stays readable wherever they are; white frost on top.
+          backgroundColor: `color-mix(in srgb, ${stageColor} ${tint}%, transparent)`,
+          backgroundImage: `linear-gradient(color-mix(in srgb, #ffffff ${glassOpacity}%, transparent), color-mix(in srgb, #ffffff ${glassOpacity}%, transparent))`,
           border: `1px solid color-mix(in srgb, #ffffff ${borderOpacity}%, transparent)`,
           backdropFilter: `blur(${blur}px) saturate(${saturation}%)`,
           WebkitBackdropFilter: `blur(${blur}px) saturate(${saturation}%)`,
         }}
       >
         {eyebrow && (
-          <p className="text-xs font-semibold tracking-widest uppercase opacity-80">{eyebrow}</p>
+          <p className="text-xs font-semibold tracking-widest uppercase">{eyebrow}</p>
         )}
         <h3 className="text-2xl font-semibold tracking-tight">{heading}</h3>
-        <p className="text-sm leading-relaxed opacity-90">{text}</p>
+        <p className="text-sm leading-relaxed">{text}</p>
         {children}
       </div>
     </div>

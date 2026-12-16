@@ -9,11 +9,13 @@ afterEach(() => {
 
 describe("GlassCard", () => {
   it("renders content on a blurred, translucent panel", () => {
-    render(<GlassCard heading="Frosted" blur={20} glassOpacity={15} />);
+    render(<GlassCard heading="Frosted" blur={20} glassOpacity={15} tint={60} stageColor="#120B2E" />);
     const panel = screen.getByRole("heading", { name: "Frosted" }).parentElement!;
 
     expect(panel.style.backdropFilter).toContain("blur(20px)");
-    expect(panel.style.backgroundColor).toContain("15%");
+    expect(panel.style.backgroundImage).toContain("15%");
+    // Tinted with the stage color so text stays readable over the lights.
+    expect(panel.style.backgroundColor).toContain("60%");
   });
 
   it("keeps the light orbs decorative", () => {
