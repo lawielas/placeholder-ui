@@ -140,7 +140,7 @@ export function ComponentBrowser({ items, categories }: ComponentBrowserProps) {
             className={`${chip} border-line bg-surface text-ink-soft hover:border-line-strong`}
           >
             All
-            <span className="text-xs opacity-60 tabular-nums">
+            <span className="text-xs text-muted tabular-nums [[aria-pressed=true]_&]:text-white/75">
               {items.length}
             </span>
           </button>
@@ -153,7 +153,7 @@ export function ComponentBrowser({ items, categories }: ComponentBrowserProps) {
               className={`${chip} border-line bg-surface text-ink-soft hover:border-line-strong`}
             >
               {item.label}
-              <span className="text-xs opacity-60 tabular-nums">
+              <span className="text-xs text-muted tabular-nums [[aria-pressed=true]_&]:text-white/75">
                 {counts.get(item.id)}
               </span>
             </button>

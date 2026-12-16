@@ -1,0 +1,137 @@
+import { z } from "zod";
+
+import { phraseList } from "../../phrases";
+import type { ComponentDefinition } from "../../types";
+
+import { TranslateWord, translateWordDefaults, type TranslateWordConfig } from "./component";
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
+export const translateWord: ComponentDefinition<TranslateWordConfig> = {
+  id: "translate-word",
+  name: "Translate Word",
+  description: "A sentence with one word that changes language: “Say hola to everyone.”",
+  category: "text",
+  tags: ["text", "translate", "language", "i18n", "multilingual", "rotate", "words", "heading", "animated", "creative"],
+  version: "1.0.0",
+
+  dependencies: [],
+  styling: "tailwind",
+  clientComponent: true,
+
+  component: TranslateWord,
+  defaults: translateWordDefaults,
+
+  schema: z
+    .object({
+      prefix: z.string().max(60),
+      words: phraseList(2, 12, 40),
+      suffix: z.string().max(60),
+      as: z.enum(["h1", "h2", "h3", "p"]),
+      effect: z.enum(["slide", "blur", "flip"]),
+      interval: z.number().int().min(1000).max(8000),
+      languageLabel: z.enum(["native", "english", "none"]),
+      align: z.enum(["left", "center"]),
+      textColor: hexColor,
+      accentColor: hexColor,
+      fontSize: z.number().int().min(16).max(96),
+    })
+    .strict(),
+
+  controls: [
+    { key: "prefix", label: "Before", type: "text", group: "Content" },
+    {
+      key: "words",
+      label: "Translated Word",
+      type: "text",
+      multiline: true,
+      group: "Content",
+      description:
+        "One per line as \"language: word\" (2 to 12). The first line is what screen readers hear in the sentence.",
+    },
+    { key: "suffix", label: "After", type: "text", group: "Content" },
+    {
+      key: "as",
+      label: "HTML Element",
+      type: "select",
+      group: "Content",
+      options: [
+        { label: "h1", value: "h1" },
+        { label: "h2", value: "h2" },
+        { label: "h3", value: "h3" },
+        { label: "p", value: "p" },
+      ],
+    },
+    {
+      key: "languageLabel",
+      label: "Language Label",
+      type: "select",
+      group: "Content",
+      options: [
+        { label: "English name (Spanish)", value: "english" },
+        { label: "Native name (Español)", value: "native" },
+        { label: "Hidden", value: "none" },
+      ],
+    },
+    {
+      key: "effect",
+      label: "Effect",
+      type: "select",
+      group: "Animation",
+      options: [
+        { label: "Slide up", value: "slide" },
+        { label: "Blur", value: "blur" },
+        { label: "Flip", value: "flip" },
+      ],
+    },
+    {
+      key: "interval",
+      label: "Time per Language",
+      type: "slider",
+      group: "Animation",
+      min: 1000,
+      max: 8000,
+      step: 100,
+      unit: "ms",
+    },
+    {
+      key: "align",
+      label: "Alignment",
+      type: "select",
+      group: "Appearance",
+      options: [
+        { label: "Center", value: "center" },
+        { label: "Left", value: "left" },
+      ],
+    },
+    { key: "textColor", label: "Text Color", type: "color", group: "Appearance" },
+    { key: "accentColor", label: "Word Color", type: "color", group: "Appearance" },
+    { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 16, max: 96, step: 1, unit: "px" },
+  ],
+
+  presets: [
+    { id: "hello", name: "Hello", values: { prefix: "Say", words: translateWordDefaults.words, suffix: "to everyone.", effect: "slide" } },
+    {
+      id: "thanks",
+      name: "Thanks",
+      values: {
+        prefix: "We just want to say",
+        suffix: "",
+        effect: "flip",
+        accentColor: "#BE185D",
+        words: "en: thank you\nes: gracias\nfr: merci\nja: ありがとう\nar: شكرًا\nhi: धन्यवाद\nsw: asante\nyo: ẹ ṣé\nzh: 谢谢\nit: grazie",
+      },
+    },
+    {
+      id: "love",
+      name: "Made with love",
+      values: {
+        prefix: "Made with",
+        suffix: "for the web.",
+        effect: "blur",
+        accentColor: "#B91C1C",
+        words: "en: love\nes: amor\nfr: amour\nde: Liebe\nja: 愛\nar: حب\nhi: प्यार\nsw: upendo\nko: 사랑\npt: amor",
+      },
+    },
+  ],
+};
