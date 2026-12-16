@@ -105,4 +105,20 @@ describe("TranslateText", () => {
     render(<TranslateText phrases={"nonsense\nfr: Bonjour\n\nde: Hallo"} />);
     expect(screen.getByText("Bonjour", { selector: ".sr-only" })).toHaveAttribute("lang", "fr");
   });
+
+  it("can hide the pause button", () => {
+    render(<TranslateText phrases={"en: Hello\nes: Hola"} showPauseButton={false} />);
+    expect(screen.queryByRole("button", { name: /translations/ })).not.toBeInTheDocument();
+  });
+
+  it("can be paused from outside with the paused prop", () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(<TranslateText phrases={"en: Hello\nes: Hola"} showPauseButton={false} paused interval={1000} />);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(container.querySelector("[data-phrase='shown']")).toHaveAttribute("lang", "en");
+
+    rerender(<TranslateText phrases={"en: Hello\nes: Hola"} showPauseButton={false} paused={false} interval={1000} />);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(container.querySelector("[data-phrase='shown']")).toHaveAttribute("lang", "es");
+  });
 });

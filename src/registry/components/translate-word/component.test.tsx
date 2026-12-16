@@ -29,9 +29,21 @@ describe("TranslateWord", () => {
     expect(container.querySelector("[aria-hidden='true']")).toHaveTextContent(/^Say .* now$/);
   });
 
-  it("reserves the width of the longest word", () => {
-    const { container } = render(<TranslateWord words={WORDS} />);
-    expect(container.querySelectorAll(".inline-grid > .invisible")).toHaveLength(3);
+  it("fits the slot to each word so the sentence closes up around short ones", () => {
+    vi.useFakeTimers();
+    // jsdom has no layout: give each word a width of 20px per character.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return { width: [...(this.textContent ?? "")].length * 20 } as DOMRect;
+    });
+    const { container } = render(<TranslateWord words={"en: hello\nes: hola\nfr: bonjour"} interval={1000} />);
+    const slot = container.querySelector<HTMLElement>("[data-slot]")!;
+    expect(slot.style.width).toBe("100px");
+    act(() => vi.advanceTimersByTime(1000));
+    expect(slot.style.width).toBe("80px");
+    act(() => vi.advanceTimersByTime(1000));
+    expect(slot.style.width).toBe("140px");
+    expect(slot).toHaveClass("transition-[width]", "motion-reduce:transition-none");
+    vi.restoreAllMocks();
   });
 
   it("has a pause button and starts paused with reduced motion", () => {
@@ -52,5 +64,21 @@ describe("TranslateWord", () => {
     expect(screen.getByText("English")).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByText("Spanish")).toBeInTheDocument();
+  });
+
+  it("can hide the pause button", () => {
+    render(<TranslateWord words={"en: hello\nes: hola"} showPauseButton={false} />);
+    expect(screen.queryByRole("button", { name: /translations/ })).not.toBeInTheDocument();
+  });
+
+  it("can be paused from outside with the paused prop", () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(<TranslateWord words={"en: hello\nes: hola"} showPauseButton={false} paused interval={1000} />);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(container.querySelector("[data-phrase='shown']")).toHaveAttribute("lang", "en");
+
+    rerender(<TranslateWord words={"en: hello\nes: hola"} showPauseButton={false} paused={false} interval={1000} />);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(container.querySelector("[data-phrase='shown']")).toHaveAttribute("lang", "es");
   });
 });
