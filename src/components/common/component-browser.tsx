@@ -41,7 +41,8 @@ export function ComponentBrowser({ items, categories }: ComponentBrowserProps) {
   // "/" focuses search from anywhere on the page.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey)
+        return;
       if (isTypingTarget(event.target)) return;
       event.preventDefault();
       inputRef.current?.focus();
@@ -105,7 +106,15 @@ export function ComponentBrowser({ items, categories }: ComponentBrowserProps) {
               aria-label="Clear search"
               className="absolute top-1/2 right-3 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted hover:bg-canvas hover:text-ink"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
@@ -119,7 +128,11 @@ export function ComponentBrowser({ items, categories }: ComponentBrowserProps) {
           )}
         </div>
 
-        <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="Filter by category"
+          className="flex flex-wrap gap-2"
+        >
           <button
             type="button"
             aria-pressed={category === null}
@@ -127,7 +140,9 @@ export function ComponentBrowser({ items, categories }: ComponentBrowserProps) {
             className={`${chip} border-line bg-surface text-ink-soft hover:border-line-strong`}
           >
             All
-            <span className="text-xs opacity-60 tabular-nums">{items.length}</span>
+            <span className="text-xs opacity-60 tabular-nums">
+              {items.length}
+            </span>
           </button>
           {visibleCategories.map((item) => (
             <button
@@ -138,7 +153,9 @@ export function ComponentBrowser({ items, categories }: ComponentBrowserProps) {
               className={`${chip} border-line bg-surface text-ink-soft hover:border-line-strong`}
             >
               {item.label}
-              <span className="text-xs opacity-60 tabular-nums">{counts.get(item.id)}</span>
+              <span className="text-xs opacity-60 tabular-nums">
+                {counts.get(item.id)}
+              </span>
             </button>
           ))}
         </div>
@@ -153,14 +170,16 @@ export function ComponentBrowser({ items, categories }: ComponentBrowserProps) {
       {results.length > 0 ? (
         <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {results.map((item) => (
-            <li key={item.slug} className="flex">
+            <li key={item.slug} className="flex min-w-0">
               {item.card}
             </li>
           ))}
         </ul>
       ) : (
         <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-16 text-center">
-          <p className="font-display text-lg font-semibold">No components match</p>
+          <p className="font-display text-lg font-semibold">
+            No components match
+          </p>
           <p className="mt-1 text-sm text-muted">
             Try a different word, like “button”, “card” or “loading”.
           </p>

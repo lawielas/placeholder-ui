@@ -11,10 +11,22 @@ import { getComponent, getComponentSlugs } from "@/registry/lookup";
 const componentCount = getComponentSlugs().length;
 
 const steps = [
-  { title: "Discover", text: "Browse a growing collection of polished React components." },
-  { title: "Customize", text: "Tune colors, spacing, type and motion with visual controls." },
-  { title: "Preview", text: "See every change live, on light and dark canvases." },
-  { title: "Export", text: "Copy clean, formatted TSX or JSX with your values baked in." },
+  {
+    title: "Discover",
+    text: "Browse a growing collection of polished React components.",
+  },
+  {
+    title: "Customize",
+    text: "Tune colors, spacing, type and motion with visual controls.",
+  },
+  {
+    title: "Preview",
+    text: "See every change live, on light and dark canvases.",
+  },
+  {
+    title: "Export",
+    text: "Copy clean, formatted TSX or JSX with your values baked in.",
+  },
   { title: "Own", text: "Paste it into your app. No package, no lock-in." },
 ];
 
@@ -121,13 +133,19 @@ export default function Home() {
           </div>
 
           <div className="mx-auto mt-16 max-w-5xl">
-            <HeroDemo defaults={gradientButton.defaults} presets={gradientButton.presets} />
+            <HeroDemo
+              defaults={gradientButton.defaults}
+              presets={gradientButton.presets}
+            />
           </div>
         </div>
       </section>
 
       {/* Every component, scrolling by (our own Marquee) */}
-      <section aria-label="Component names" className="border-y border-line bg-surface py-5">
+      <section
+        aria-label="Component names"
+        className="border-y border-line bg-surface py-5"
+      >
         <Marquee
           items={getComponentSlugs()
             .map((slug) => getComponent(slug)?.definition.name)
@@ -150,19 +168,26 @@ export default function Home() {
               Live, not screenshots
             </h2>
             <p className="text-muted">
-              Every card below is the real component. Hover the spotlight,
-              flip the switch, then customize any of them.
+              Every card below is the real component. Hover the spotlight, flip
+              the switch, then customize any of them.
             </p>
           </div>
-          <Link href="/components" className="text-sm font-medium text-accent hover:underline">
+          <Link
+            href="/components"
+            className="text-sm font-medium text-accent hover:underline"
+          >
             All {componentCount} components →
           </Link>
         </div>
 
         <ul className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {featured.map(({ slug, definition }) => (
-            <li key={slug} className="flex">
-              <ComponentCard slug={slug} definition={definition} className="w-full" />
+            <li key={slug} className="flex min-w-0">
+              <ComponentCard
+                slug={slug}
+                definition={definition}
+                className="w-full"
+              />
             </li>
           ))}
         </ul>
@@ -173,7 +198,9 @@ export default function Home() {
         <div className="mx-auto w-full max-w-7xl px-6 py-20">
           <h2 className="max-w-xl font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             From browsing to{" "}
-            <span className="font-serif font-normal text-accent italic">shipped</span>{" "}
+            <span className="font-serif font-normal text-accent italic">
+              shipped
+            </span>{" "}
             in under a minute
           </h2>
 
@@ -183,7 +210,9 @@ export default function Home() {
                 <span className="font-mono text-xs text-accent">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3 className="font-display text-lg font-semibold">{step.title}</h3>
+                <h3 className="font-display text-lg font-semibold">
+                  {step.title}
+                </h3>
                 <p className="text-sm text-muted">{step.text}</p>
               </li>
             ))}
@@ -199,7 +228,10 @@ export default function Home() {
 
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {principles.map((principle) => (
-            <li key={principle.title} className="space-y-2 rounded-2xl border border-line bg-surface p-6">
+            <li
+              key={principle.title}
+              className="space-y-2 rounded-2xl border border-line bg-surface p-6"
+            >
               <h3 className="font-semibold">{principle.title}</h3>
               <p className="text-sm text-muted">{principle.text}</p>
             </li>
@@ -221,7 +253,9 @@ export default function Home() {
           <div className="relative space-y-6">
             <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-5xl">
               Stop installing.{" "}
-              <span className="font-serif font-normal text-violet-300 italic">Start owning.</span>
+              <span className="font-serif font-normal text-violet-300 italic">
+                Start owning.
+              </span>
             </h2>
             <p className="mx-auto max-w-lg text-neutral-400">
               Free and open source. No account, no package, no runtime.

@@ -24,7 +24,7 @@ export function ComponentCard({
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-shadow hover:shadow-md ${className}`}
+      className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-shadow hover:shadow-md ${className}`}
     >
       <div
         className={`flex shrink-0 items-center justify-center overflow-hidden bg-canvas bg-dots p-8 ${canvasClassName}`}

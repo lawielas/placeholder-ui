@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, type ComponentPropsWithoutRef, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import {
+  useRef,
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 
 export type DockConfig = {
   items: string;
@@ -83,7 +89,9 @@ export function Dock({
   function resize(pointerX: number | null) {
     const list = listRef.current;
     if (!list) return;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     for (const icon of list.querySelectorAll<HTMLElement>("[data-dock-icon]")) {
       let size = baseSize;
       if (pointerX !== null && !reduced) {
@@ -91,7 +99,9 @@ export function Dock({
         const distance = Math.abs(pointerX - (rect.left + rect.width / 2));
         const pull = Math.max(0, 1 - distance / reach);
         // Smooth falloff: neighbours grow a little, the hovered icon the most.
-        size = baseSize * (1 + (magnification / 100 - 1) * Math.sin((pull * Math.PI) / 2));
+        size =
+          baseSize *
+          (1 + (magnification / 100 - 1) * Math.sin((pull * Math.PI) / 2));
       }
       icon.style.width = `${size}px`;
       icon.style.height = `${size}px`;
@@ -107,9 +117,19 @@ export function Dock({
     >
       <ul
         ref={listRef}
-        onPointerMove={(event: PointerEvent<HTMLUListElement>) => resize(event.clientX)}
+        onPointerMove={(event: PointerEvent<HTMLUListElement>) =>
+          resize(event.clientX)
+        }
         onPointerLeave={() => resize(null)}
-        className="flex items-end gap-2 border p-2 shadow-xl"
+        // Touch: slide a finger along the dock to magnify; lift to settle.
+        onPointerDown={(event: PointerEvent<HTMLUListElement>) =>
+          resize(event.clientX)
+        }
+        onPointerUp={(event: PointerEvent<HTMLUListElement>) => {
+          if (event.pointerType !== "mouse") resize(null);
+        }}
+        onPointerCancel={() => resize(null)}
+        className="flex touch-pan-y items-end gap-2 border p-2 shadow-xl"
         style={{
           backgroundColor: `color-mix(in srgb, ${backgroundColor} 80%, transparent)`,
           borderColor: "rgb(0 0 0 / 0.08)",
@@ -120,7 +140,10 @@ export function Dock({
         }}
       >
         {entries.map((entry, index) => (
-          <li key={`${entry.label}-${index}`} className="group/dock relative flex">
+          <li
+            key={`${entry.label}-${index}`}
+            className="group/dock relative flex"
+          >
             <a
               href={entry.href}
               aria-label={entry.label}
@@ -138,7 +161,16 @@ export function Dock({
               }
             >
               {entry.icon ?? (
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[52%]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="size-[52%]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d={ICONS[index % ICONS.length]} />
                 </svg>
               )}

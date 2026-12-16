@@ -1,6 +1,10 @@
 "use client";
 
-import type { ComponentPropsWithoutRef, CSSProperties, PointerEvent } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  CSSProperties,
+  PointerEvent,
+} from "react";
 
 export type SpotlightBackgroundConfig = {
   heading: string;
@@ -56,14 +60,23 @@ export function SpotlightBackground({
   style,
   onPointerMove,
   onPointerLeave,
+  onPointerDown,
+  onPointerUp,
+  onPointerCancel,
   ...props
 }: SpotlightBackgroundProps) {
   function move(event: PointerEvent<HTMLDivElement>) {
     onPointerMove?.(event);
     if (!followPointer) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
-    event.currentTarget.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
+    event.currentTarget.style.setProperty(
+      "--spot-x",
+      `${event.clientX - rect.left}px`,
+    );
+    event.currentTarget.style.setProperty(
+      "--spot-y",
+      `${event.clientY - rect.top}px`,
+    );
   }
 
   function leave(event: PointerEvent<HTMLDivElement>) {
@@ -77,7 +90,20 @@ export function SpotlightBackground({
       {...props}
       onPointerMove={move}
       onPointerLeave={leave}
-      className={`relative isolate flex w-full items-center justify-center overflow-hidden ${className}`}
+      // Touch: the light jumps to the finger, follows a drag, and returns on release.
+      onPointerDown={(event) => {
+        move(event);
+        onPointerDown?.(event);
+      }}
+      onPointerUp={(event) => {
+        if (event.pointerType !== "mouse") leave(event);
+        onPointerUp?.(event);
+      }}
+      onPointerCancel={(event) => {
+        leave(event);
+        onPointerCancel?.(event);
+      }}
+      className={`relative isolate flex w-full touch-pan-y items-center justify-center overflow-hidden ${className}`}
       style={
         {
           "--spot-x": "50%",
@@ -96,8 +122,10 @@ export function SpotlightBackground({
           style={{
             backgroundImage: `linear-gradient(to right, ${headingColor} 1px, transparent 1px), linear-gradient(to bottom, ${headingColor} 1px, transparent 1px)`,
             backgroundSize: "44px 44px",
-            maskImage: "radial-gradient(ellipse at center, black 40%, transparent 80%)",
-            WebkitMaskImage: "radial-gradient(ellipse at center, black 40%, transparent 80%)",
+            maskImage:
+              "radial-gradient(ellipse at center, black 40%, transparent 80%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse at center, black 40%, transparent 80%)",
           }}
         />
       )}
@@ -113,7 +141,9 @@ export function SpotlightBackground({
         {children ?? (
           <>
             <p className="text-4xl font-semibold tracking-tight">{heading}</p>
-            {subheading && <p className="mt-2 text-sm opacity-75">{subheading}</p>}
+            {subheading && (
+              <p className="mt-2 text-sm opacity-75">{subheading}</p>
+            )}
           </>
         )}
       </div>

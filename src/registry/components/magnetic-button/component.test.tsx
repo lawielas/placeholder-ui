@@ -8,7 +8,8 @@ afterEach(() => vi.unstubAllGlobals());
 function setup(props = {}) {
   render(<MagneticButton label="Pull" strength={50} {...props} />);
   const button = screen.getByRole("button", { name: "Pull" });
-  button.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 40 }) as DOMRect;
+  button.getBoundingClientRect = () =>
+    ({ left: 0, top: 0, width: 100, height: 40 }) as DOMRect;
   return button;
 }
 

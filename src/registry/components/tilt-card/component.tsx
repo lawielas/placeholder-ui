@@ -1,6 +1,11 @@
 "use client";
 
-import { useRef, type ComponentPropsWithoutRef, type CSSProperties, type PointerEvent } from "react";
+import {
+  useRef,
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 
 export type TiltCardConfig = {
   eyebrow: string;
@@ -65,6 +70,9 @@ export function TiltCard({
   style,
   onPointerMove,
   onPointerLeave,
+  onPointerDown,
+  onPointerUp,
+  onPointerCancel,
   ...props
 }: TiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -99,7 +107,20 @@ export function TiltCard({
       {...props}
       onPointerMove={move}
       onPointerLeave={leave}
-      className={`w-full ${className}`}
+      // Touch: tilt toward the finger while it's down, settle on release.
+      onPointerDown={(event) => {
+        move(event);
+        onPointerDown?.(event);
+      }}
+      onPointerUp={(event) => {
+        if (event.pointerType !== "mouse") leave(event);
+        onPointerUp?.(event);
+      }}
+      onPointerCancel={(event) => {
+        leave(event);
+        onPointerCancel?.(event);
+      }}
+      className={`w-full touch-pan-y ${className}`}
       style={{ maxWidth: width, perspective, ...style }}
     >
       <div
@@ -119,15 +140,23 @@ export function TiltCard({
         <span
           aria-hidden="true"
           className="absolute inset-x-0 top-0 h-1"
-          style={{ background: `linear-gradient(90deg, ${accentColor}, transparent)` }}
+          style={{
+            background: `linear-gradient(90deg, ${accentColor}, transparent)`,
+          }}
         />
         <div className="space-y-2" style={{ transform: "translateZ(40px)" }}>
           {eyebrow && (
-            <p className="text-xs font-semibold tracking-widest uppercase" style={{ color: mutedColor }}>
+            <p
+              className="text-xs font-semibold tracking-widest uppercase"
+              style={{ color: mutedColor }}
+            >
               {eyebrow}
             </p>
           )}
-          <h3 className="text-2xl font-semibold tracking-tight" style={{ color: textColor }}>
+          <h3
+            className="text-2xl font-semibold tracking-tight"
+            style={{ color: textColor }}
+          >
             {heading}
           </h3>
           <p className="text-sm leading-relaxed" style={{ color: mutedColor }}>
