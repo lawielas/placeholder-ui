@@ -1,5 +1,7 @@
 # PlaceholderUI
 
+**[placeholderui.dev](https://placeholderui.dev)**
+
 **The open-source component studio.** Find a React component, customize it
 visually, and copy clean TSX or JSX into your app. No package to install, no
 runtime to keep updated: the code is yours.
