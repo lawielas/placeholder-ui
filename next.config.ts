@@ -29,6 +29,10 @@ const baseHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Social images read their font from disk at request time on Vercel.
+  outputFileTracingIncludes: {
+    "/**/opengraph-image*": ["./assets/fonts/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

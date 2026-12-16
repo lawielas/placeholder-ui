@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
-import { OgCard, ogFonts, ogSize } from "@/components/og/og-card";
+import { ogFonts } from "@/components/og/fonts";
+import { OgCard, ogSize } from "@/components/og/og-card";
 import { siteConfig } from "@/config/site";
 import { getComponentSlugs } from "@/registry/lookup";
 

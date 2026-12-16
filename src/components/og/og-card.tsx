@@ -1,25 +1,6 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
 import { siteConfig } from "@/config/site";
 
 export const ogSize = { width: 1200, height: 630 };
-
-/**
- * The display font for headings (static WOFF files; Satori can't use
- * variable fonts or WOFF2). Read at build time only.
- */
-export async function ogFonts() {
-  const dir = path.join(process.cwd(), "node_modules/@fontsource/bricolage-grotesque/files");
-  const [semibold, bold] = await Promise.all([
-    readFile(path.join(dir, "bricolage-grotesque-latin-600-normal.woff")),
-    readFile(path.join(dir, "bricolage-grotesque-latin-700-normal.woff")),
-  ]);
-  return [
-    { name: "Bricolage Grotesque", data: semibold, weight: 600 as const, style: "normal" as const },
-    { name: "Bricolage Grotesque", data: bold, weight: 700 as const, style: "normal" as const },
-  ];
-}
 
 interface OgCardProps {
   eyebrow: string;
