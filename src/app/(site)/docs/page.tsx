@@ -5,6 +5,7 @@ import { Prose } from "@/components/docs/prose";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/docs" },
   title: "Docs",
   description: `How ${siteConfig.name} works and how to use its components.`,
 };

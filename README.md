@@ -30,9 +30,10 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-22 components across buttons, cards, forms, navigation, feedback, text and
-backgrounds, including a glassmorphism card, aurora background, 3D tilt card,
-magnetic button, typewriter text, accessible tabs, a
+34 components across buttons, cards, forms, navigation, feedback, text and
+backgrounds, including a glassmorphism card, aurora and mesh gradients, a
+starfield, a grain gradient, a 3D tilt card,
+magnetic button, typewriter, scramble and reveal text, a marquee, accessible tabs, a
 container-query navbar, a floating-label input and a loading button.
 
 ## Development
@@ -54,6 +55,19 @@ pnpm dev            # http://localhost:3000
 | `pnpm component:create <slug> --category <id>` | Scaffold a new component |
 
 First-time Playwright setup: `pnpm exec playwright install chromium firefox webkit`.
+
+## Deploying
+
+The site is static apart from the studio's client-side features, so it
+scales on a CDN. On **Vercel**: import the repo (framework: Next.js, build
+command `pnpm build`, Node 24), use `main` as the production branch, and set:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Your public URL, e.g. `https://ui.example.com` (optional: defaults to the Vercel production URL) |
+
+Preview deployments get their own URL, are excluded from search engines, and
+`robots.txt` blocks them. Security headers are set in `next.config.ts`.
 
 ## How it works
 
@@ -77,7 +91,3 @@ src/registry/components/<slug>/
 
 New components are very welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md),
 then run `pnpm component:create my-component --category cards` to start.
-
-## License
-
-[MIT](LICENSE)

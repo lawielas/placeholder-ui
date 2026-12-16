@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ComponentCard } from "@/components/common/component-card";
 import { HeroDemo } from "@/components/marketing/hero-demo";
 import { siteConfig } from "@/config/site";
 import { gradientButton } from "@/registry/components/gradient-button/registry";
+import { Marquee } from "@/registry/components/marquee/component";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 
 const componentCount = getComponentSlugs().length;
@@ -15,6 +17,10 @@ const steps = [
   { title: "Export", text: "Copy clean, formatted TSX or JSX with your values baked in." },
   { title: "Own", text: "Paste it into your app. No package, no lock-in." },
 ];
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const featuredSlugs = [
   "glass-card",
@@ -110,7 +116,7 @@ export default function Home() {
             </div>
 
             <p className="mt-8 font-mono text-xs text-muted">
-              React · TypeScript · Tailwind CSS · MIT
+              React · TypeScript · Tailwind CSS
             </p>
           </div>
 
@@ -118,6 +124,22 @@ export default function Home() {
             <HeroDemo defaults={gradientButton.defaults} presets={gradientButton.presets} />
           </div>
         </div>
+      </section>
+
+      {/* Every component, scrolling by (our own Marquee) */}
+      <section aria-label="Component names" className="border-y border-line bg-surface py-5">
+        <Marquee
+          items={getComponentSlugs()
+            .map((slug) => getComponent(slug)?.definition.name)
+            .filter(Boolean)
+            .join(", ")}
+          fontSize={20}
+          speed={35}
+          gap={24}
+          textColor="#44403C"
+          separatorColor="#7C3AED"
+          className="mx-auto max-w-7xl px-6"
+        />
       </section>
 
       {/* Live components */}
@@ -202,8 +224,7 @@ export default function Home() {
               <span className="font-serif font-normal text-violet-300 italic">Start owning.</span>
             </h2>
             <p className="mx-auto max-w-lg text-neutral-400">
-              Free and open source under the {siteConfig.license} license. No
-              account, no package, no runtime.
+              Free and open source. No account, no package, no runtime.
             </p>
             <Link
               href="/components"

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CodeBlock, Prose } from "@/components/docs/prose";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/docs/getting-started" },
   title: "Getting started",
   description: "Add your first customized component to a React app.",
 };

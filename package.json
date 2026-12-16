@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:exports": "vitest run --config vitest.fixtures.config.mts && pnpm --filter \"./tests/fixtures/*\" build && node tests/fixtures/check-css.mjs",
-    "component:create": "node --experimental-strip-types --no-warnings scripts/create-component.mts"
+    "component:create": "node --experimental-strip-types --no-warnings scripts/create-component.mts",
+    "test:smoke": "playwright test --project=chromium"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -40,5 +41,8 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22 <25"
+  }
 }

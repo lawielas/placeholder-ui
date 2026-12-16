@@ -9,6 +9,7 @@ import { categories, categoryLabel } from "@/config/categories";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/components" },
   title: "Components",
   description: "Customize a component, then copy it as TSX or JSX.",
 };

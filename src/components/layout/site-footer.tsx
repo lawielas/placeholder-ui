@@ -8,7 +8,7 @@ export function SiteFooter() {
         <div className="flex items-center gap-2">
           <LogoMark className="size-5 text-ink" />
           <span>
-            {siteConfig.name} · {siteConfig.license} licensed · v{siteConfig.version}
+            {siteConfig.name} · v{siteConfig.version}
           </span>
         </div>
         <p>Built with React, TypeScript and Tailwind CSS.</p>
