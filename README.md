@@ -6,9 +6,6 @@
 visually, and copy clean TSX or JSX into your app. No package to install, no
 runtime to keep updated: the code is yours.
 
-> PlaceholderUI is a working name. Product name, links and metadata live in
-> [`src/config/site.ts`](src/config/site.ts) so a rename touches one file.
-
 ## Why
 
 - **You own the code.** Components are copied into your project, not imported
