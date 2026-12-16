@@ -56,6 +56,19 @@ pnpm dev            # http://localhost:3000
 
 First-time Playwright setup: `pnpm exec playwright install chromium firefox webkit`.
 
+## Deploying
+
+The site is static apart from the studio's client-side features, so it
+scales on a CDN. On **Vercel**: import the repo (framework: Next.js, build
+command `pnpm build`, Node 24), use `main` as the production branch, and set:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Your public URL, e.g. `https://ui.example.com` (optional: defaults to the Vercel production URL) |
+
+Preview deployments get their own URL, are excluded from search engines, and
+`robots.txt` blocks them. Security headers are set in `next.config.ts`.
+
 ## How it works
 
 ```

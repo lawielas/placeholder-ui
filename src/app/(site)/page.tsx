@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ComponentCard } from "@/components/common/component-card";
@@ -16,6 +17,10 @@ const steps = [
   { title: "Export", text: "Copy clean, formatted TSX or JSX with your values baked in." },
   { title: "Own", text: "Paste it into your app. No package, no lock-in." },
 ];
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const featuredSlugs = [
   "glass-card",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { categoryLabel } from "@/config/categories";
+import { siteConfig } from "@/config/site";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 import { StudioLoader } from "@/studio/studio-loader";
 
@@ -20,6 +21,13 @@ export async function generateMetadata({
   return {
     title: entry.definition.name,
     description: entry.definition.description,
+    // Shared studio links carry settings in the query; index the clean URL.
+    alternates: { canonical: `/components/${slug}` },
+    openGraph: {
+      title: `${entry.definition.name} — ${siteConfig.name}`,
+      description: entry.definition.description,
+      url: `/components/${slug}`,
+    },
   };
 }
 

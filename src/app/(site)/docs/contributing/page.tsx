@@ -5,6 +5,7 @@ import { categories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/docs/contributing" },
   title: "Contributing",
   description: "Build a component for the library.",
 };
