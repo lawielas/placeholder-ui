@@ -7,6 +7,6 @@ export const siteConfig = {
   links: {
     github: "https://github.com/lawielas/placeholder-ui",
     discord: "",
-    website: "",
+    website: "https://placeholderui.dev",
   },
 } as const;
