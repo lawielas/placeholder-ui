@@ -30,11 +30,11 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-34 components across buttons, cards, forms, navigation, feedback, text and
-backgrounds, including a glassmorphism card, aurora and mesh gradients, a
-starfield, a grain gradient, a 3D tilt card,
-magnetic button, typewriter, scramble and reveal text, a marquee, accessible tabs, a
-container-query navbar, a floating-label input and a loading button.
+47 components across buttons, cards, forms, navigation, feedback, text and
+backgrounds, including a glassmorphism card, a 3D tilt card, a magnifying
+dock, confetti, ripple and neon buttons, toasts, a progress ring, aurora and
+mesh gradients, a starfield, scramble, reveal and typewriter text, a marquee,
+an OTP input, a password strength meter and accessible tabs.
 
 ## Development
 
