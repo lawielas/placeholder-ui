@@ -29,6 +29,7 @@ export const translateText: ComponentDefinition<TranslateTextConfig> = {
       effect: z.enum(["blur", "slide", "cascade", "typewriter"]),
       interval: z.number().int().min(1200).max(8000),
       languageLabel: z.enum(["native", "english", "none"]),
+      showPauseButton: z.boolean(),
       align: z.enum(["left", "center"]),
       textColor: hexColor,
       accentColor: hexColor,
@@ -90,6 +91,14 @@ export const translateText: ComponentDefinition<TranslateTextConfig> = {
       max: 8000,
       step: 100,
       unit: "ms",
+    },
+    {
+      key: "showPauseButton",
+      label: "Pause Button",
+      type: "boolean",
+      group: "Animation",
+      description:
+        "Recommended: WCAG 2.2.2 asks for a way to stop motion that lasts more than 5 seconds. If you hide it, pass the paused prop from your own control.",
     },
     {
       key: "align",
