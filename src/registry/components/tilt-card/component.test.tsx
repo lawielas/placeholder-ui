@@ -11,10 +11,13 @@ describe("TiltCard", () => {
   });
 
   it("tilts toward the pointer and shows the glare, then resets", () => {
-    const { container } = render(<TiltCard maxTilt={10} hoverScale={100} glareOpacity={40} />);
+    const { container } = render(
+      <TiltCard maxTilt={10} hoverScale={100} glareOpacity={40} />,
+    );
     const wrapper = container.firstElementChild as HTMLElement;
     const card = wrapper.firstElementChild as HTMLElement;
-    wrapper.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect;
+    wrapper.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect;
 
     // Top-right corner: tilt back (rotateX +) and to the right (rotateY +).
     fireEvent.pointerMove(wrapper, { clientX: 200, clientY: 0 });

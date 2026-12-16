@@ -26,7 +26,7 @@ export const spotlightCardDefaults: SpotlightCardConfig = {
   // @pui-defaults-start
   heading: "Spotlight Card",
   description:
-    "Move your pointer across the card to reveal a soft spotlight that follows it.",
+    "Move your pointer or drag a finger across the card to reveal a soft spotlight.",
   textAlign: "left",
   spotlightColor: "#8B5CF6",
   spotlightOpacity: 35,
@@ -62,11 +62,15 @@ export function SpotlightCard({
   children,
   style,
   onPointerMove,
+  onPointerDown,
+  onPointerUp,
+  onPointerCancel,
+  onPointerLeave,
   ...props
 }: SpotlightCardProps) {
   // Write the pointer position to CSS variables instead of React state,
   // so moving the pointer never re-renders the card.
-  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+  function track(event: PointerEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     event.currentTarget.style.setProperty(
       "--spotlight-x",
@@ -76,14 +80,41 @@ export function SpotlightCard({
       "--spotlight-y",
       `${event.clientY - rect.top}px`,
     );
-    onPointerMove?.(event);
+  }
+
+  // Touch: light up where the finger lands and follow it as it drags
+  // (touch-action: pan-y gives horizontal drags to the card).
+  function press(event: PointerEvent<HTMLDivElement>) {
+    track(event);
+    if (event.pointerType !== "mouse") event.currentTarget.dataset.touch = "";
+    onPointerDown?.(event);
+  }
+
+  function release(event: PointerEvent<HTMLDivElement>) {
+    delete event.currentTarget.dataset.touch;
   }
 
   return (
     <div
       {...props}
-      onPointerMove={handlePointerMove}
-      className={`group relative w-full overflow-hidden border ${className}`}
+      onPointerMove={(event) => {
+        track(event);
+        onPointerMove?.(event);
+      }}
+      onPointerDown={press}
+      onPointerUp={(event) => {
+        release(event);
+        onPointerUp?.(event);
+      }}
+      onPointerCancel={(event) => {
+        release(event);
+        onPointerCancel?.(event);
+      }}
+      onPointerLeave={(event) => {
+        release(event);
+        onPointerLeave?.(event);
+      }}
+      className={`group relative w-full touch-pan-y overflow-hidden border ${className}`}
       style={
         {
           "--spotlight-x": "50%",
@@ -100,7 +131,7 @@ export function SpotlightCard({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-focus-within:opacity-100 group-hover:opacity-100 group-data-[touch]:opacity-100 motion-reduce:transition-none"
         style={{
           background: `radial-gradient(${spotlightSize}px circle at var(--spotlight-x) var(--spotlight-y), color-mix(in srgb, ${spotlightColor} ${spotlightOpacity}%, transparent), transparent 70%)`,
         }}

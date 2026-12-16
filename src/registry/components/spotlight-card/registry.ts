@@ -13,7 +13,8 @@ const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 export const spotlightCard: ComponentDefinition<SpotlightCardConfig> = {
   id: "spotlight-card",
   name: "Spotlight Card",
-  description: "A card with a soft spotlight that follows the pointer.",
+  description:
+    "A card with a soft spotlight that follows your pointer or finger.",
   category: "cards",
   tags: ["card", "spotlight", "hover", "interactive"],
   version: "1.0.0",
@@ -145,8 +146,16 @@ export const spotlightCard: ComponentDefinition<SpotlightCardConfig> = {
   ],
 
   contrastPairs: [
-    { label: "Heading", foreground: "headingColor", background: "backgroundColor" },
-    { label: "Description", foreground: "textColor", background: "backgroundColor" },
+    {
+      label: "Heading",
+      foreground: "headingColor",
+      background: "backgroundColor",
+    },
+    {
+      label: "Description",
+      foreground: "textColor",
+      background: "backgroundColor",
+    },
   ],
 
   presets: [

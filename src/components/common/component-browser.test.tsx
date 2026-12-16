@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 
 import { ComponentBrowser, type BrowserItem } from "./component-browser";
 
-const item = (slug: string, name: string, category: string, tags: string[]): BrowserItem => ({
+const item = (
+  slug: string,
+  name: string,
+  category: string,
+  tags: string[],
+): BrowserItem => ({
   slug,
   name,
   description: `${name} description`,
@@ -30,18 +35,30 @@ function setup() {
   const user = userEvent.setup();
   render(<ComponentBrowser items={items} categories={categories} />);
   const cards = () =>
-    screen.queryAllByRole("article").map((card) => card.getAttribute("aria-label"));
-  return { user, cards, search: screen.getByRole("searchbox", { name: "Search components" }) };
+    screen
+      .queryAllByRole("article")
+      .map((card) => card.getAttribute("aria-label"));
+  return {
+    user,
+    cards,
+    search: screen.getByRole("searchbox", { name: "Search components" }),
+  };
 }
 
 describe("ComponentBrowser", () => {
   it("shows every component and only categories that have some", () => {
     const { cards } = setup();
-    const filters = within(screen.getByRole("group", { name: "Filter by category" }));
+    const filters = within(
+      screen.getByRole("group", { name: "Filter by category" }),
+    );
 
     expect(cards()).toEqual(["Gradient Button", "Shimmer Button", "Alert"]);
-    expect(filters.getByRole("button", { name: /Buttons/ })).toHaveTextContent("2");
-    expect(filters.queryByRole("button", { name: /Cards/ })).not.toBeInTheDocument();
+    expect(filters.getByRole("button", { name: /Buttons/ })).toHaveTextContent(
+      "2",
+    );
+    expect(
+      filters.queryByRole("button", { name: /Cards/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("filters as you type and reports the count", async () => {

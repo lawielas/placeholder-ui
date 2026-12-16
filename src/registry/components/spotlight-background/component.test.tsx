@@ -6,7 +6,8 @@ import { SpotlightBackground } from "./component";
 function setup(props = {}) {
   render(<SpotlightBackground heading="Lit" {...props} />);
   const root = screen.getByText("Lit").closest("div.isolate") as HTMLElement;
-  root.getBoundingClientRect = () => ({ left: 10, top: 20, width: 400, height: 300 }) as DOMRect;
+  root.getBoundingClientRect = () =>
+    ({ left: 10, top: 20, width: 400, height: 300 }) as DOMRect;
   return root;
 }
 

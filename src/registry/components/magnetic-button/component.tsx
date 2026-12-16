@@ -1,6 +1,10 @@
 "use client";
 
-import { useRef, type ComponentPropsWithoutRef, type PointerEvent } from "react";
+import {
+  useRef,
+  type ComponentPropsWithoutRef,
+  type PointerEvent,
+} from "react";
 
 export type MagneticButtonConfig = {
   label: string;
@@ -52,6 +56,9 @@ export function MagneticButton({
   type = "button",
   onPointerMove,
   onPointerLeave,
+  onPointerDown,
+  onPointerUp,
+  onPointerCancel,
   ...props
 }: MagneticButtonProps) {
   const textRef = useRef<HTMLSpanElement>(null);
@@ -74,7 +81,8 @@ export function MagneticButton({
   function leave(event: PointerEvent<HTMLButtonElement>) {
     onPointerLeave?.(event);
     const button = event.currentTarget;
-    button.style.transition = "transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1)";
+    button.style.transition =
+      "transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1)";
     button.style.transform = "";
     if (textRef.current) textRef.current.style.transform = "";
   }
@@ -85,7 +93,20 @@ export function MagneticButton({
       type={type}
       onPointerMove={move}
       onPointerLeave={leave}
-      className={`inline-flex cursor-pointer items-center justify-center font-semibold will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      // Touch: lean toward the finger while pressed, spring back on release.
+      onPointerDown={(event) => {
+        move(event);
+        onPointerDown?.(event);
+      }}
+      onPointerUp={(event) => {
+        if (event.pointerType !== "mouse") leave(event);
+        onPointerUp?.(event);
+      }}
+      onPointerCancel={(event) => {
+        leave(event);
+        onPointerCancel?.(event);
+      }}
+      className={`inline-flex cursor-pointer touch-pan-y items-center justify-center font-semibold will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       style={{
         backgroundColor,
         color: textColor,
@@ -96,7 +117,10 @@ export function MagneticButton({
         ...style,
       }}
     >
-      <span ref={textRef} className="inline-block transition-transform duration-150 ease-out motion-reduce:transition-none">
+      <span
+        ref={textRef}
+        className="inline-block transition-transform duration-150 ease-out motion-reduce:transition-none"
+      >
         {children ?? (label.trim() || "Button")}
       </span>
     </button>

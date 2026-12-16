@@ -9,9 +9,13 @@ function getCard() {
 
 describe("SpotlightCard", () => {
   it("renders the heading and description", () => {
-    render(<SpotlightCard heading="Analytics" description="Real-time insight" />);
+    render(
+      <SpotlightCard heading="Analytics" description="Real-time insight" />,
+    );
 
-    expect(screen.getByRole("heading", { level: 3, name: "Analytics" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Analytics" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Real-time insight")).toBeInTheDocument();
   });
 
