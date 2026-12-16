@@ -34,7 +34,7 @@ when someone officially represents the project in public.
 ## Reporting and enforcement
 
 Report unacceptable behavior to the maintainers at
-**[INSERT CONTACT EMAIL]**. All reports are reviewed promptly and kept
+**[lawie.aminu@yahoo.com](mailto:lawie.aminu@yahoo.com)**. All reports are reviewed promptly and kept
 confidential. Maintainers may remove, edit or reject contributions, and may
 warn, temporarily ban or permanently ban anyone whose behavior violates this
 code.
