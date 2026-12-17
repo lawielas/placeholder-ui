@@ -153,6 +153,8 @@ export function NumberField({
 }: NumberFieldProps) {
   const { draft, setDraft, error, setError, revert } = useDraft(String(value));
   const errorId = `${id}-error`;
+  // Units may carry a leading space for screen readers ("6 letters").
+  const shownUnit = unit.trim();
 
   function parse(raw: string) {
     return raw.trim() === "" ? NaN : Number(raw);
@@ -203,16 +205,24 @@ export function NumberField({
           }}
           className={
             compact
-              ? `w-20 rounded-md border bg-canvas py-0.5 pr-7 pl-1.5 text-right font-mono text-xs text-ink-soft tabular-nums [appearance:textfield] focus-visible:outline-2 [&::-webkit-inner-spin-button]:appearance-none ${error ? invalidClass : "border-transparent hover:border-line focus-visible:border-accent focus-visible:outline-accent/20"}`
-              : `${fieldClass} ${unit ? "pr-10" : ""} ${error ? invalidClass : validClass}`
+              ? `rounded-md border bg-canvas py-0.5 pl-1.5 text-right font-mono text-xs text-ink-soft tabular-nums [appearance:textfield] focus-visible:outline-2 [&::-webkit-inner-spin-button]:appearance-none ${error ? invalidClass : "border-transparent hover:border-line focus-visible:border-accent focus-visible:outline-accent/20"}`
+              : `${fieldClass} ${error ? invalidClass : validClass}`
+          }
+          // Room for the unit, sized to its length (compact uses a monospace font).
+          style={
+            compact
+              ? { width: `calc(3.25rem + ${shownUnit.length}ch)`, paddingRight: `calc(0.6rem + ${shownUnit.length}ch)` }
+              : shownUnit
+                ? { paddingRight: `calc(1.25rem + ${shownUnit.length}ch)` }
+                : undefined
           }
         />
-        {unit && (
+        {shownUnit && (
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted ${compact ? "right-1.5 font-mono text-xs" : "right-3 text-sm"}`}
           >
-            {unit}
+            {shownUnit}
           </span>
         )}
       </div>
