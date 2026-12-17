@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 import { saveLastStudio } from "@/lib/last-studio";
 import { decodeConfig, encodeConfig } from "@/lib/url-state";
@@ -10,15 +10,6 @@ import type {
 } from "@/registry/types";
 
 import { validationMessage } from "./validation-message";
-
-// The URL is an external store. On the server and during hydration there is
-// no URL to read (null); after hydration React re-renders with the real one.
-function subscribeToHistory(onChange: () => void) {
-  window.addEventListener("popstate", onChange);
-  return () => window.removeEventListener("popstate", onChange);
-}
-const readSearch = () => window.location.search;
-const noSearch = () => null;
 
 interface Options {
   /** Read the initial config from the URL and keep the URL in sync. */
@@ -31,18 +22,25 @@ export function useComponentConfig<
   const [config, setConfig] = useState<T>(() => ({
     ...definition.defaults,
   }));
-  // The page is prerendered with defaults; the URL is adopted once, as soon
-  // as it is readable ("adjust state during render", no extra effect pass).
-  const search = useSyncExternalStore(subscribeToHistory, readSearch, noSearch);
+  // The page is prerendered with defaults, and the URL is adopted once after
+  // it renders. Reading it in an effect matters for in-app navigation: Next
+  // renders the new page before it updates the address bar, so a value read
+  // during render could still belong to the previous page.
   const [urlLoaded, setUrlLoaded] = useState(!syncUrl);
   const [ignoredParams, setIgnoredParams] = useState<string[]>([]);
 
-  if (!urlLoaded && search !== null) {
-    const { config: fromUrl, applied, rejected } = decodeConfig(definition, search);
+  useEffect(() => {
+    if (urlLoaded) return;
+    const { pathname, search } = window.location;
+    // Only adopt settings from this component's own URL.
+    const ownUrl = pathname.split("/").filter(Boolean).pop() === definition.id;
+    const { config: fromUrl, applied, rejected } = decodeConfig(definition, ownUrl ? search : "");
+    /* eslint-disable react-hooks/set-state-in-effect -- adopting the URL (an external store) once */
     if (applied.length > 0) setConfig(fromUrl);
     setIgnoredParams(rejected);
     setUrlLoaded(true);
-  }
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [definition, urlLoaded]);
 
   useEffect(() => {
     if (!syncUrl || !urlLoaded) return;
