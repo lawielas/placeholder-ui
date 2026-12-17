@@ -9,6 +9,13 @@ import { PreviewRuntime } from "@/studio/preview/preview-runtime";
  * chrome and its own viewport, so responsive utilities and container
  * queries behave as they would in a real app.
  */
+/**
+ * This page is only ever loaded as the iframe's own document, never reached
+ * by in-app (client-side) navigation, so instant-navigation validation
+ * doesn't apply: let it read `params` up front.
+ */
+export const instant = false;
+
 export function generateStaticParams() {
   return getComponentSlugs().map((slug) => ({ slug }));
 }

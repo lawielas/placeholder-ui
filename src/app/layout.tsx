@@ -53,7 +53,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} ${instrumentSerif.variable} h-full`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      {/* Browser extensions (ColorZilla, Grammarly, password managers) add
+          attributes to <body> before React loads. This only ignores <body>'s
+          own attributes; mismatches inside the page are still reported. */}
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

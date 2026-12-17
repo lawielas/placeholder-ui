@@ -59,3 +59,12 @@ test("the site has its own icons", async ({ request }) => {
   const apple = await request.get("/apple-icon");
   expect(apple.headers()["content-type"]).toBe("image/png");
 });
+
+test("unknown components return a real 404 (checked before streaming starts)", async ({ request }) => {
+  for (const path of ["/components/nope", "/preview/nope", "/components/constructor"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  for (const path of ["/components/glass-card", "/preview/glass-card", "/components"]) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+});
