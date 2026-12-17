@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { SiteLink } from "./site-links";
+import { StudioLink } from "./studio-link";
 
 /** Navigation for small screens: a menu button that opens a panel of links. */
-export function MobileMenu({ links }: { links: SiteLink[] }) {
+export function MobileMenu({ links, names }: { links: SiteLink[]; names: Record<string, string> }) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -74,7 +75,9 @@ export function MobileMenu({ links }: { links: SiteLink[] }) {
               : "block rounded-lg px-3 py-3 font-medium text-ink-soft hover:bg-line/60 hover:text-ink";
             return (
               <li key={link.href}>
-                {link.external ? (
+                {link.primary ? (
+                  <StudioLink names={names} className={className} onClick={() => setOpen(false)} />
+                ) : link.external ? (
                   <a
                     href={link.href}
                     target="_blank"

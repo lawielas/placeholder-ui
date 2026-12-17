@@ -29,9 +29,10 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-50 components across buttons, cards, forms, navigation, feedback, text and
+55 components across buttons, cards, forms, navigation, feedback, text and
 backgrounds, including a glassmorphism card, a 3D tilt card, a magnifying
-dock, confetti, ripple and neon buttons, toasts, a progress ring, aurora and
+dock, confetti, ripple and neon buttons, hold-to-confirm and upload-progress
+buttons, an expanding search bar, toasts, a progress ring, aurora and
 mesh gradients, a starfield, scramble, reveal and typewriter text, a marquee,
 multilingual text that animates between translations, an OTP input, a
 password strength meter and accessible tabs.

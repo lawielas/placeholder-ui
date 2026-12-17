@@ -14,5 +14,6 @@ export const siteLinks: SiteLink[] = [
   ...(siteConfig.links.github
     ? [{ label: "GitHub", href: siteConfig.links.github, external: true }]
     : []),
-  { label: "Open studio", href: "/components/gradient-button", primary: true },
+  // Rendered by StudioLink: the gallery, or the last component customized.
+  { label: "Open studio", href: "/components", primary: true },
 ];
