@@ -299,7 +299,7 @@ describe("ComponentStudio", () => {
     });
 
     it("ignores invalid values and says which ones", () => {
-      window.history.replaceState(null, "", "/x?label=Hello&size=999&onColor=red&utm_source=newsletter");
+      window.history.replaceState(null, "", "/components/animated-switch?label=Hello&size=999&onColor=red&utm_source=newsletter");
       const { code } = renderStudio();
 
       expect(code()).toContain('label: "Hello",');
@@ -307,6 +307,14 @@ describe("ComponentStudio", () => {
       expect(screen.getByRole("status")).toHaveTextContent("size, onColor");
       // The bad values are dropped from the URL; unrelated params are not kept either.
       expect(window.location.search).toBe("?label=Hello");
+    });
+
+    it("ignores settings in another component's URL (in-app navigation)", () => {
+      // Moving between studios, the address bar can still show the previous page.
+      window.history.replaceState(null, "", "/components/glass-card?label=Leaked&size=40");
+      const { code } = renderStudio();
+      expect(code()).not.toContain("Leaked");
+      expect(code()).not.toContain("size: 40,");
     });
 
     it("copies the current link", async () => {

@@ -32,7 +32,13 @@ test("discover, customize and copy a component", async ({ page, browserName, con
   }
 });
 
+/** Hide the studio sidebar, so the "Full" preview gets the whole width (desktop layouts). */
+async function hideSidebar(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => localStorage.setItem("pui:studio-sidebar-collapsed", "true"));
+}
+
 test("a shared link restores the configuration", async ({ page }) => {
+  await hideSidebar(page);
   await page.goto("/components/navbar?brand=Nebula&links=Home%2C+Docs");
   await expect(page.locator("iframe[data-ready]")).toBeAttached();
 
@@ -43,6 +49,7 @@ test("a shared link restores the configuration", async ({ page }) => {
 });
 
 test("the mobile viewport collapses the navbar into a menu", async ({ page }) => {
+  await hideSidebar(page);
   await page.goto("/components/navbar");
   await expect(page.locator("iframe[data-ready]")).toBeAttached();
   const preview = page.frameLocator('iframe[title="Navbar preview"]');
