@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+import { FONT_SETUPS, fontInstallCode, getFont, type FontSetup } from "@/config/fonts";
 import type { ComponentConfig, ComponentSource } from "@/registry/types";
 
 import {
@@ -11,32 +12,48 @@ import {
 } from "../code-generator/generate-code";
 import { Segmented } from "../toolbar/segmented";
 
-type CodeView = "component" | "usage";
+type CodeView = "component" | "usage" | "font";
 type CopyStatus = "idle" | "copied" | "failed";
 
 interface CodePanelProps {
   source: ComponentSource;
   config: ComponentConfig;
   clientComponent: boolean;
+  /** The font picked in the preview, for the Font tab. */
+  font?: string | null;
 }
 
-export function CodePanel({ source, config, clientComponent }: CodePanelProps) {
+const NO_FONT = `/*
+ * Components don't load fonts: they use your app's font, so one font
+ * covers every component you copy.
+ *
+ * Pick a font in the preview toolbar to see how to install it with
+ * Next.js, Vite or a plain <link>.
+ */
+`;
+
+export function CodePanel({ source, config, clientComponent, font: fontId = null }: CodePanelProps) {
   const [view, setView] = useState<CodeView>("component");
   const [language, setLanguage] = useState<ExportLanguage>("tsx");
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
+  const [setup, setSetup] = useState<FontSetup>("next");
+  const font = getFont(fontId);
 
-  const code = useMemo(
-    () =>
-      view === "component"
-        ? generateComponentCode(source[language], config, { clientComponent })
-        : generateUsageCode(source),
-    [view, language, source, config, clientComponent],
-  );
+  const code = useMemo(() => {
+    if (view === "font") return font ? fontInstallCode(font, setup) : NO_FONT;
+    return view === "component"
+      ? generateComponentCode(source[language], config, { clientComponent })
+      : generateUsageCode(source);
+  }, [view, language, source, config, clientComponent, font, setup]);
 
   const fileName =
-    view === "component"
-      ? `${source.fileName}.${language}`
-      : `example.${language}`;
+    view === "font"
+      ? font
+        ? (FONT_SETUPS.find((item) => item.id === setup)?.file ?? "font")
+        : "fonts"
+      : view === "component"
+        ? `${source.fileName}.${language}`
+        : `example.${language}`;
 
   useEffect(() => {
     if (copyStatus === "idle") return;
@@ -77,18 +94,31 @@ export function CodePanel({ source, config, clientComponent }: CodePanelProps) {
             options={[
               { value: "component", label: "Component" },
               { value: "usage", label: "Usage" },
+              { value: "font", label: "Font" },
             ]}
           />
-          <Segmented
-            tone="dark"
-            label="Language"
-            value={language}
-            onChange={setLanguage}
-            options={[
-              { value: "tsx", label: "TSX" },
-              { value: "jsx", label: "JSX" },
-            ]}
-          />
+          {view === "font" ? (
+            font && (
+              <Segmented
+                tone="dark"
+                label="Project type"
+                value={setup}
+                onChange={setSetup}
+                options={FONT_SETUPS.map((item) => ({ value: item.id, label: item.label }))}
+              />
+            )
+          ) : (
+            <Segmented
+              tone="dark"
+              label="Language"
+              value={language}
+              onChange={setLanguage}
+              options={[
+                { value: "tsx", label: "TSX" },
+                { value: "jsx", label: "JSX" },
+              ]}
+            />
+          )}
         </div>
 
         <div className="flex items-center gap-2">

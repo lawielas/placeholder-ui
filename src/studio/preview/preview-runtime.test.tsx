@@ -114,3 +114,41 @@ describe("PreviewRuntime", () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+describe("preview fonts", () => {
+  afterEach(() => document.head.querySelectorAll("link[data-font]").forEach((link) => link.remove()));
+
+  it("applies a listed font and loads it from Google Fonts once", async () => {
+    const { progressBar } = await import("@/registry/components/progress-bar/registry");
+    const { container } = render(<PreviewRuntime slug="progress-bar" />);
+    send(renderMessage(progressBar.defaults, { font: "fraunces" }));
+    send(renderMessage(progressBar.defaults, { font: "fraunces", replay: 1 }));
+
+    const main = container.querySelector("main")!;
+    expect(main).toHaveAttribute("data-font", "fraunces");
+    expect(main.style.fontFamily).toContain("Fraunces");
+    const links = document.head.querySelectorAll("link[data-font]");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute("href", expect.stringMatching(/^https:\/\/fonts\.googleapis\.com\/css2\?family=Fraunces/));
+  });
+
+  it("makes a monospace pick the code font too", async () => {
+    const { progressBar } = await import("@/registry/components/progress-bar/registry");
+    const { container, rerender } = render(<PreviewRuntime slug="progress-bar" />);
+    send(renderMessage(progressBar.defaults, { font: "jetbrains-mono" }));
+    expect(container.querySelector("main")!.style.getPropertyValue("--font-mono")).toContain("JetBrains Mono");
+
+    send(renderMessage(progressBar.defaults, { font: "inter", replay: 1 }));
+    rerender(<PreviewRuntime slug="progress-bar" />);
+    expect(container.querySelector("main")!.style.getPropertyValue("--font-mono")).toBe("");
+  });
+
+  it("ignores unknown fonts and uses the app font", async () => {
+    const { progressBar } = await import("@/registry/components/progress-bar/registry");
+    const { container } = render(<PreviewRuntime slug="progress-bar" />);
+    send(renderMessage(progressBar.defaults, { font: "evil" }));
+    expect(container.querySelector("main")).not.toHaveAttribute("data-font");
+    expect(document.head.querySelector("link[data-font]")).toBeNull();
+  });
+});
+

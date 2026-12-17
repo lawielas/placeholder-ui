@@ -329,3 +329,37 @@ describe("ComponentStudio", () => {
     });
   });
 });
+
+describe("ComponentStudio fonts", () => {
+  it("picks a preview font, keeps it in the URL and shows install steps", async () => {
+    window.history.replaceState(null, "", "/components/animated-switch");
+    const { user, code } = renderStudio();
+    await user.selectOptions(screen.getByLabelText("Preview font"), "space-grotesk");
+    expect(window.location.search).toContain("typeface=space-grotesk");
+
+    // Changing a setting rewrites the URL but keeps the font.
+    await user.clear(screen.getByLabelText("Label"));
+    await user.type(screen.getByLabelText("Label"), "Hi");
+    await user.tab();
+    expect(window.location.search).toContain("typeface=space-grotesk");
+
+    await user.click(screen.getByRole("button", { name: "Font" }));
+    expect(code()).toContain('import { Space_Grotesk } from "next/font/google";');
+    await user.click(screen.getByRole("button", { name: "Vite / React" }));
+    expect(code()).toContain("npm install @fontsource-variable/space-grotesk");
+  });
+
+  it("adopts the font from a shared link", () => {
+    window.history.replaceState(null, "", "/components/animated-switch?typeface=lora");
+    renderStudio();
+    expect(screen.getByLabelText("Preview font")).toHaveValue("lora");
+  });
+
+  it("explains the default when no font is picked", async () => {
+    window.history.replaceState(null, "", "/components/animated-switch");
+    const { user, code } = renderStudio();
+    await user.click(screen.getByRole("button", { name: "Font" }));
+    expect(code()).toContain("Components don't load fonts");
+  });
+});
+
