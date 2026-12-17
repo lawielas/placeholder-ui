@@ -3,7 +3,7 @@ export const siteConfig = {
   description:
     "Beautiful, customizable React components with minimal dependencies.",
   tagline: "Design. Customize. Copy. Own.",
-  version: "1.2.0",
+  version: "1.3.0",
   links: {
     github: "https://github.com/lawielas/placeholder-ui",
     discord: "",
