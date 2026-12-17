@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+
+import { FONT_CATEGORIES, FONTS, getFont } from "@/config/fonts";
+import { saveLastStudio } from "@/lib/last-studio";
 
 import type {
   ComponentConfig,
@@ -67,6 +70,24 @@ export function ComponentStudio<T extends ComponentConfig>({
   const [canvas, setCanvas] = useState<PreviewCanvas>("light");
   const [viewport, setViewport] = useState<Viewport>("full");
   const [replayCount, setReplayCount] = useState(0);
+  const fontSelectId = useId();
+  // Preview font: a studio setting (?typeface=inter), not part of the component.
+  const [font, setFont] = useState<string | null>(null);
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("typeface");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- adopting the URL once
+    if (getFont(id)) setFont(id);
+  }, []);
+
+  function chooseFont(id: string | null) {
+    setFont(id);
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("typeface", id);
+    else url.searchParams.delete("typeface");
+    window.history.replaceState(window.history.state, "", url);
+    saveLastStudio(definition.id, url.search);
+  }
 
   const visibleControls = definition.controls.filter((control) =>
     isVisible(control, config),
@@ -129,6 +150,26 @@ export function ComponentStudio<T extends ComponentConfig>({
               >
                 Replay
               </button>
+              <label htmlFor={fontSelectId} className="sr-only">
+                Preview font
+              </label>
+              <select
+                id={fontSelectId}
+                value={font ?? ""}
+                onChange={(event) => chooseFont(event.target.value || null)}
+                className="max-w-40 rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink-soft transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <option value="">Font: your app&apos;s</option>
+                {FONT_CATEGORIES.map((category) => (
+                  <optgroup key={category.id} label={category.label}>
+                    {FONTS.filter((item) => item.category === category.id).map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
               <Segmented
                 label="Canvas"
                 value={canvas}
@@ -165,6 +206,7 @@ export function ComponentStudio<T extends ComponentConfig>({
               canvas={canvas}
               replay={replayCount}
               viewport={viewport}
+              font={font}
             />
           </div>
 
@@ -184,6 +226,7 @@ export function ComponentStudio<T extends ComponentConfig>({
           source={source}
           config={config}
           clientComponent={definition.clientComponent}
+          font={font}
         />
       </div>
 

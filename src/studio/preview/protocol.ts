@@ -15,6 +15,8 @@ export interface RenderMessage {
   config: ComponentConfig;
   canvas: PreviewCanvas;
   replay: number;
+  /** Font id to preview (from src/config/fonts.ts), or null for the app font. */
+  font?: string | null;
 }
 
 /**
@@ -73,7 +75,8 @@ export function isRenderMessage(data: unknown): data is RenderMessage {
     isPrimitiveRecord(data.config) &&
     (data.canvas === "light" || data.canvas === "dark") &&
     typeof data.replay === "number" &&
-    Number.isFinite(data.replay)
+    Number.isFinite(data.replay) &&
+    (data.font === undefined || data.font === null || (typeof data.font === "string" && data.font.length <= 40))
   );
 }
 

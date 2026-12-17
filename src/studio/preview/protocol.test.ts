@@ -78,3 +78,17 @@ describe("isTrustedEvent", () => {
     expect(isTrustedEvent(event, null)).toBe(false);
   });
 });
+
+describe("render message fonts", () => {
+  const base = { type: "pui:render", slug: "x", config: {}, canvas: "light", replay: 0 };
+  it("accepts no font, null or a short id", () => {
+    expect(isRenderMessage(base)).toBe(true);
+    expect(isRenderMessage({ ...base, font: null })).toBe(true);
+    expect(isRenderMessage({ ...base, font: "inter" })).toBe(true);
+  });
+  it("rejects other types and long strings", () => {
+    expect(isRenderMessage({ ...base, font: 1 })).toBe(false);
+    expect(isRenderMessage({ ...base, font: "x".repeat(41) })).toBe(false);
+  });
+});
+

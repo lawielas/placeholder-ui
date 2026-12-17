@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/studio", priority: 0.8 },
     { path: "/docs", priority: 0.6 },
     { path: "/docs/getting-started", priority: 0.7 },
+    { path: "/docs/fonts", priority: 0.6 },
     { path: "/docs/contributing", priority: 0.5 },
     ...getComponentSlugs().map((slug) => ({ path: `/components/${slug}`, priority: 0.8 })),
   ];

@@ -11,6 +11,9 @@ import type {
 
 import { validationMessage } from "./validation-message";
 
+/** Query parameters the studio owns (not component settings). */
+export const STUDIO_PARAMS = ["typeface"] as const;
+
 interface Options {
   /** Read the initial config from the URL and keep the URL in sync. */
   syncUrl?: boolean;
@@ -44,7 +47,14 @@ export function useComponentConfig<
 
   useEffect(() => {
     if (!syncUrl || !urlLoaded) return;
-    const search = encodeConfig(definition.defaults, config);
+    const params = new URLSearchParams(encodeConfig(definition.defaults, config));
+    // Studio-wide settings (not part of the component) survive the rewrite.
+    const current = new URLSearchParams(window.location.search);
+    for (const key of STUDIO_PARAMS) {
+      const value = current.get(key);
+      if (value !== null) params.set(key, value);
+    }
+    const search = params.toString();
     const { pathname, hash } = window.location;
     const url = `${pathname}${search ? `?${search}` : ""}${hash}`;
 
