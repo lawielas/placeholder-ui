@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { saveLastStudio } from "@/lib/last-studio";
 import { decodeConfig, encodeConfig } from "@/lib/url-state";
 import type {
   ComponentConfig,
@@ -53,6 +54,8 @@ export function useComponentConfig<
       // Keep Next.js' history state so back/forward keep working.
       window.history.replaceState(window.history.state, "", url);
     }
+    // Remember this studio so "Open studio" can bring people back to it.
+    saveLastStudio(definition.id, search);
   }, [config, definition, syncUrl, urlLoaded]);
 
   function updateConfig<K extends keyof T>(
