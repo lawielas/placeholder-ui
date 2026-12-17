@@ -1,5 +1,6 @@
 /** Component categories, in display order. Registry entries must use one of these ids. */
 export const categories = [
+  { id: "elements", label: "Elements" },
   { id: "buttons", label: "Buttons" },
   { id: "cards", label: "Cards" },
   { id: "forms", label: "Forms" },
