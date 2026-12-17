@@ -29,9 +29,10 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-60 components across buttons, cards, forms, navigation, feedback, text and
-backgrounds, including a glassmorphism card, 3D tilt and flip cards, a
-before/after compare slider, a countdown, a notification bell, a magnifying
+65 components across buttons, cards, forms, navigation, feedback, text and
+backgrounds, including a ⌘K command palette, an accordion, a glassmorphism
+card, 3D tilt and flip cards, a before/after compare slider, a two-thumb range
+slider, color swatches, a countdown, a notification bell, waves, a magnifying
 dock, confetti, ripple and neon buttons, hold-to-confirm and upload-progress
 buttons, an expanding search bar, toasts, a progress ring, aurora and
 mesh gradients, a starfield, scramble, reveal and typewriter text, a marquee,
