@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { componentSlugs } from "@/registry/slugs.generated";
+// Relative, not "@/": Turbopack treats the pnpm workspace as its root, so the
+// export test apps (tests/fixtures/*) also pick this file up, without our alias.
+import { componentSlugs } from "./registry/slugs.generated";
 
 /**
  * Unknown components get a real 404 status. With Cache Components the page
