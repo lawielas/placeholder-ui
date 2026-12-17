@@ -52,7 +52,10 @@ test("on a phone, the components open in a dialog", async ({ page }) => {
 
 test("the blank studio offers to continue the last component", async ({ page }) => {
   await page.goto("/components/glass-card?heading=Hello+there");
-  await expect(page).toHaveURL(/heading=Hello\+there/);
+  // The studio saves itself once it has loaded; wait for that, not just the URL.
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("pui:last-studio")))
+    .toContain("glass-card");
 
   await page.goto("/studio");
   const resume = page.getByRole("link", { name: /Continue where you left off/ });
