@@ -1,0 +1,103 @@
+import { z } from "zod";
+
+import type { ComponentDefinition } from "../../types";
+
+import { Accordion, accordionDefaults, type AccordionConfig } from "./component";
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
+export const accordion: ComponentDefinition<AccordionConfig> = {
+  id: "accordion",
+  name: "Accordion",
+  description: "Sections that open and close smoothly, with full keyboard support.",
+  category: "navigation",
+  tags: ["accordion", "faq", "collapse", "disclosure", "expand", "sections", "animated"],
+  version: "1.0.0",
+
+  dependencies: [],
+  styling: "tailwind",
+  clientComponent: true,
+
+  component: Accordion,
+  defaults: accordionDefaults,
+
+  schema: z
+    .object({
+      items: z
+        .string()
+        .max(3000)
+        .refine((value) => {
+          const lines = value.split("\n").filter((line) => line.trim());
+          return lines.length >= 1 && lines.length <= 10 && lines.every((line) => /^\s*[^|]{1,100}\|\s*\S/.test(line) && line.length <= 400);
+        }, 'Write 1 to 10 lines as "Title | Content".'),
+      allowMultiple: z.boolean(),
+      defaultOpen: z.number().int().min(0).max(10),
+      icon: z.enum(["chevron", "plus"]),
+      variant: z.enum(["separated", "joined"]),
+      headingLevel: z.enum(["h2", "h3", "h4"]),
+      textColor: hexColor,
+      mutedColor: hexColor,
+      backgroundColor: hexColor,
+      borderColor: hexColor,
+      accentColor: hexColor,
+      borderRadius: z.number().int().min(0).max(28),
+    })
+    .strict(),
+
+  controls: [
+    { key: "items", label: "Sections", type: "text", multiline: true, group: "Content", description: 'One per line as "Title | Content" (1 to 10).' },
+    {
+      key: "headingLevel",
+      label: "Heading Level",
+      type: "select",
+      group: "Content",
+      description: "Match your page outline, e.g. h3 under an h2 section title.",
+      options: [
+        { label: "h2", value: "h2" },
+        { label: "h3", value: "h3" },
+        { label: "h4", value: "h4" },
+      ],
+    },
+    { key: "allowMultiple", label: "Several Open at Once", type: "boolean", group: "Behavior" },
+    { key: "defaultOpen", label: "Open at Start", type: "number", group: "Behavior", min: 0, max: 10, step: 1, description: "Which section starts open (1 is the first); 0 for none." },
+    {
+      key: "icon",
+      label: "Icon",
+      type: "select",
+      group: "Appearance",
+      options: [
+        { label: "Chevron", value: "chevron" },
+        { label: "Plus", value: "plus" },
+      ],
+    },
+    {
+      key: "variant",
+      label: "Style",
+      type: "select",
+      group: "Appearance",
+      options: [
+        { label: "Separate cards", value: "separated" },
+        { label: "One panel", value: "joined" },
+      ],
+    },
+    { key: "textColor", label: "Title Color", type: "color", group: "Appearance" },
+    { key: "mutedColor", label: "Content Color", type: "color", group: "Appearance" },
+    { key: "backgroundColor", label: "Background", type: "color", group: "Appearance" },
+    { key: "borderColor", label: "Border", type: "color", group: "Appearance" },
+    { key: "accentColor", label: "Icon & Focus", type: "color", group: "Appearance" },
+    { key: "borderRadius", label: "Border Radius", type: "slider", group: "Shape", min: 0, max: 28, step: 1, unit: "px" },
+  ],
+
+  contrastPairs: [
+    { label: "Titles", foreground: "textColor", background: "backgroundColor" },
+    { label: "Content", foreground: "mutedColor", background: "backgroundColor" },
+    { label: "Icon", foreground: "accentColor", background: "backgroundColor", kind: "graphic" },
+  ],
+
+  presets: [
+    { id: "cards", name: "Cards", values: { variant: "separated", icon: "chevron" } },
+    { id: "panel", name: "One panel", values: { variant: "joined", icon: "plus", borderRadius: 16 } },
+    { id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9", mutedColor: "#D6D3D1", borderColor: "#44403C", accentColor: "#C4B5FD" } },
+    { id: "multi", name: "Open several", values: { allowMultiple: true, defaultOpen: 0 } },
+  ],
+};
