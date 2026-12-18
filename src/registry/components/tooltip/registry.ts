@@ -74,9 +74,9 @@ export const tooltip: ComponentDefinition<TooltipConfig> = {
   contrastPairs: [{ label: "Tooltip text", foreground: "textColor", background: "backgroundColor" }],
 
   presets: [
-    { id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9" } },
     { id: "violet", name: "Violet", values: { backgroundColor: "#5B21B6", textColor: "#FFFFFF", borderRadius: 14 } },
-    { id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917", animation: "fade" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917" } },
     { id: "below", name: "Below", values: { placement: "bottom", showArrow: true } },
   ],
 };

@@ -65,6 +65,7 @@ export const tagInput: ComponentDefinition<TagInputConfig> = {
     { id: "violet", name: "Violet", values: { tagColor: "#EDE9FE", tagTextColor: "#5B21B6", accentColor: "#7C3AED" } },
     { id: "mint", name: "Mint", values: { tagColor: "#D1FAE5", tagTextColor: "#065F46", accentColor: "#059669" } },
     { id: "ink", name: "Ink", values: { tagColor: "#18181B", tagTextColor: "#FAFAFA", accentColor: "#18181B" } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#18181B", textColor: "#FAFAFA", labelColor: "#D4D4D8", borderColor: "#3F3F46", tagColor: "#3B0764", tagTextColor: "#E9D5FF", accentColor: "#A78BFA" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", labelColor: "#44403C", borderColor: "#D6D3D1", tagColor: "#EDE9FE", tagTextColor: "#5B21B6", accentColor: "#7C3AED" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#18181B", textColor: "#FAFAFA", labelColor: "#D4D4D8", borderColor: "#3F3F46", tagColor: "#3B0764", tagTextColor: "#E9D5FF", accentColor: "#A78BFA" } },
   ],
 };

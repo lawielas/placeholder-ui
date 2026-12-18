@@ -67,6 +67,7 @@ export const emojiRating: ComponentDefinition<EmojiRatingConfig> = {
   presets: [
     { id: "faces", name: "Faces", values: { labels: emojiRatingDefaults.labels, emojis: emojiRatingDefaults.emojis } },
     { id: "three", name: "Three faces", values: { labels: "Not helpful, Okay, Helpful", emojis: "👎 🤷 👍", question: "Was this page helpful?" } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9", ringColor: "#C4B5FD" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917", ringColor: "#6D28D9" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9", ringColor: "#C4B5FD" } },
   ],
 };

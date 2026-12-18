@@ -97,7 +97,8 @@ export const accordion: ComponentDefinition<AccordionConfig> = {
   presets: [
     { id: "cards", name: "Cards", values: { variant: "separated", icon: "chevron" } },
     { id: "panel", name: "One panel", values: { variant: "joined", icon: "plus", borderRadius: 16 } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9", mutedColor: "#D6D3D1", borderColor: "#44403C", accentColor: "#C4B5FD" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917", mutedColor: "#57534E", borderColor: "#E7E5E4", accentColor: "#6D28D9" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9", mutedColor: "#D6D3D1", borderColor: "#44403C", accentColor: "#C4B5FD" } },
     { id: "multi", name: "Open several", values: { allowMultiple: true, defaultOpen: 0 } },
   ],
 };

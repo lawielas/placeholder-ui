@@ -67,6 +67,12 @@ export interface ComponentPreset<T extends ComponentConfig> {
   id: string;
   name: string;
   values: Partial<T>;
+  /**
+   * Presets in different groups are independent: a "Theme" preset (colors)
+   * and a "Data" preset (content) can both apply at once. The studio shows
+   * one labelled row per group. Defaults to "Presets".
+   */
+  group?: string;
 }
 
 export interface ComponentDefinition<

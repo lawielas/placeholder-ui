@@ -78,8 +78,8 @@ export const navbar: ComponentDefinition<NavbarConfig> = {
   ],
 
   presets: [
-    { id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", mutedColor: "#57534E", accentColor: "#6D28D9", ctaTextColor: "#FFFFFF", borderColor: "#E7E5E4" } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", textColor: "#FAFAF9", mutedColor: "#A8A29E", accentColor: "#A78BFA", ctaTextColor: "#0C0A09", borderColor: "#292524" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", mutedColor: "#57534E", accentColor: "#6D28D9", ctaTextColor: "#FFFFFF", borderColor: "#E7E5E4" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", textColor: "#FAFAF9", mutedColor: "#A8A29E", accentColor: "#A78BFA", ctaTextColor: "#0C0A09", borderColor: "#292524" } },
     { id: "ocean", name: "Ocean", values: { backgroundColor: "#F0F9FF", textColor: "#0C4A6E", mutedColor: "#0369A1", accentColor: "#0369A1", ctaTextColor: "#FFFFFF", borderColor: "#BAE6FD" } },
     { id: "mobile", name: "Mobile", values: { maxWidth: 380 } },
   ],

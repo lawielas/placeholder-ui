@@ -81,6 +81,7 @@ export const toastStack: ComponentDefinition<ToastStackConfig> = {
     { id: "success", name: "Success", values: { variant: "success", title: "Changes saved", message: "Your profile was updated.", accentColor: "#15803D" } },
     { id: "info", name: "Info", values: { variant: "info", title: "New version available", message: "Refresh to get the latest features.", accentColor: "#1D4ED8" } },
     { id: "error", name: "Error", values: { variant: "error", title: "Upload failed", message: "Check your connection and try again.", accentColor: "#B91C1C" } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#18181B", textColor: "#FAFAFA", accentColor: "#4ADE80" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917", accentColor: "#15803D" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#18181B", textColor: "#FAFAFA", accentColor: "#4ADE80" } },
   ],
 };

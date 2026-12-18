@@ -97,13 +97,10 @@ export const lineChart: ComponentDefinition<LineChartConfig> = {
   ],
 
   presets: [
-    { id: "area", name: "Area", values: { variant: "area", curve: "smooth" } },
-    { id: "single", name: "Single line", values: { variant: "line", title: "Response time", seriesNames: "p95", suffix: "ms", compact: false, data: "Mon, 182\nTue, 176\nWed, 201\nThu, 168\nFri, 159\nSat, 143\nSun, 151", showDots: true } },
-    { id: "three", name: "Three series", values: { title: "Plan revenue", seriesNames: "Team, Pro, Free", prefix: "$", data: "Q1, 12000, 8000, 900\nQ2, 15500, 9400, 1200\nQ3, 19000, 10100, 1500\nQ4, 24000, 11800, 1700", variant: "line" } },
-    {
-      id: "dark",
-      name: "Dark",
-      values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", gridColor: "#2E2E2E", series1Color: "#338CED", series2Color: "#E76624", series3Color: "#00A888" },
-    },
+    { group: "Examples", id: "area", name: "Area", values: { variant: "area", curve: "smooth" } },
+    { group: "Examples", id: "single", name: "Single line", values: { variant: "line", title: "Response time", seriesNames: "p95", suffix: "ms", compact: false, data: "Mon, 182\nTue, 176\nWed, 201\nThu, 168\nFri, 159\nSat, 143\nSun, 151", showDots: true } },
+    { group: "Examples", id: "three", name: "Three series", values: { title: "Plan revenue", seriesNames: "Team, Pro, Free", prefix: "$", data: "Q1, 12000, 8000, 900\nQ2, 15500, 9400, 1200\nQ3, 19000, 10100, 1500\nQ4, 24000, 11800, 1700", variant: "line" } },
+    { group: "Theme", id: "light", name: "Light", values: { surfaceColor: "#FFFFFF", textColor: "#191919", mutedColor: "#666666", gridColor: "#E8E8E8", series1Color: "#257DE0", series2Color: "#F47230", series3Color: "#00B894" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", gridColor: "#2E2E2E", series1Color: "#338CED", series2Color: "#E76624", series3Color: "#00A888" } },
   ],
 };

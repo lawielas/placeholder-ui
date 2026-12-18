@@ -77,9 +77,10 @@ export const sparkline: ComponentDefinition<SparklineConfig> = {
   ],
 
   presets: [
-    { id: "revenue", name: "Revenue up", values: { label: "Revenue, last 12 weeks", data: sparklineDefaults.data, upIsGood: true, prefix: "$", suffix: "K" } },
-    { id: "latency", name: "Latency down", values: { label: "p95 latency, last 12 hours", data: "240, 236, 251, 228, 219, 224, 210, 198, 205, 190, 184, 176", upIsGood: false, prefix: "", suffix: "ms", lineColor: "#6A4CE2" } },
-    { id: "churn", name: "Churn up", values: { label: "Churn, last 8 months", data: "2.1, 2.3, 2.2, 2.6, 2.8, 2.7, 3.1, 3.4", upIsGood: false, prefix: "", suffix: "%", lineColor: "#EC4647", area: false } },
-    { id: "dark", name: "Dark", values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", lineColor: "#338CED", goodColor: "#34D399", badColor: "#F87171" } },
+    { group: "Examples", id: "revenue", name: "Revenue up", values: { label: "Revenue, last 12 weeks", data: sparklineDefaults.data, upIsGood: true, prefix: "$", suffix: "K" } },
+    { group: "Examples", id: "latency", name: "Latency down", values: { label: "p95 latency, last 12 hours", data: "240, 236, 251, 228, 219, 224, 210, 198, 205, 190, 184, 176", upIsGood: false, prefix: "", suffix: "ms" } },
+    { group: "Examples", id: "churn", name: "Churn up", values: { label: "Churn, last 8 months", data: "2.1, 2.3, 2.2, 2.6, 2.8, 2.7, 3.1, 3.4", upIsGood: false, prefix: "", suffix: "%", area: false } },
+    { group: "Theme", id: "light", name: "Light", values: { surfaceColor: "#FFFFFF", textColor: "#191919", mutedColor: "#666666", lineColor: "#257DE0", goodColor: "#047857", badColor: "#B91C1C" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", lineColor: "#338CED", goodColor: "#34D399", badColor: "#F87171" } },
   ],
 };

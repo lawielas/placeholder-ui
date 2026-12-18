@@ -65,7 +65,8 @@ export const commandPalette: ComponentDefinition<CommandPaletteConfig> = {
 
   presets: [
     { id: "violet", name: "Violet", values: { activeColor: "#EDE9FE", activeTextColor: "#4C1D95" } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9", mutedColor: "#A8A29E", activeColor: "#44403C", activeTextColor: "#FFFFFF" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917", mutedColor: "#57534E", activeColor: "#EDE9FE", activeTextColor: "#4C1D95" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9", mutedColor: "#A8A29E", activeColor: "#44403C", activeTextColor: "#FFFFFF" } },
     { id: "ocean", name: "Ocean", values: { activeColor: "#E0F2FE", activeTextColor: "#075985", borderRadius: 12 } },
   ],
 };

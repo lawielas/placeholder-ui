@@ -96,13 +96,10 @@ export const barChart: ComponentDefinition<BarChartConfig> = {
   ],
 
   presets: [
-    { id: "grouped", name: "Grouped", values: { mode: "grouped", data: barChartDefaults.data, seriesNames: "Revenue, Costs" } },
-    { id: "stacked", name: "Stacked", values: { mode: "stacked", title: "Signups by plan", seriesNames: "Free, Pro, Team", prefix: "", data: "Mon, 320, 120, 40\nTue, 410, 160, 55\nWed, 380, 150, 60\nThu, 460, 190, 70\nFri, 520, 210, 85\nSat, 300, 90, 30\nSun, 260, 80, 25" } },
-    { id: "single", name: "Single series", values: { title: "Weekly active users", seriesNames: "Users", prefix: "", data: "W1, 1840\nW2, 2210\nW3, 2050\nW4, 2630\nW5, 2980\nW6, 3320" } },
-    {
-      id: "dark",
-      name: "Dark",
-      values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", gridColor: "#2E2E2E", series1Color: "#338CED", series2Color: "#E76624", series3Color: "#00A888" },
-    },
+    { group: "Examples", id: "grouped", name: "Grouped", values: { mode: "grouped", data: barChartDefaults.data, seriesNames: "Revenue, Costs" } },
+    { group: "Examples", id: "stacked", name: "Stacked", values: { mode: "stacked", title: "Signups by plan", seriesNames: "Free, Pro, Team", prefix: "", data: "Mon, 320, 120, 40\nTue, 410, 160, 55\nWed, 380, 150, 60\nThu, 460, 190, 70\nFri, 520, 210, 85\nSat, 300, 90, 30\nSun, 260, 80, 25" } },
+    { group: "Examples", id: "single", name: "Single series", values: { title: "Weekly active users", seriesNames: "Users", prefix: "", data: "W1, 1840\nW2, 2210\nW3, 2050\nW4, 2630\nW5, 2980\nW6, 3320" } },
+    { group: "Theme", id: "light", name: "Light", values: { surfaceColor: "#FFFFFF", textColor: "#191919", mutedColor: "#666666", gridColor: "#E8E8E8", series1Color: "#257DE0", series2Color: "#F47230", series3Color: "#00B894" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", gridColor: "#2E2E2E", series1Color: "#338CED", series2Color: "#E76624", series3Color: "#00A888" } },
   ],
 };

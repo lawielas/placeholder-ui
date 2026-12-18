@@ -64,8 +64,8 @@ export const skeletonLoader: ComponentDefinition<SkeletonLoaderConfig> = {
   ],
 
   presets: [
-    { id: "light", name: "Light", values: { baseColor: "#E7E5E4", backgroundColor: "#FFFFFF" } },
-    { id: "dark", name: "Dark", values: { baseColor: "#27272A", backgroundColor: "#09090B" } },
+    { group: "Theme", id: "light", name: "Light", values: { baseColor: "#E7E5E4", backgroundColor: "#FFFFFF" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { baseColor: "#27272A", backgroundColor: "#09090B" } },
     { id: "violet", name: "Violet", values: { baseColor: "#DDD6FE", backgroundColor: "#F5F3FF" } },
     { id: "text-only", name: "Text only", values: { showAvatar: false, lines: 4 } },
   ],

@@ -71,6 +71,7 @@ export const passwordInput: ComponentDefinition<PasswordInputConfig> = {
     { id: "violet", name: "Violet", values: { accentColor: "#7C3AED" } },
     { id: "minimal", name: "Minimal", values: { showRules: false, borderRadius: 6 } },
     { id: "strict", name: "Strict", values: { minLength: 12 } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#18181B", textColor: "#FAFAFA", labelColor: "#D4D4D8", borderColor: "#3F3F46", weakColor: "#F87171", fairColor: "#FBBF24", strongColor: "#4ADE80", accentColor: "#A78BFA" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", labelColor: "#44403C", borderColor: "#D6D3D1", weakColor: "#DC2626", fairColor: "#B45309", strongColor: "#15803D", accentColor: "#7C3AED" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#18181B", textColor: "#FAFAFA", labelColor: "#D4D4D8", borderColor: "#3F3F46", weakColor: "#F87171", fairColor: "#FBBF24", strongColor: "#4ADE80", accentColor: "#A78BFA" } },
   ],
 };
