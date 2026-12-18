@@ -60,6 +60,16 @@ describe.each(entries)("%s", (slug, definition) => {
     }
   });
 
+  it("pairs a Dark theme preset with a Light one to go back to", () => {
+    const dark = definition.presets.find((preset) => preset.id === "dark");
+    if (!dark) return;
+    const light = definition.presets.find((preset) => preset.id === "light");
+    expect(light, "a Dark preset needs a Light preset").toBeDefined();
+    expect(light!.group).toBe(dark.group);
+    // Light sets back everything Dark changes.
+    expect(Object.keys(light!.values).sort()).toEqual(expect.arrayContaining(Object.keys(dark.values).sort()));
+  });
+
   it("doesn't name a setting after a reserved React prop", () => {
     // The studio passes every setting as a prop: a "style" setting would
     // arrive as React's style prop and break rendering.

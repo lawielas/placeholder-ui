@@ -363,3 +363,26 @@ describe("ComponentStudio fonts", () => {
   });
 });
 
+describe("ComponentStudio preset groups", () => {
+  it("shows one labelled row per preset group, each with its own selection", async () => {
+    const { barChart } = await import("@/registry/components/bar-chart/registry");
+    window.history.replaceState(null, "", "/components/bar-chart");
+    const user = userEvent.setup();
+    render(<ComponentStudio definition={barChart} source={componentSources["bar-chart"]} />);
+
+    const data = screen.getByRole("group", { name: "Examples" });
+    const theme = screen.getByRole("group", { name: "Theme" });
+    expect(within(theme).getByRole("button", { name: "Light" })).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(within(theme).getByRole("button", { name: "Dark" }));
+    await user.click(within(data).getByRole("button", { name: "Stacked" }));
+    // The data preset didn't undo the theme, and both rows show their choice.
+    expect(within(theme).getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(data).getByRole("button", { name: "Stacked" })).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(within(theme).getByRole("button", { name: "Light" }));
+    expect(within(theme).getByRole("button", { name: "Light" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(data).getByRole("button", { name: "Stacked" })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+

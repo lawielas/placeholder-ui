@@ -55,8 +55,8 @@ export const notificationBell: ComponentDefinition<NotificationBellConfig> = {
   ],
 
   presets: [
-    { id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", iconColor: "#1C1917", borderColor: "#D6D3D1", badgeColor: "#DC2626" } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", iconColor: "#FAFAF9", borderColor: "#44403C", badgeColor: "#F43F5E", badgeTextColor: "#1C1917" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", iconColor: "#1C1917", borderColor: "#D6D3D1", badgeColor: "#DC2626", badgeTextColor: "#FFFFFF" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", iconColor: "#FAFAF9", borderColor: "#44403C", badgeColor: "#F43F5E", badgeTextColor: "#1C1917" } },
     { id: "violet", name: "Violet badge", values: { badgeColor: "#6D28D9", badgeTextColor: "#FFFFFF" } },
     { id: "busy", name: "Busy inbox", values: { count: 128, maxCount: 99 } },
   ],

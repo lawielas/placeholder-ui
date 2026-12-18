@@ -89,7 +89,8 @@ export const kbd: ComponentDefinition<KbdConfig> = {
   presets: [
     { id: "mac", name: "Mac", values: { keys: "⌘ K", separator: "space", variant: "cap" } },
     { id: "windows", name: "Windows", values: { keys: "Ctrl + Shift + P", separator: "plus", variant: "cap" } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#292524", textColor: "#FAFAF9", borderColor: "#57534E" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917", borderColor: "#D6D3D1" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#292524", textColor: "#FAFAF9", borderColor: "#57534E" } },
     { id: "flat", name: "Flat", values: { variant: "flat", keys: "Esc", size: "lg" } },
   ],
 };

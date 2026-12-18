@@ -142,15 +142,19 @@ export const dock: ComponentDefinition<DockConfig> = {
 
   presets: [
     {
+      group: "Theme",
       id: "light",
       name: "Light",
       values: {
         backgroundColor: "#FFFFFF",
         iconBackground: "#F5F5F4",
         iconColor: "#292524",
+        labelBackground: "#1C1917",
+        labelColor: "#FAFAF9",
       },
     },
     {
+      group: "Theme",
       id: "dark",
       name: "Dark",
       values: {

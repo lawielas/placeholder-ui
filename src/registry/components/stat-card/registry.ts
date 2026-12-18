@@ -77,8 +77,8 @@ export const statCard: ComponentDefinition<StatCardConfig> = {
   ],
 
   presets: [
-    { id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", borderColor: "#E7E5E4", labelColor: "#6B6866", valueColor: "#0C0A09", positiveColor: "#15803D", negativeColor: "#B91C1C" } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", borderColor: "#292524", labelColor: "#A8A29E", valueColor: "#FAFAF9", positiveColor: "#4ADE80", negativeColor: "#F87171" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", borderColor: "#E7E5E4", labelColor: "#6B6866", valueColor: "#0C0A09", positiveColor: "#15803D", negativeColor: "#B91C1C" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", borderColor: "#292524", labelColor: "#A8A29E", valueColor: "#FAFAF9", positiveColor: "#4ADE80", negativeColor: "#F87171" } },
     { id: "violet", name: "Violet", values: { backgroundColor: "#F5F3FF", borderColor: "#DDD6FE", labelColor: "#6D28D9", valueColor: "#2E1065", positiveColor: "#15803D", negativeColor: "#B91C1C" } },
     { id: "loss", name: "Loss", values: { label: "Churn rate", value: "3.4%", change: "0.6%", changeLabel: "vs last month", trend: "down" } },
   ],

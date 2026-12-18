@@ -94,10 +94,13 @@ export function ComponentStudio<T extends ComponentConfig>({
   );
   const groups = [...new Set(visibleControls.map((control) => control.group))];
 
-  const activePreset = definition.presets.find((preset) =>
-    Object.entries(preset.values).every(
-      ([key, value]) => config[key] === value,
-    ),
+  // A preset is active while every value it sets still matches, so one per
+  // group can be active at a time (e.g. a Data preset and a Theme preset).
+  const isActivePreset = (preset: (typeof definition.presets)[number]) =>
+    Object.entries(preset.values).every(([key, value]) => config[key] === value);
+  // Theme (light/dark colors) always comes last, after the content presets.
+  const presetGroups = [...new Set(definition.presets.map((preset) => preset.group ?? "Presets"))].sort(
+    (a, b) => Number(a === "Theme") - Number(b === "Theme"),
   );
 
   const badges = [
@@ -258,17 +261,17 @@ export function ComponentStudio<T extends ComponentConfig>({
         </div>
 
         <div className="space-y-6 p-5">
-          {definition.presets.length > 0 && (
-            <div className="space-y-2.5">
-              <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">
-                Presets
+          {presetGroups.map((presetGroup) => (
+            <div key={presetGroup} role="group" aria-labelledby={`presets-${presetGroup}`} className="space-y-2.5">
+              <h3 id={`presets-${presetGroup}`} className="text-xs font-semibold tracking-wider text-muted uppercase">
+                {presetGroup}
               </h3>
               <div className="flex flex-wrap gap-1.5">
-                {definition.presets.map((preset) => (
+                {definition.presets.filter((preset) => (preset.group ?? "Presets") === presetGroup).map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
-                    aria-pressed={activePreset?.id === preset.id}
+                    aria-pressed={isActivePreset(preset)}
                     onClick={() => applyPreset(preset.values)}
                     className="rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-strong"
                   >
@@ -277,7 +280,7 @@ export function ComponentStudio<T extends ComponentConfig>({
                 ))}
               </div>
             </div>
-          )}
+          ))}
 
           {groups.map((group) => (
             <div

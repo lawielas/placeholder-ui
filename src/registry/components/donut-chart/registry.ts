@@ -73,13 +73,10 @@ export const donutChart: ComponentDefinition<DonutChartConfig> = {
   ],
 
   presets: [
-    { id: "traffic", name: "Traffic", values: { title: "Traffic sources", data: donutChartDefaults.data, centerLabel: "Visits", prefix: "" } },
-    { id: "budget", name: "Budget", values: { title: "Budget", data: "Salaries, 62000\nTools, 9000\nMarketing, 14000\nOffice, 7000", centerLabel: "Total", prefix: "$", thickness: 18 } },
-    { id: "thick", name: "Thick ring", values: { thickness: 44, size: 240 } },
-    {
-      id: "dark",
-      name: "Dark",
-      values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", colors: "#338CED, #E76624, #00A888, #D28E05, #E24D8B, #0AAC23, #9887EF, #EB6263" },
-    },
+    { group: "Examples", id: "traffic", name: "Traffic", values: { title: "Traffic sources", data: donutChartDefaults.data, centerLabel: "Visits", prefix: "" } },
+    { group: "Examples", id: "budget", name: "Budget", values: { title: "Budget", data: "Salaries, 62000\nTools, 9000\nMarketing, 14000\nOffice, 7000", centerLabel: "Total", prefix: "$", thickness: 18 } },
+    { group: "Examples", id: "thick", name: "Thick ring", values: { thickness: 44, size: 240 } },
+    { group: "Theme", id: "light", name: "Light", values: { surfaceColor: "#FFFFFF", textColor: "#191919", mutedColor: "#666666", colors: "#257DE0, #F47230, #00B894, #F2A600, #EE7FAC, #008A17, #6A4CE2, #EC4647" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", colors: "#338CED, #E76624, #00A888, #D28E05, #E24D8B, #0AAC23, #9887EF, #EB6263" } },
   ],
 };

@@ -66,8 +66,8 @@ export const searchExpand: ComponentDefinition<SearchExpandConfig> = {
   ],
 
   presets: [
-    { id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", borderColor: "#D6D3D1", accentColor: "#6D28D9" } },
-    { id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9", borderColor: "#44403C", accentColor: "#A78BFA" } },
+    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", borderColor: "#D6D3D1", accentColor: "#6D28D9" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9", borderColor: "#44403C", accentColor: "#A78BFA" } },
     { id: "square", name: "Square", values: { borderRadius: 10, expandedWidth: 340, accentColor: "#0369A1" } },
     { id: "compact", name: "Compact", values: { size: 36, fontSize: 14, expandedWidth: 220 } },
   ],

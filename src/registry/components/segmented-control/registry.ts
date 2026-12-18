@@ -75,9 +75,9 @@ export const segmentedControl: ComponentDefinition<SegmentedControlConfig> = {
   ],
 
   presets: [
-    { id: "light", name: "Light", values: { trackColor: "#F4F4F5", thumbColor: "#FFFFFF", textColor: "#52525B", activeTextColor: "#0C0A09" } },
+    { group: "Theme", id: "light", name: "Light", values: { trackColor: "#F4F4F5", thumbColor: "#FFFFFF", textColor: "#52525B", activeTextColor: "#0C0A09" } },
     { id: "violet", name: "Violet", values: { trackColor: "#EDE9FE", thumbColor: "#7C3AED", textColor: "#5B21B6", activeTextColor: "#FFFFFF" } },
-    { id: "dark", name: "Dark", values: { trackColor: "#27272A", thumbColor: "#52525B", textColor: "#D4D4D8", activeTextColor: "#FFFFFF" } },
+    { group: "Theme", id: "dark", name: "Dark", values: { trackColor: "#27272A", thumbColor: "#52525B", textColor: "#D4D4D8", activeTextColor: "#FFFFFF" } },
     { id: "pill", name: "Pill", values: { borderRadius: 24, size: "lg" } },
   ],
 };
