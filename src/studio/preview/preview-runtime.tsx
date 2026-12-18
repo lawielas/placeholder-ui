@@ -125,7 +125,11 @@ export function PreviewRuntime({ slug }: PreviewRuntimeProps) {
     >
       <div
         ref={contentRef}
-        className="flex min-h-[26rem] items-center justify-center p-10"
+        className={
+          definition.layout === "block"
+            ? "flex min-h-[26rem] w-full items-stretch"
+            : "flex min-h-[26rem] items-center justify-center p-10"
+        }
       >
         {/* Remount on change so uncontrolled state and entry animations
             always reflect the current configuration. */}

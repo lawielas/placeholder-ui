@@ -108,6 +108,12 @@ export interface ComponentDefinition<
    * carry meaning (status, data series, decoration) are left out.
    */
   brand?: Partial<Record<keyof T & string, BrandToken>>;
+  /**
+   * "block" for full sections (heroes, dashboards): the preview gives them
+   * the full width with no padding, and the gallery shows a scaled-down
+   * thumbnail of the whole section.
+   */
+  layout?: "block";
 
   schema: {
     safeParse(
