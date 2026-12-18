@@ -78,6 +78,8 @@ export const grainGradient: ComponentDefinition<GrainGradientConfig> = {
     { label: "Text on end color", foreground: "headingColor", background: "colorTo", kind: "large-text" },
   ],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     { id: "sunset", name: "Sunset", values: { colorFrom: "#EA580C", colorVia: "#DB2777", colorTo: "#6D28D9", headingColor: "#FFFFFF" } },
     { id: "ocean", name: "Ocean", values: { colorFrom: "#0369A1", colorVia: "#0E7490", colorTo: "#1D4ED8", headingColor: "#FFFFFF" } },

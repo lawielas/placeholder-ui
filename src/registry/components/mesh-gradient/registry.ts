@@ -59,6 +59,8 @@ export const meshGradient: ComponentDefinition<MeshGradientConfig> = {
     { label: "Text on base", foreground: "headingColor", background: "baseColor", kind: "large-text" },
   ],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     { id: "candy", name: "Candy", values: { colorA: "#F472B6", colorB: "#818CF8", colorC: "#22D3EE", colorD: "#FBBF24", baseColor: "#1E1B4B" } },
     { id: "ocean", name: "Ocean", values: { colorA: "#0EA5E9", colorB: "#14B8A6", colorC: "#6366F1", colorD: "#0284C7", baseColor: "#082F49" } },

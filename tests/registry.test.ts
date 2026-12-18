@@ -60,6 +60,21 @@ describe.each(entries)("%s", (slug, definition) => {
     }
   });
 
+  it("maps brand tokens only to matching settings", () => {
+    for (const [key, token] of Object.entries(definition.brand ?? {})) {
+      const value = (definition.defaults as Record<string, unknown>)[key];
+      const control = definition.controls.find((item) => item.key === key);
+      expect(control, `${key} needs a control`).toBeDefined();
+      if (token === "radius") {
+        expect(typeof value, `${key} (radius) must be a number`).toBe("number");
+        expect(["slider", "number"]).toContain(control!.type);
+      } else {
+        expect(value, `${key} (${token}) must be a hex color`).toMatch(/^#[0-9a-fA-F]{6}$/);
+        expect(control!.type).toBe("color");
+      }
+    }
+  });
+
   it("pairs a Dark theme preset with a Light one to go back to", () => {
     const dark = definition.presets.find((preset) => preset.id === "dark");
     if (!dark) return;

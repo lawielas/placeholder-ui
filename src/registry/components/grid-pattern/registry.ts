@@ -59,6 +59,8 @@ export const gridPattern: ComponentDefinition<GridPatternConfig> = {
     { label: "Text on background", foreground: "headingColor", background: "backgroundColor", kind: "large-text" },
   ],
 
+  brand: { backgroundColor: "surface", headingColor: "text", highlightColor: "primary", borderRadius: "radius" },
+
   presets: [
     { id: "paper", name: "Paper", values: { backgroundColor: "#FFFFFF", lineColor: "#E7E5E4", headingColor: "#0C0A09", highlightColor: "#8B5CF6" } },
     { id: "blueprint", name: "Blueprint", values: { backgroundColor: "#0B3A75", lineColor: "#1D5AA8", headingColor: "#F0F9FF", highlightColor: "#7DD3FC" } },

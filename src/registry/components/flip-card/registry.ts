@@ -87,6 +87,8 @@ export const flipCard: ComponentDefinition<FlipCardConfig> = {
     { label: "Back text", foreground: "backTextColor", background: "backColor" },
   ],
 
+  brand: { frontColor: "primary", frontTextColor: "onPrimary", backColor: "surface", backTextColor: "text", borderRadius: "radius" },
+
   presets: [
     { id: "violet", name: "Violet", values: { frontColor: "#4C1D95", frontTextColor: "#FFFFFF", backColor: "#FFFFFF", backTextColor: "#1C1917" } },
     { id: "ocean", name: "Ocean", values: { frontColor: "#0C4A6E", frontTextColor: "#FFFFFF", backColor: "#E0F2FE", backTextColor: "#0C4A6E", axis: "x" } },

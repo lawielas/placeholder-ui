@@ -69,6 +69,8 @@ export const floatingLabelInput: ComponentDefinition<FloatingLabelInputConfig> =
     { label: "Label and helper", foreground: "labelColor", background: "backgroundColor" },
   ],
 
+  brand: { accentColor: "primary", borderColor: "border", backgroundColor: "surface", textColor: "text", labelColor: "muted", borderRadius: "radius" },
+
   presets: [
     { id: "violet", name: "Violet", values: { accentColor: "#6D28D9", borderColor: "#D6D3D1", backgroundColor: "#FFFFFF", textColor: "#0C0A09", labelColor: "#6B6866" } },
     { id: "ocean", name: "Ocean", values: { accentColor: "#0369A1", borderColor: "#CBD5E1", backgroundColor: "#FFFFFF", textColor: "#0F172A", labelColor: "#64748B" } },

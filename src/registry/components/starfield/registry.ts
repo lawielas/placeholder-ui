@@ -59,6 +59,8 @@ export const starfield: ComponentDefinition<StarfieldConfig> = {
     { label: "Text on sky", foreground: "headingColor", background: "baseColor", kind: "large-text" },
   ],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     { id: "deep-space", name: "Deep space", values: { baseColor: "#020617", nebulaColor: "#6366F1", starCount: 220 } },
     { id: "galaxy", name: "Galaxy", values: { baseColor: "#0F0520", nebulaColor: "#D946EF", starCount: 400, drift: 14 } },

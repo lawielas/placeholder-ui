@@ -63,6 +63,13 @@ export interface ContrastPair<T extends ComponentConfig> {
   }[keyof T & string];
 }
 
+/**
+ * A brand kit token. Primary/On primary: the main action or accent and the
+ * text on it. Surface/Text/Muted/Border: neutral, page-like surfaces.
+ * Radius: corner radius in px.
+ */
+export type BrandToken = "primary" | "onPrimary" | "surface" | "text" | "muted" | "border" | "radius";
+
 export interface ComponentPreset<T extends ComponentConfig> {
   id: string;
   name: string;
@@ -95,6 +102,12 @@ export interface ComponentDefinition<
   controls: ComponentControl<T>[];
   presets: ComponentPreset<T>[];
   contrastPairs?: ContrastPair<T>[];
+  /**
+   * Which settings follow the studio's brand kit. Colors (hex strings) map
+   * to color tokens; "radius" maps a number setting (px). Settings that
+   * carry meaning (status, data series, decoration) are left out.
+   */
+  brand?: Partial<Record<keyof T & string, BrandToken>>;
 
   schema: {
     safeParse(

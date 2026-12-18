@@ -77,6 +77,8 @@ export const navbar: ComponentDefinition<NavbarConfig> = {
     { label: "Button text", foreground: "ctaTextColor", background: "accentColor", when: { key: "showCta", equals: true } },
   ],
 
+  brand: { backgroundColor: "surface", textColor: "text", mutedColor: "muted", accentColor: "primary", borderColor: "border", borderRadius: "radius" },
+
   presets: [
     { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", mutedColor: "#57534E", accentColor: "#6D28D9", ctaTextColor: "#FFFFFF", borderColor: "#E7E5E4" } },
     { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", textColor: "#FAFAF9", mutedColor: "#A8A29E", accentColor: "#A78BFA", ctaTextColor: "#0C0A09", borderColor: "#292524" } },

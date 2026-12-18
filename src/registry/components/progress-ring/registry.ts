@@ -57,6 +57,8 @@ export const progressRing: ComponentDefinition<ProgressRingConfig> = {
 
   contrastPairs: [{ label: "Ring on track", foreground: "color", background: "trackColor", kind: "graphic" }],
 
+  brand: { valueColor: "text", labelColor: "muted" },
+
   presets: [
     { id: "violet", name: "Violet", values: { color: "#7C3AED", colorEnd: "#DB2777", gradient: true } },
     { id: "health", name: "Health", values: { color: "#15803D", colorEnd: "#65A30D", trackColor: "#DCFCE7", label: "Daily goal", value: 86 } },

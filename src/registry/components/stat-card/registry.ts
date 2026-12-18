@@ -76,6 +76,8 @@ export const statCard: ComponentDefinition<StatCardConfig> = {
     { label: "Negative change", foreground: "negativeColor", background: "backgroundColor", when: { key: "trend", equals: "down" } },
   ],
 
+  brand: { backgroundColor: "surface", borderColor: "border", labelColor: "muted", valueColor: "text", borderRadius: "radius" },
+
   presets: [
     { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", borderColor: "#E7E5E4", labelColor: "#6B6866", valueColor: "#0C0A09", positiveColor: "#15803D", negativeColor: "#B91C1C" } },
     { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", borderColor: "#292524", labelColor: "#A8A29E", valueColor: "#FAFAF9", positiveColor: "#4ADE80", negativeColor: "#F87171" } },

@@ -53,6 +53,8 @@ export const waveBackground: ComponentDefinition<WaveBackgroundConfig> = {
 
   contrastPairs: [{ label: "Text on background", foreground: "textColor", background: "backgroundColor", kind: "large-text" }],
 
+  brand: { backgroundColor: "surface", textColor: "text", waveColor: "primary", borderRadius: "radius" },
+
   presets: [
     { id: "indigo", name: "Indigo", values: { backgroundColor: "#EEF2FF", waveColor: "#4F46E5", textColor: "#1E1B4B" } },
     { id: "ocean", name: "Ocean", values: { backgroundColor: "#082F49", waveColor: "#38BDF8", textColor: "#F0F9FF", layers: 4 } },

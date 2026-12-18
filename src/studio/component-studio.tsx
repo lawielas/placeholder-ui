@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { FONT_CATEGORIES, FONTS, getFont } from "@/config/fonts";
 import { saveLastStudio } from "@/lib/last-studio";
+
+import { brandValues, decodeKit, encodeKit } from "./brand-kit";
+import { BrandKitCard } from "./brand-kit-panel";
+import { setBrandKit, useBrandKit } from "./brand-kit-store";
 
 import type {
   ComponentConfig,
@@ -79,6 +83,41 @@ export function ComponentStudio<T extends ComponentConfig>({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- adopting the URL once
     if (getFont(id)) setFont(id);
   }, []);
+
+  // Brand kit: shared with the gallery (this browser). A ?kit= link wins.
+  const { kit, enabled: kitEnabled } = useBrandKit();
+  const [kitLoaded, setKitLoaded] = useState(false);
+
+  useEffect(() => {
+    const fromUrl = decodeKit(new URLSearchParams(window.location.search).get("kit"));
+    if (fromUrl) setBrandKit({ kit: fromUrl, enabled: true });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- adopting the URL once
+    setKitLoaded(true);
+  }, []);
+
+  // Keep the kit in the link while it's on.
+  useEffect(() => {
+    if (!kitLoaded) return;
+    const url = new URL(window.location.href);
+    if (kitEnabled) url.searchParams.set("kit", encodeKit(kit));
+    else url.searchParams.delete("kit");
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [kit, kitEnabled, kitLoaded]);
+
+  // Apply the kit (light or dark set, following the preview); when it's
+  // turned off, give the component its own colors back.
+  const kitWasOn = useRef(false);
+  useEffect(() => {
+    if (!kitLoaded || !definition.brand) return;
+    if (kitEnabled) {
+      applyPreset(brandValues(definition, kit, canvas) as Partial<T>);
+    } else if (kitWasOn.current) {
+      applyPreset(Object.fromEntries(Object.keys(definition.brand).map((key) => [key, definition.defaults[key]])) as Partial<T>);
+    }
+    kitWasOn.current = kitEnabled;
+    // applyPreset is recreated each render; the inputs above decide when to apply.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kit, kitEnabled, kitLoaded, canvas, definition]);
 
   function chooseFont(id: string | null) {
     setFont(id);
@@ -261,6 +300,12 @@ export function ComponentStudio<T extends ComponentConfig>({
         </div>
 
         <div className="space-y-6 p-5">
+          <div className="space-y-1.5">
+            <BrandKitCard />
+            {!definition.brand && (
+              <p className="px-1 text-xs text-muted">This component keeps its own colors (they carry meaning or are part of its look).</p>
+            )}
+          </div>
           {presetGroups.map((presetGroup) => (
             <div key={presetGroup} role="group" aria-labelledby={`presets-${presetGroup}`} className="space-y-2.5">
               <h3 id={`presets-${presetGroup}`} className="text-xs font-semibold tracking-wider text-muted uppercase">

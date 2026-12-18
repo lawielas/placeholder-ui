@@ -59,6 +59,8 @@ export const confettiButton: ComponentDefinition<ConfettiButtonConfig> = {
 
   contrastPairs: [{ label: "Text on button", foreground: "textColor", background: "backgroundColor" }],
 
+  brand: { backgroundColor: "primary", textColor: "onPrimary" },
+
   presets: [
     { id: "party", name: "Party", values: { colorA: "#F43F5E", colorB: "#FACC15", colorC: "#22D3EE" } },
     { id: "gold", name: "Gold", values: { colorA: "#F59E0B", colorB: "#FDE68A", colorC: "#B45309", backgroundColor: "#422006", textColor: "#FEF3C7" } },

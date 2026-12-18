@@ -77,6 +77,8 @@ export const marquee: ComponentDefinition<MarqueeConfig> = {
     { key: "gap", label: "Spacing", type: "slider", group: "Layout & Spacing", min: 8, max: 80, step: 1, unit: "px" },
   ],
 
+  brand: { textColor: "text" },
+
   presets: [
     { id: "tech", name: "Tech stack", values: { separator: "star", separatorColor: "#7C3AED", fontSize: 32 } },
     { id: "headline", name: "Big headline", values: { items: "Design, Build, Ship, Repeat", fontSize: 72, separator: "slash", separatorColor: "#A8A29E", speed: 90 } },

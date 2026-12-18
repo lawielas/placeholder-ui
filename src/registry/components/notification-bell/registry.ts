@@ -54,6 +54,8 @@ export const notificationBell: ComponentDefinition<NotificationBellConfig> = {
     { label: "Bell icon", foreground: "iconColor", background: "backgroundColor", kind: "graphic" },
   ],
 
+  brand: { backgroundColor: "surface", iconColor: "text", borderColor: "border" },
+
   presets: [
     { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", iconColor: "#1C1917", borderColor: "#D6D3D1", badgeColor: "#DC2626", badgeTextColor: "#FFFFFF" } },
     { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", iconColor: "#FAFAF9", borderColor: "#44403C", badgeColor: "#F43F5E", badgeTextColor: "#1C1917" } },

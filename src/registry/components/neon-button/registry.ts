@@ -56,6 +56,8 @@ export const neonButton: ComponentDefinition<NeonButtonConfig> = {
     { label: "Neon tube on background", foreground: "neonColor", background: "backgroundColor", kind: "graphic" },
   ],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     { id: "cyan", name: "Cyan", values: { neonColor: "#22D3EE", textColor: "#CFFAFE", backgroundColor: "#020617" } },
     { id: "pink", name: "Hot pink", values: { neonColor: "#F472B6", textColor: "#FCE7F3", backgroundColor: "#1A0510" } },

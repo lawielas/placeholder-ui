@@ -63,6 +63,8 @@ export const skeletonLoader: ComponentDefinition<SkeletonLoaderConfig> = {
     { key: "label", label: "Screen Reader Label", type: "text", group: "Accessibility" },
   ],
 
+  brand: { backgroundColor: "surface", borderRadius: "radius" },
+
   presets: [
     { group: "Theme", id: "light", name: "Light", values: { baseColor: "#E7E5E4", backgroundColor: "#FFFFFF" } },
     { group: "Theme", id: "dark", name: "Dark", values: { baseColor: "#27272A", backgroundColor: "#09090B" } },

@@ -70,6 +70,8 @@ export const breadcrumb: ComponentDefinition<BreadcrumbConfig> = {
     { key: "gap", label: "Spacing", type: "slider", group: "Layout & Spacing", min: 4, max: 16, step: 1, unit: "px" },
   ],
 
+  brand: { textColor: "muted", currentColor: "text", hoverColor: "primary" },
+
   presets: [
     { id: "default", name: "Default", values: { separator: "chevron", textColor: "#6B6866", currentColor: "#0C0A09", hoverColor: "#6D28D9" } },
     { id: "minimal", name: "Minimal", values: { separator: "slash", showHomeIcon: false, textColor: "#A8A29E", currentColor: "#44403C" } },

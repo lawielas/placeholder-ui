@@ -158,6 +158,8 @@ export const spotlightCard: ComponentDefinition<SpotlightCardConfig> = {
     },
   ],
 
+  brand: { spotlightColor: "primary", borderRadius: "radius" },
+
   presets: [
     {
       id: "violet",

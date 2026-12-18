@@ -6,6 +6,7 @@ import {
 } from "@/components/common/component-browser";
 import { ComponentCard } from "@/components/common/component-card";
 import { categories, categoryLabel } from "@/config/categories";
+import { BrandKitBar } from "@/studio/brand-kit-panel";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 
 export const metadata: Metadata = {
@@ -51,6 +52,8 @@ export default function ComponentsPage() {
           your app. No package to install.
         </p>
       </header>
+
+      <BrandKitBar />
 
       <ComponentBrowser
         items={items}

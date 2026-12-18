@@ -73,6 +73,8 @@ export const tooltip: ComponentDefinition<TooltipConfig> = {
 
   contrastPairs: [{ label: "Tooltip text", foreground: "textColor", background: "backgroundColor" }],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#1C1917", textColor: "#FAFAF9" } },
     { id: "violet", name: "Violet", values: { backgroundColor: "#5B21B6", textColor: "#FFFFFF", borderRadius: 14 } },

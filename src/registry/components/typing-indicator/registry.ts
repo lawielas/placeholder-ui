@@ -56,6 +56,8 @@ export const typingIndicator: ComponentDefinition<TypingIndicatorConfig> = {
 
   contrastPairs: [{ label: "Dots on bubble", foreground: "dotColor", background: "bubbleColor", kind: "graphic", when: { key: "variant", equals: "bubble" } }],
 
+  brand: { textColor: "muted" },
+
   presets: [
     { id: "neutral", name: "Neutral", values: { bubbleColor: "#F5F5F4", dotColor: "#78716C" } },
     { id: "imessage", name: "Blue", values: { bubbleColor: "#DBEAFE", dotColor: "#1D4ED8", textColor: "#1E40AF" } },

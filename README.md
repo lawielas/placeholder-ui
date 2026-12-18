@@ -16,6 +16,10 @@ runtime to keep updated: the code is yours.
   come from the same source file, and CI proves they render identically.
 - **Accessible by default.** Semantic HTML, keyboard support, visible focus,
   reduced-motion handling and a live WCAG contrast checker.
+- **Your brand on every component.** Set a brand kit once (light and dark
+  colors plus a corner radius) and every component, in the gallery and the
+  studio, uses it. It lives in your browser, shares by link, and exports as
+  CSS variables or a `.json` file.
 
 ## Using a component
 

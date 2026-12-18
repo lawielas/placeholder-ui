@@ -76,6 +76,8 @@ export const sparkline: ComponentDefinition<SparklineConfig> = {
     { label: "Line", foreground: "lineColor", background: "surfaceColor", kind: "graphic" },
   ],
 
+  brand: { textColor: "text", mutedColor: "muted", surfaceColor: "surface" },
+
   presets: [
     { group: "Examples", id: "revenue", name: "Revenue up", values: { label: "Revenue, last 12 weeks", data: sparklineDefaults.data, upIsGood: true, prefix: "$", suffix: "K" } },
     { group: "Examples", id: "latency", name: "Latency down", values: { label: "p95 latency, last 12 hours", data: "240, 236, 251, 228, 219, 224, 210, 198, 205, 190, 184, 176", upIsGood: false, prefix: "", suffix: "ms" } },

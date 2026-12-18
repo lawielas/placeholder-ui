@@ -75,6 +75,8 @@ export const highlightText: ComponentDefinition<HighlightTextConfig> = {
     { label: "Text on marker", foreground: "textColor", background: "highlightColor", when: { key: "variant", equals: "marker" } },
   ],
 
+  brand: { textColor: "text" },
+
   presets: [
     { id: "yellow", name: "Yellow marker", values: { variant: "marker", highlightColor: "#FDE047" } },
     { id: "pink", name: "Pink marker", values: { variant: "marker", highlightColor: "#F9A8D4" } },

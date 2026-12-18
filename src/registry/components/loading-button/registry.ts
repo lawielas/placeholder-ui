@@ -99,6 +99,8 @@ export const loadingButton: ComponentDefinition<LoadingButtonConfig> = {
     { label: "Text on button", foreground: "textColor", background: "backgroundColor" },
   ],
 
+  brand: { backgroundColor: "primary", textColor: "onPrimary", borderRadius: "radius" },
+
   presets: [
     { id: "violet", name: "Violet", values: { backgroundColor: "#6D28D9", textColor: "#FFFFFF" } },
     { id: "loading", name: "Loading", values: { loading: true } },

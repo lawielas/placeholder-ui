@@ -75,6 +75,8 @@ export const glassCard: ComponentDefinition<GlassCardConfig> = {
     { label: "Text on stage", foreground: "textColor", background: "stageColor" },
   ],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     { id: "nebula", name: "Nebula", values: { stageColor: "#120B2E", orbColorA: "#8B5CF6", orbColorB: "#EC4899", orbColorC: "#06B6D4" } },
     { id: "ocean", name: "Ocean", values: { stageColor: "#04172B", orbColorA: "#0EA5E9", orbColorB: "#14B8A6", orbColorC: "#6366F1" } },

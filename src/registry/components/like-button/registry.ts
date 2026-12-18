@@ -54,6 +54,8 @@ export const likeButton: ComponentDefinition<LikeButtonConfig> = {
     { label: "Liked heart", foreground: "likedColor", background: "backgroundColor", kind: "graphic" },
   ],
 
+  brand: { backgroundColor: "surface", textColor: "text", borderColor: "border" },
+
   presets: [
     { id: "rose", name: "Rose", values: { likedColor: "#E11D48", backgroundColor: "#FFFFFF", textColor: "#0C0A09" } },
     { group: "Theme", id: "light", name: "Light", values: { likedColor: "#E11D48", backgroundColor: "#FFFFFF", textColor: "#0C0A09", borderColor: "#D6D3D1" } },

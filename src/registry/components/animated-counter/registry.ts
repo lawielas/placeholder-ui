@@ -66,6 +66,8 @@ export const animatedCounter: ComponentDefinition<AnimatedCounterConfig> = {
     { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 24, max: 96, step: 1, unit: "px" },
   ],
 
+  brand: { valueColor: "text", labelColor: "muted" },
+
   presets: [
     { id: "revenue", name: "Revenue", values: { value: 48250, prefix: "$", suffix: "", decimals: 0, label: "Revenue this month" } },
     { id: "users", name: "Users", values: { value: 120000, prefix: "", suffix: "+", decimals: 0, label: "Developers", valueColor: "#6D28D9" } },

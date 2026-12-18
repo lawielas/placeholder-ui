@@ -94,6 +94,8 @@ export const accordion: ComponentDefinition<AccordionConfig> = {
     { label: "Icon", foreground: "accentColor", background: "backgroundColor", kind: "graphic" },
   ],
 
+  brand: { textColor: "text", mutedColor: "muted", backgroundColor: "surface", borderColor: "border", accentColor: "primary", borderRadius: "radius" },
+
   presets: [
     { id: "cards", name: "Cards", values: { variant: "separated", icon: "chevron" } },
     { id: "panel", name: "One panel", values: { variant: "joined", icon: "plus", borderRadius: 16 } },

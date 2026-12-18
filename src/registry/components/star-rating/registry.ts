@@ -56,6 +56,8 @@ export const starRating: ComponentDefinition<StarRatingConfig> = {
     { key: "size", label: "Icon Size", type: "slider", group: "Shape", min: 16, max: 56, step: 1, unit: "px" },
   ],
 
+  brand: { labelColor: "muted" },
+
   presets: [
     { id: "gold", name: "Gold stars", values: { icon: "star", activeColor: "#F59E0B" } },
     { id: "hearts", name: "Hearts", values: { icon: "heart", activeColor: "#E11D48", inactiveColor: "#FBCFE8" } },

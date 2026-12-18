@@ -72,6 +72,8 @@ export const compareSlider: ComponentDefinition<CompareSliderConfig> = {
     { key: "borderRadius", label: "Border Radius", type: "slider", group: "Shape", min: 0, max: 32, step: 1, unit: "px" },
   ],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     { id: "landscape", name: "Landscape", values: { aspect: "16/9", start: 50 } },
     { id: "square", name: "Square", values: { aspect: "1/1", width: 420, start: 35 } },
