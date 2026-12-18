@@ -56,6 +56,8 @@ export const copyButton: ComponentDefinition<CopyButtonConfig> = {
     { label: "Copied text", foreground: "successColor", background: "backgroundColor" },
   ],
 
+  brand: { backgroundColor: "surface", textColor: "text", borderColor: "border", borderRadius: "radius" },
+
   presets: [
     { id: "snippet", name: "Snippet", values: { showText: true, text: "https://placeholderui.dev", backgroundColor: "#FFFFFF", textColor: "#0C0A09" } },
     { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", borderColor: "#D6D3D1", successColor: "#047857" } },

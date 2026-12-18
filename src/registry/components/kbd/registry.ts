@@ -86,6 +86,8 @@ export const kbd: ComponentDefinition<KbdConfig> = {
 
   contrastPairs: [{ label: "Key text", foreground: "textColor", background: "backgroundColor" }],
 
+  brand: { backgroundColor: "surface", textColor: "text", borderColor: "border" },
+
   presets: [
     { id: "mac", name: "Mac", values: { keys: "⌘ K", separator: "space", variant: "cap" } },
     { id: "windows", name: "Windows", values: { keys: "Ctrl + Shift + P", separator: "plus", variant: "cap" } },

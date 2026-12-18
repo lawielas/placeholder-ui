@@ -53,6 +53,8 @@ export const dotBackground: ComponentDefinition<DotBackgroundConfig> = {
     { label: "Heading", foreground: "headingColor", background: "backgroundColor", kind: "large-text" },
   ],
 
+  brand: { backgroundColor: "surface", headingColor: "text", borderRadius: "radius" },
+
   presets: [
     { id: "paper", name: "Paper", values: { dotColor: "#A8A29E", backgroundColor: "#FAFAF9", headingColor: "#0C0A09" } },
     { id: "midnight", name: "Midnight", values: { dotColor: "#3F3F46", backgroundColor: "#09090B", headingColor: "#FAFAFA" } },

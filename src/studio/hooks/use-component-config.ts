@@ -12,7 +12,7 @@ import type {
 import { validationMessage } from "./validation-message";
 
 /** Query parameters the studio owns (not component settings). */
-export const STUDIO_PARAMS = ["typeface"] as const;
+export const STUDIO_PARAMS = ["typeface", "kit"] as const;
 
 interface Options {
   /** Read the initial config from the URL and keep the URL in sync. */

@@ -61,6 +61,8 @@ export const tagInput: ComponentDefinition<TagInputConfig> = {
     { label: "Label and hint", foreground: "labelColor", background: "backgroundColor" },
   ],
 
+  brand: { textColor: "text", labelColor: "muted", backgroundColor: "surface", borderColor: "border", accentColor: "primary", borderRadius: "radius" },
+
   presets: [
     { id: "violet", name: "Violet", values: { tagColor: "#EDE9FE", tagTextColor: "#5B21B6", accentColor: "#7C3AED" } },
     { id: "mint", name: "Mint", values: { tagColor: "#D1FAE5", tagTextColor: "#065F46", accentColor: "#059669" } },

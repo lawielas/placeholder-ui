@@ -68,6 +68,8 @@ export const holdButton: ComponentDefinition<HoldButtonConfig> = {
     { label: "Text on fill", foreground: "textColor", background: "fillColor" },
   ],
 
+  brand: { backgroundColor: "primary", textColor: "onPrimary", borderRadius: "radius" },
+
   presets: [
     { id: "delete", name: "Delete", values: { label: "Hold to delete", armedLabel: "Press again to delete", doneLabel: "Deleted", backgroundColor: "#DC2626", fillColor: "#7F1D1D" } },
     { id: "publish", name: "Publish", values: { label: "Hold to publish", armedLabel: "Press again to publish", doneLabel: "Published", backgroundColor: "#4F46E5", fillColor: "#312E81", duration: 1200 } },

@@ -67,6 +67,8 @@ export const stepper: ComponentDefinition<StepperConfig> = {
     { label: "Next button text", foreground: "activeTextColor", background: "activeColor" },
   ],
 
+  brand: { activeColor: "primary", activeTextColor: "onPrimary", labelColor: "text" },
+
   presets: [
     { id: "violet", name: "Violet", values: { activeColor: "#6D28D9", activeTextColor: "#FFFFFF" } },
     { id: "green", name: "Checkout", values: { activeColor: "#15803D", steps: "Cart, Shipping, Payment, Review", currentStep: 2 } },

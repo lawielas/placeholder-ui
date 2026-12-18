@@ -105,6 +105,8 @@ export const translateToggle: ComponentDefinition<TranslateToggleConfig> = {
 
   contrastPairs: [{ label: "Selected button", foreground: "buttonTextColor", background: "accentColor", kind: "text" }],
 
+  brand: { textColor: "text", accentColor: "primary", buttonTextColor: "onPrimary" },
+
   presets: [
     { id: "violet", name: "Violet", values: { accentColor: "#6D28D9", buttonTextColor: "#FFFFFF", effect: "cascade" } },
     { id: "ink", name: "Ink", values: { accentColor: "#0C0A09", buttonTextColor: "#FFFFFF", effect: "blur" } },

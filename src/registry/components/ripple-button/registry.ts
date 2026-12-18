@@ -51,6 +51,8 @@ export const rippleButton: ComponentDefinition<RippleButtonConfig> = {
 
   contrastPairs: [{ label: "Text on button", foreground: "textColor", background: "backgroundColor" }],
 
+  brand: { backgroundColor: "primary", textColor: "onPrimary", borderRadius: "radius" },
+
   presets: [
     { id: "indigo", name: "Indigo", values: { backgroundColor: "#4F46E5", textColor: "#FFFFFF", rippleColor: "#FFFFFF" } },
     { id: "light", name: "Light", values: { backgroundColor: "#F4F4F5", textColor: "#18181B", rippleColor: "#6366F1", rippleOpacity: 25 } },

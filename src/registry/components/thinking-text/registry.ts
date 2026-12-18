@@ -62,6 +62,8 @@ export const thinkingText: ComponentDefinition<ThinkingTextConfig> = {
     { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 12, max: 48, step: 1, unit: "px" },
   ],
 
+  brand: { baseColor: "muted", pulseColor: "primary" },
+
   presets: [
     { id: "violet", name: "Violet", values: { pulseColor: "#7C3AED", baseColor: "#57534E" } },
     { id: "ocean", name: "Ocean", values: { pulseColor: "#0284C7", width: 8, speed: 35 } },

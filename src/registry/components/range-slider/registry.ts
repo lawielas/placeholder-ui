@@ -59,6 +59,8 @@ export const rangeSlider: ComponentDefinition<RangeSliderConfig> = {
 
   contrastPairs: [{ label: "Fill on track", foreground: "fillColor", background: "trackColor", kind: "graphic" }],
 
+  brand: { textColor: "text", fillColor: "primary" },
+
   presets: [
     { id: "price", name: "Price", values: { label: "Price", min: 0, max: 1000, step: 10, startLow: 200, startHigh: 750, prefix: "$", suffix: "" } },
     { id: "age", name: "Age", values: { label: "Age", min: 18, max: 99, step: 1, startLow: 25, startHigh: 45, prefix: "", suffix: "", fillColor: "#0369A1" } },

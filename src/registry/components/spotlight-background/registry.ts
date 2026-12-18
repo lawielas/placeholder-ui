@@ -139,6 +139,8 @@ export const spotlightBackground: ComponentDefinition<SpotlightBackgroundConfig>
       },
     ],
 
+    brand: { borderRadius: "radius" },
+
     presets: [
       {
         id: "violet",

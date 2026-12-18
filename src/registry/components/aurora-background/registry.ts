@@ -63,6 +63,8 @@ export const auroraBackground: ComponentDefinition<AuroraBackgroundConfig> = {
     { label: "Text on sky", foreground: "headingColor", background: "baseColor", kind: "large-text" },
   ],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     { id: "polar", name: "Polar", values: { baseColor: "#030712", colorA: "#22D3EE", colorB: "#A855F7", colorC: "#34D399" } },
     { id: "ember", name: "Ember", values: { baseColor: "#1C0A05", colorA: "#F97316", colorB: "#EF4444", colorC: "#FBBF24" } },

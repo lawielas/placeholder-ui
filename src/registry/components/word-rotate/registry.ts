@@ -74,6 +74,8 @@ export const wordRotate: ComponentDefinition<WordRotateConfig> = {
     { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 16, max: 96, step: 1, unit: "px" },
   ],
 
+  brand: { textColor: "text", accentColor: "primary" },
+
   presets: [
     { id: "slide", name: "Slide", values: { effect: "slide", accentColor: "#7C3AED" } },
     { id: "flip", name: "Flip", values: { effect: "flip", accentColor: "#0369A1", interval: 1800 } },

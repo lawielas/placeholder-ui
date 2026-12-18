@@ -77,6 +77,8 @@ export const toastStack: ComponentDefinition<ToastStackConfig> = {
     { label: "Icon and countdown", foreground: "accentColor", background: "backgroundColor", kind: "graphic" },
   ],
 
+  brand: { accentColor: "primary", backgroundColor: "surface", textColor: "text", borderRadius: "radius" },
+
   presets: [
     { id: "success", name: "Success", values: { variant: "success", title: "Changes saved", message: "Your profile was updated.", accentColor: "#15803D" } },
     { id: "info", name: "Info", values: { variant: "info", title: "New version available", message: "Refresh to get the latest features.", accentColor: "#1D4ED8" } },

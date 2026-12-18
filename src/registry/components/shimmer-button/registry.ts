@@ -55,6 +55,8 @@ export const shimmerButton: ComponentDefinition<ShimmerButtonConfig> = {
     { label: "Text on button", foreground: "textColor", background: "backgroundColor" },
   ],
 
+  brand: { backgroundColor: "primary", textColor: "onPrimary", borderRadius: "radius" },
+
   presets: [
     { id: "ink", name: "Ink", values: { backgroundColor: "#0C0A09", textColor: "#FFFFFF", shimmerColor: "#FFFFFF" } },
     { id: "violet", name: "Violet", values: { backgroundColor: "#5B21B6", textColor: "#FFFFFF", shimmerColor: "#DDD6FE" } },

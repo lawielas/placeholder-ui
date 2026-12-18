@@ -96,6 +96,8 @@ export const lineChart: ComponentDefinition<LineChartConfig> = {
     { label: "Axis text", foreground: "mutedColor", background: "surfaceColor" },
   ],
 
+  brand: { textColor: "text", mutedColor: "muted", surfaceColor: "surface" },
+
   presets: [
     { group: "Examples", id: "area", name: "Area", values: { variant: "area", curve: "smooth" } },
     { group: "Examples", id: "single", name: "Single line", values: { variant: "line", title: "Response time", seriesNames: "p95", suffix: "ms", compact: false, data: "Mon, 182\nTue, 176\nWed, 201\nThu, 168\nFri, 159\nSat, 143\nSun, 151", showDots: true } },

@@ -66,6 +66,8 @@ export const glowBorderCard: ComponentDefinition<GlowBorderCardConfig> = {
     { label: "Text", foreground: "mutedColor", background: "backgroundColor" },
   ],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     { id: "neon", name: "Neon", values: { glowColorA: "#8B5CF6", glowColorB: "#06B6D4", glowColorC: "#F472B6" } },
     { id: "fire", name: "Fire", values: { glowColorA: "#F97316", glowColorB: "#EF4444", glowColorC: "#FACC15" } },

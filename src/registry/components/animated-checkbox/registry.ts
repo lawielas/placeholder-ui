@@ -67,6 +67,8 @@ export const animatedCheckbox: ComponentDefinition<AnimatedCheckboxConfig> = {
     { label: "Checkmark on box", foreground: "checkColor", background: "checkedColor", kind: "graphic" },
   ],
 
+  brand: { checkedColor: "primary", checkColor: "onPrimary", labelColor: "text" },
+
   presets: [
     { id: "violet", name: "Violet", values: { checkedColor: "#7C3AED", checkColor: "#FFFFFF" } },
     { id: "green", name: "Done", values: { checkedColor: "#15803D", shape: "circle" } },

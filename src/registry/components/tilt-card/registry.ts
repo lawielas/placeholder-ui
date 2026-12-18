@@ -144,6 +144,8 @@ export const tiltCard: ComponentDefinition<TiltCardConfig> = {
     { label: "Text", foreground: "mutedColor", background: "backgroundColor" },
   ],
 
+  brand: { accentColor: "primary", borderRadius: "radius" },
+
   presets: [
     {
       id: "graphite",

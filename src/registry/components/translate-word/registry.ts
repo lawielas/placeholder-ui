@@ -118,6 +118,8 @@ export const translateWord: ComponentDefinition<TranslateWordConfig> = {
     { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 16, max: 96, step: 1, unit: "px" },
   ],
 
+  brand: { textColor: "text", accentColor: "primary" },
+
   presets: [
     { id: "hello", name: "Hello", values: { prefix: "Say", words: translateWordDefaults.words, suffix: "to everyone.", effect: "slide" } },
     {

@@ -95,6 +95,8 @@ export const barChart: ComponentDefinition<BarChartConfig> = {
     { label: "Axis text", foreground: "mutedColor", background: "surfaceColor" },
   ],
 
+  brand: { textColor: "text", mutedColor: "muted", surfaceColor: "surface" },
+
   presets: [
     { group: "Examples", id: "grouped", name: "Grouped", values: { mode: "grouped", data: barChartDefaults.data, seriesNames: "Revenue, Costs" } },
     { group: "Examples", id: "stacked", name: "Stacked", values: { mode: "stacked", title: "Signups by plan", seriesNames: "Free, Pro, Team", prefix: "", data: "Mon, 320, 120, 40\nTue, 410, 160, 55\nWed, 380, 150, 60\nThu, 460, 190, 70\nFri, 520, 210, 85\nSat, 300, 90, 30\nSun, 260, 80, 25" } },

@@ -72,6 +72,8 @@ export const donutChart: ComponentDefinition<DonutChartConfig> = {
     { label: "Secondary text", foreground: "mutedColor", background: "surfaceColor" },
   ],
 
+  brand: { textColor: "text", mutedColor: "muted", surfaceColor: "surface" },
+
   presets: [
     { group: "Examples", id: "traffic", name: "Traffic", values: { title: "Traffic sources", data: donutChartDefaults.data, centerLabel: "Visits", prefix: "" } },
     { group: "Examples", id: "budget", name: "Budget", values: { title: "Budget", data: "Salaries, 62000\nTools, 9000\nMarketing, 14000\nOffice, 7000", centerLabel: "Total", prefix: "$", thickness: 18 } },

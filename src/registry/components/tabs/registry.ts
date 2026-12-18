@@ -75,6 +75,8 @@ export const tabs: ComponentDefinition<TabsConfig> = {
     { key: "animate", label: "Slide Indicator", type: "boolean", group: "Animation" },
   ],
 
+  brand: { accentColor: "primary", textColor: "text", mutedColor: "muted", borderRadius: "radius" },
+
   presets: [
     { id: "underline", name: "Underline", values: { variant: "underline", accentColor: "#6D28D9" } },
     { id: "pills", name: "Pills", values: { variant: "pills", accentColor: "#6D28D9", borderRadius: 20 } },

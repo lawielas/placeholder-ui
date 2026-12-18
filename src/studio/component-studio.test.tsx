@@ -1,6 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { animatedSwitch } from "@/registry/components/animated-switch/registry";
 import { componentSources } from "@/registry/sources.generated";
@@ -386,3 +386,43 @@ describe("ComponentStudio preset groups", () => {
   });
 });
 
+describe("ComponentStudio brand kit", () => {
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    };
+  });
+
+  it("applies the kit to mapped settings, follows the dark preview, and restores on off", async () => {
+    window.localStorage.clear();
+    window.localStorage.setItem(
+      "pui:brand-kit",
+      JSON.stringify({
+        enabled: false,
+        kit: {
+          light: { primary: "#0F766E", onPrimary: "#FFFFFF", surface: "#FFFFFF", text: "#111111", muted: "#555555", border: "#DDDDDD" },
+          dark: { primary: "#5EEAD4", onPrimary: "#111111", surface: "#111111", text: "#FAFAFA", muted: "#AAAAAA", border: "#444444" },
+          radius: 8,
+        },
+      }),
+    );
+    window.history.replaceState(null, "", "/components/animated-switch");
+    const { user, code } = renderStudio();
+    // The card at the top of Customize: on/off right there.
+    expect(screen.getByRole("region", { name: "Brand kit" })).toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: "Apply brand kit" }));
+    // animated-switch maps onColor → primary.
+    expect(code()).toContain('onColor: "#0F766E"');
+    expect(window.location.search).toContain("kit=");
+
+    await user.click(within(screen.getByRole("group", { name: "Canvas" })).getByRole("button", { name: "Dark" }));
+    expect(code()).toContain('onColor: "#5EEAD4"');
+
+    await user.click(screen.getByRole("switch", { name: "Apply brand kit" }));
+    expect(code()).toContain('onColor: "#6D28D9"');
+    expect(window.location.search).not.toContain("kit=");
+  });
+});

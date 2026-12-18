@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { categoryLabel } from "@/config/categories";
+
+import { BrandedPreview } from "./branded-preview";
 import type { AnyComponentDefinition } from "@/registry/types";
 
 interface ComponentCardProps {
@@ -11,7 +13,7 @@ interface ComponentCardProps {
 }
 
 /**
- * Live preview of a registry component with its defaults. The preview stays
+ * Live preview of a registry component (its defaults, or your brand kit). The preview stays
  * interactive, so only the footer is a link (no controls nested inside <a>).
  */
 export function ComponentCard({
@@ -20,17 +22,12 @@ export function ComponentCard({
   className = "",
   canvasClassName = "h-60",
 }: ComponentCardProps) {
-  const Preview = definition.component;
-
   return (
     <article
       className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-shadow hover:shadow-md ${className}`}
     >
-      <div
-        className={`flex shrink-0 items-center justify-center overflow-hidden bg-canvas bg-dots p-8 ${canvasClassName}`}
-      >
-        <Preview {...definition.defaults} />
-      </div>
+      {/* Live preview, following the site-wide brand kit. */}
+      <BrandedPreview slug={slug} className={canvasClassName} />
 
       <div className="flex flex-1 items-end justify-between gap-4 border-t border-line p-5">
         <div className="min-w-0 space-y-1">

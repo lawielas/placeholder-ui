@@ -128,6 +128,8 @@ export const gradientButton: ComponentDefinition<
     { label: "Text on gradient end", foreground: "textColor", background: "gradientTo" },
   ],
 
+  brand: { borderRadius: "radius" },
+
   presets: [
     {
       id: "purple",

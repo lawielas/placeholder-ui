@@ -70,6 +70,8 @@ export const countdown: ComponentDefinition<CountdownConfig> = {
 
   contrastPairs: [{ label: "Digits on cards", foreground: "cardTextColor", background: "cardColor", kind: "large-text", when: { key: "variant", equals: "cards" } }],
 
+  brand: { textColor: "text" },
+
   presets: [
     { id: "ink", name: "Ink cards", values: { variant: "cards", cardColor: "#1C1917", cardTextColor: "#FAFAF9" } },
     { id: "violet", name: "Violet", values: { variant: "cards", cardColor: "#5B21B6", cardTextColor: "#FFFFFF", textColor: "#4C1D95" } },

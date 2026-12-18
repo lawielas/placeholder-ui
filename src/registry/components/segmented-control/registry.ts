@@ -74,6 +74,8 @@ export const segmentedControl: ComponentDefinition<SegmentedControlConfig> = {
     { label: "Selected option", foreground: "activeTextColor", background: "thumbColor" },
   ],
 
+  brand: { textColor: "muted", activeTextColor: "text", borderRadius: "radius" },
+
   presets: [
     { group: "Theme", id: "light", name: "Light", values: { trackColor: "#F4F4F5", thumbColor: "#FFFFFF", textColor: "#52525B", activeTextColor: "#0C0A09" } },
     { id: "violet", name: "Violet", values: { trackColor: "#EDE9FE", thumbColor: "#7C3AED", textColor: "#5B21B6", activeTextColor: "#FFFFFF" } },

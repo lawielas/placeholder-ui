@@ -115,6 +115,8 @@ export const translateText: ComponentDefinition<TranslateTextConfig> = {
     { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 16, max: 96, step: 1, unit: "px" },
   ],
 
+  brand: { textColor: "text", accentColor: "primary" },
+
   presets: [
     { id: "every-language", name: "Every language", values: { phrases: translateTextDefaults.phrases, effect: "blur" } },
     {

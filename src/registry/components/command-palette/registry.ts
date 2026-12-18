@@ -63,6 +63,8 @@ export const commandPalette: ComponentDefinition<CommandPaletteConfig> = {
     { label: "Highlighted command", foreground: "activeTextColor", background: "activeColor" },
   ],
 
+  brand: { backgroundColor: "surface", textColor: "text", mutedColor: "muted", borderRadius: "radius" },
+
   presets: [
     { id: "violet", name: "Violet", values: { activeColor: "#EDE9FE", activeTextColor: "#4C1D95" } },
     { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917", mutedColor: "#57534E", activeColor: "#EDE9FE", activeTextColor: "#4C1D95" } },

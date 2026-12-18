@@ -122,6 +122,8 @@ export const magneticButton: ComponentDefinition<MagneticButtonConfig> = {
     },
   ],
 
+  brand: { backgroundColor: "primary", textColor: "onPrimary" },
+
   presets: [
     {
       id: "ink",

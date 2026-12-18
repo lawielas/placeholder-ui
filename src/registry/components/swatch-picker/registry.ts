@@ -60,6 +60,8 @@ export const swatchPicker: ComponentDefinition<SwatchPickerConfig> = {
     { key: "ringColor", label: "Selection Ring", type: "color", group: "Appearance" },
   ],
 
+  brand: { textColor: "text", ringColor: "text" },
+
   presets: [
     { id: "brand", name: "Brand colors", values: { swatches: swatchPickerDefaults.swatches, shape: "circle" } },
     {

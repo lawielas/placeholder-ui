@@ -90,6 +90,8 @@ export const badge: ComponentDefinition<BadgeConfig> = {
     { label: "Soft", foreground: "color", background: "softColor", when: { key: "variant", equals: "soft" } },
   ],
 
+  brand: { color: "primary", textColor: "onPrimary" },
+
   presets: [
     { id: "new", name: "New", values: { label: "New", variant: "soft", color: "#6D28D9", softColor: "#EDE9FE", dot: "none" } },
     { id: "live", name: "Live", values: { label: "Live", variant: "solid", color: "#DC2626", textColor: "#FFFFFF", dot: "pulse" } },

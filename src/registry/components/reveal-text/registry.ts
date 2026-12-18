@@ -77,6 +77,8 @@ export const revealText: ComponentDefinition<RevealTextConfig> = {
     { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 16, max: 96, step: 1, unit: "px" },
   ],
 
+  brand: { textColor: "text" },
+
   presets: [
     { id: "rise", name: "Rise", values: { effect: "rise", splitBy: "words", stagger: 70 } },
     { id: "blur", name: "Dreamy blur", values: { effect: "blur", splitBy: "words", stagger: 120, duration: 1000 } },

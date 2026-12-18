@@ -64,6 +64,8 @@ export const emojiRating: ComponentDefinition<EmojiRatingConfig> = {
     { label: "Selection ring", foreground: "ringColor", background: "backgroundColor", kind: "graphic" },
   ],
 
+  brand: { textColor: "text", ringColor: "primary", backgroundColor: "surface" },
+
   presets: [
     { id: "faces", name: "Faces", values: { labels: emojiRatingDefaults.labels, emojis: emojiRatingDefaults.emojis } },
     { id: "three", name: "Three faces", values: { labels: "Not helpful, Okay, Helpful", emojis: "👎 🤷 👍", question: "Was this page helpful?" } },

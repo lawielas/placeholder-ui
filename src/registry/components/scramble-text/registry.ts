@@ -80,6 +80,8 @@ export const scrambleText: ComponentDefinition<ScrambleTextConfig> = {
     { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 14, max: 80, step: 1, unit: "px" },
   ],
 
+  brand: { textColor: "text" },
+
   presets: [
     { id: "cipher", name: "Cipher", values: { characters: "symbols", scrambleColor: "#7C3AED", textColor: "#0C0A09" } },
     { id: "matrix", name: "Matrix", values: { characters: "binary", textColor: "#166534", scrambleColor: "#16A34A", duration: 2000 } },

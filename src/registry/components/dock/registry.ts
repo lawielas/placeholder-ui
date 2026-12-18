@@ -140,6 +140,8 @@ export const dock: ComponentDefinition<DockConfig> = {
     },
   ],
 
+  brand: { backgroundColor: "surface", borderRadius: "radius" },
+
   presets: [
     {
       group: "Theme",

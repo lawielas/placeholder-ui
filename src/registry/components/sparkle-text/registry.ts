@@ -55,6 +55,8 @@ export const sparkleText: ComponentDefinition<SparkleTextConfig> = {
     { key: "fontSize", label: "Font Size", type: "slider", group: "Typography", min: 16, max: 96, step: 1, unit: "px" },
   ],
 
+  brand: { textColor: "text" },
+
   presets: [
     { id: "gold", name: "Gold", values: { sparkleColor: "#F59E0B" } },
     { id: "pink", name: "Pink", values: { sparkleColor: "#EC4899", textColor: "#831843", text: "Brand new" } },

@@ -71,6 +71,8 @@ export const typewriterText: ComponentDefinition<TypewriterTextConfig> = {
     { key: "loop", label: "Loop", type: "boolean", group: "Animation" },
   ],
 
+  brand: { textColor: "text", accentColor: "primary" },
+
   presets: [
     { id: "violet", name: "Violet", values: { textColor: "#0C0A09", accentColor: "#6D28D9" } },
     { id: "terminal", name: "Terminal", values: { textColor: "#166534", accentColor: "#15803D", prefix: "$", phrases: "pnpm install, pnpm dev, pnpm ship", typingSpeed: 50 } },

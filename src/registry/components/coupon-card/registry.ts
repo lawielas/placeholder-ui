@@ -58,6 +58,8 @@ export const couponCard: ComponentDefinition<CouponCardConfig> = {
     { label: "Stub text", foreground: "stubTextColor", background: "stubColor" },
   ],
 
+  brand: { backgroundColor: "surface", textColor: "text", stubColor: "primary", stubTextColor: "onPrimary", borderRadius: "radius" },
+
   presets: [
     { id: "violet", name: "Violet", values: { stubColor: "#6D28D9", stubTextColor: "#FFFFFF" } },
     { id: "sunrise", name: "Sunrise", values: { backgroundColor: "#FFFBEB", textColor: "#451A03", stubColor: "#F59E0B", stubTextColor: "#1C1917", amount: "Free shipping", title: "Weekend only", code: "SHIPFREE" } },

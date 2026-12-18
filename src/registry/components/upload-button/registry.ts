@@ -77,6 +77,8 @@ export const uploadButton: ComponentDefinition<UploadButtonConfig> = {
     { label: "Text on track", foreground: "trackTextColor", background: "trackColor" },
   ],
 
+  brand: { backgroundColor: "primary", textColor: "onPrimary" },
+
   presets: [
     { id: "blue", name: "Blue", values: { backgroundColor: "#2563EB", textColor: "#FFFFFF", trackColor: "#DBEAFE", trackTextColor: "#1E3A8A" } },
     { id: "emerald", name: "Emerald", values: { backgroundColor: "#047857", textColor: "#FFFFFF", trackColor: "#D1FAE5", trackTextColor: "#064E3B" } },
