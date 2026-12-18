@@ -60,6 +60,13 @@ describe.each(entries)("%s", (slug, definition) => {
     }
   });
 
+  it("doesn't name a setting after a reserved React prop", () => {
+    // The studio passes every setting as a prop: a "style" setting would
+    // arrive as React's style prop and break rendering.
+    const reserved = ["style", "className", "children", "key", "ref", "dangerouslySetInnerHTML"];
+    expect(Object.keys(definition.defaults).filter((key) => reserved.includes(key))).toEqual([]);
+  });
+
   it("has exactly one control per config key", () => {
     const controlKeys = definition.controls.map((control) => control.key);
     expect(new Set(controlKeys).size).toBe(controlKeys.length);
