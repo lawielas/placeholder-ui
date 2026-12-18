@@ -1,8 +1,47 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
 import { registry } from "@/registry/index.generated";
+import type { AnyComponentDefinition, ComponentConfig } from "@/registry/types";
 import { brandValues } from "@/studio/brand-kit";
 import { useBrandKit, usePreviewMode } from "@/studio/brand-kit-store";
+
+/** The width blocks are drawn at before being scaled into a card. */
+const BLOCK_WIDTH = 1280;
+
+/**
+ * A full section, drawn at desktop width and scaled to fit the card. It's a
+ * picture of the block: inert, so its links and headings stay out of the
+ * gallery's tab order and outline (the card's Customize link is the way in).
+ */
+function BlockThumbnail({ definition, props }: { definition: AnyComponentDefinition; props: ComponentConfig }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ scale: 0.3, height: 240 });
+  const Preview = definition.component;
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) =>
+      setSize({ scale: entry.contentRect.width / BLOCK_WIDTH, height: entry.contentRect.height }),
+    );
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={frameRef} inert className="relative h-full w-full overflow-hidden">
+      {/* At least as tall as the card, so the block's own background fills it. */}
+      <div
+        className="absolute top-0 left-0 flex origin-top-left"
+        style={{ width: BLOCK_WIDTH, minHeight: size.height / size.scale, transform: `scale(${size.scale})` }}
+      >
+        <Preview {...props} />
+      </div>
+    </div>
+  );
+}
 
 /**
  * A gallery preview that follows the site-wide brand kit and Light/Dark
@@ -17,15 +56,16 @@ export function BrandedPreview({ slug, className = "" }: { slug: string; classNa
 
   const Preview = definition.component;
   const props = enabled ? { ...definition.defaults, ...brandValues(definition, kit, mode) } : definition.defaults;
+  const block = definition.layout === "block";
 
   return (
     <div
       data-mode={mode}
-      className={`flex shrink-0 items-center justify-center overflow-hidden p-8 transition-colors ${
+      className={`flex shrink-0 items-center justify-center overflow-hidden transition-colors ${block ? "p-0" : "p-8"} ${
         mode === "dark" ? "bg-neutral-950 bg-dots-dark" : "bg-canvas bg-dots"
       } ${className}`}
     >
-      <Preview {...props} />
+      {block ? <BlockThumbnail definition={definition} props={props} /> : <Preview {...props} />}
     </div>
   );
 }
