@@ -29,9 +29,11 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-70 components across elements, buttons, cards, forms, navigation, feedback,
+75 components across elements, buttons, cards, forms, navigation, feedback,
 text and backgrounds, including badges, avatars, keyboard keys, status
-indicators, "thinking" text with a traveling pulse, a ⌘K command palette, an accordion, a glassmorphism
+indicators, a sun-to-moon theme toggle, a typing indicator, emoji ratings, a
+coupon card, sparkle text, "thinking" text with a traveling pulse, a ⌘K
+command palette, an accordion, a glassmorphism
 card, 3D tilt and flip cards, a before/after compare slider, a two-thumb range
 slider, color swatches, a countdown, a notification bell, waves, a magnifying
 dock, confetti, ripple and neon buttons, hold-to-confirm and upload-progress
