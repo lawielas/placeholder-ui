@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { CompareSlider, compareSliderDefaults, type CompareSliderConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 /** Empty (use the demo picture), an https:// URL, or a path on your site. */
 const imageUrl = z

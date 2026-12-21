@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import {
@@ -7,8 +8,6 @@ import {
   segmentedControlDefaults,
   type SegmentedControlConfig,
 } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const segmentedControl: ComponentDefinition<SegmentedControlConfig> = {
   id: "segmented-control",
@@ -28,13 +27,7 @@ export const segmentedControl: ComponentDefinition<SegmentedControlConfig> = {
   schema: z
     .object({
       label: z.string().min(1).max(40),
-      options: z
-        .string()
-        .max(120)
-        .refine((value) => {
-          const count = value.split(",").filter((item) => item.trim()).length;
-          return count >= 2 && count <= 6;
-        }, "List 2 to 6 options, separated by commas."),
+      options: listOf(requiredText(40), 2, 6, "option"),
       defaultIndex: z.number().int().min(0).max(5),
       size: z.enum(["sm", "md", "lg"]),
       trackColor: hexColor,
@@ -48,7 +41,7 @@ export const segmentedControl: ComponentDefinition<SegmentedControlConfig> = {
 
   controls: [
     { key: "label", label: "Group Label", type: "text", group: "Content", description: "Read by screen readers." },
-    { key: "options", label: "Options", type: "text", group: "Content", description: "Comma-separated, 2 to 6." },
+    { key: "options", label: "Options", type: "list", group: "Content", itemLabel: "Option", min: 2, max: 6, newItem: "New option" },
     { key: "defaultIndex", label: "Selected by Default", type: "slider", group: "Behavior", min: 0, max: 5, step: 1, description: "0 is the first option." },
     {
       key: "size",

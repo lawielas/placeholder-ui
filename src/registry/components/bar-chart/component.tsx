@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardE
 
 export type BarChartConfig = {
   title: string;
-  data: string;
-  seriesNames: string;
+  data: { label: string; values: number[] }[];
+  seriesNames: string[];
   mode: "grouped" | "stacked";
   valueLabels: "none" | "highest";
   prefix: string;
@@ -25,8 +25,15 @@ export type BarChartConfig = {
 export const barChartDefaults: BarChartConfig = {
   // @pui-defaults-start
   title: "Revenue by month",
-  data: "Jan, 4200, 2600\nFeb, 5100, 2900\nMar, 4800, 3100\nApr, 6200, 3400\nMay, 7400, 3900\nJun, 6900, 4100",
-  seriesNames: "Revenue, Costs",
+  data: [
+    { label: "Jan", values: [4200, 2600] },
+    { label: "Feb", values: [5100, 2900] },
+    { label: "Mar", values: [4800, 3100] },
+    { label: "Apr", values: [6200, 3400] },
+    { label: "May", values: [7400, 3900] },
+    { label: "Jun", values: [6900, 4100] },
+  ],
+  seriesNames: ["Revenue", "Costs"],
   mode: "grouped",
   valueLabels: "highest",
   prefix: "$",
@@ -53,13 +60,17 @@ type BarChartProps = Partial<BarChartConfig> &
 type Row = { label: string; values: number[] };
 
 /** "Jan, 4200, 2600" lines become rows; values below zero count as zero. */
-function parseRows(source: string): Row[] {
-  return source.split("\n").flatMap((line) => {
-    const [label, ...rest] = line.split(",").map((part) => part.trim());
-    const values = rest.map(Number);
-    if (!label || values.length === 0 || values.some((value) => !Number.isFinite(value))) return [];
-    return [{ label, values: values.map((value) => Math.max(0, value)) }];
-  });
+/** Rows with a label, each with one value per series (a missing value counts as 0). */
+function parseRows(source: Row[], seriesCount: number): Row[] {
+  return source
+    .filter((row) => row.label.trim())
+    .map((row) => ({
+      label: row.label.trim(),
+      values: Array.from({ length: seriesCount }, (_, index) => {
+        const value = row.values[index];
+        return Number.isFinite(value) ? Math.max(0, value) : 0;
+      }),
+    }));
 }
 
 /** 1,234 or, compact, 1.2K / 3.4M (written out, so server and browser match). */
@@ -124,10 +135,10 @@ export function BarChart({
   ...props
 }: BarChartProps) {
   const id = useId();
-  const rows = rowsProp ?? parseRows(data);
+  const rows = rowsProp ?? parseRows(data, Math.min(3, Math.max(1, seriesNames.length)));
   const seriesCount = Math.min(3, Math.max(1, ...rows.map((row) => row.values.length)));
   const colors = [series1Color, series2Color, series3Color].slice(0, seriesCount);
-  const names = Array.from({ length: seriesCount }, (_, index) => seriesNames.split(",")[index]?.trim() || `Series ${index + 1}`);
+  const names = Array.from({ length: seriesCount }, (_, index) => seriesNames[index]?.trim() || `Series ${index + 1}`);
   const format = (value: number) => formatValue(value, prefix, suffix, compact);
 
   const containerRef = useRef<HTMLDivElement>(null);

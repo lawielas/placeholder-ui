@@ -1,12 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { BarChart, barChartDefaults, type BarChartConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
-
-const DATA_LINE = /^\s*[^,]{1,24},\s*\d+(\.\d+)?(\s*,\s*\d+(\.\d+)?){0,2}\s*$/;
 
 export const barChart: ComponentDefinition<BarChartConfig> = {
   id: "bar-chart",
@@ -26,14 +23,8 @@ export const barChart: ComponentDefinition<BarChartConfig> = {
   schema: z
     .object({
       title: z.string().trim().min(1, "Charts need a title; it names the chart for screen readers.").max(60),
-      data: z
-        .string()
-        .max(2000)
-        .refine((value) => {
-          const lines = value.split("\n").filter((line) => line.trim());
-          return lines.length >= 1 && lines.length <= 24 && lines.every((line) => DATA_LINE.test(line));
-        }, 'Write 1 to 24 lines as "Label, value" (up to three values for three series), e.g. "Jan, 4200, 2600". Values can\'t be negative.'),
-      seriesNames: z.string().max(80),
+      data: listOf(z.object({ label: requiredText(24, "Label this row."), values: z.array(z.number().min(0, "Values can't be negative.")).min(1).max(3) }).strict(), 1, 24, "row"),
+      seriesNames: listOf(requiredText(24, "Name this series."), 1, 3, "series name"),
       mode: z.enum(["grouped", "stacked"]),
       valueLabels: z.enum(["none", "highest"]),
       prefix: z.string().max(3),
@@ -53,8 +44,22 @@ export const barChart: ComponentDefinition<BarChartConfig> = {
 
   controls: [
     { key: "title", label: "Title", type: "text", group: "Data" },
-    { key: "data", label: "Data", type: "text", multiline: true, group: "Data", description: 'One row per line: "Label, value" — or "Label, a, b, c" for up to three series.' },
-    { key: "seriesNames", label: "Series Names", type: "text", group: "Data", description: "Comma-separated, in the same order as the values." },
+    {
+      key: "data",
+      label: "Data",
+      type: "list",
+      group: "Data",
+      itemLabel: "Row",
+      min: 1,
+      max: 24,
+      fields: [
+        { key: "label", label: "Label", type: "text" },
+        { key: "values", label: "Values", type: "numbers", namesFrom: "seriesNames" },
+      ],
+      newItem: { label: "New", values: [1000, 500] },
+      description: "One value per series. Values can't be negative.",
+    },
+    { key: "seriesNames", label: "Series", type: "list", group: "Data", itemLabel: "Series", min: 1, max: 3, newItem: "New series", description: "Up to three. Each row gets a value per series." },
     {
       key: "mode",
       label: "Layout",
@@ -97,10 +102,46 @@ export const barChart: ComponentDefinition<BarChartConfig> = {
 
   brand: { textColor: "text", mutedColor: "muted", surfaceColor: "surface" },
 
+  explainer: {
+    summary: "An animated bar chart that you can explore by keyboard or read as a table.",
+    steps: [
+      {
+        title: "Show data",
+        body: "“Show data” opens a real table with the same numbers, for anyone who'd rather read than look.",
+        diagram: "chart-table",
+      },
+      {
+        title: "Explore by keyboard",
+        body: "Arrow keys move between rows, Home and End jump to the ends, and each one is read aloud through a polite live region.",
+        diagram: "arrow-keys",
+      },
+      {
+        title: "Motion that respects people",
+        body: "Bars grow in, unless reduced motion is on.",
+        diagram: "reduced-motion",
+      },
+    ],
+  },
+
   presets: [
-    { group: "Examples", id: "grouped", name: "Grouped", values: { mode: "grouped", data: barChartDefaults.data, seriesNames: "Revenue, Costs" } },
-    { group: "Examples", id: "stacked", name: "Stacked", values: { mode: "stacked", title: "Signups by plan", seriesNames: "Free, Pro, Team", prefix: "", data: "Mon, 320, 120, 40\nTue, 410, 160, 55\nWed, 380, 150, 60\nThu, 460, 190, 70\nFri, 520, 210, 85\nSat, 300, 90, 30\nSun, 260, 80, 25" } },
-    { group: "Examples", id: "single", name: "Single series", values: { title: "Weekly active users", seriesNames: "Users", prefix: "", data: "W1, 1840\nW2, 2210\nW3, 2050\nW4, 2630\nW5, 2980\nW6, 3320" } },
+    { group: "Examples", id: "grouped", name: "Grouped", values: { mode: "grouped", data: barChartDefaults.data, seriesNames: ["Revenue", "Costs"] } },
+    { group: "Examples", id: "stacked", name: "Stacked", values: { mode: "stacked", title: "Signups by plan", seriesNames: ["Free", "Pro", "Team"], prefix: "", data: [
+      { label: "Mon", values: [320, 120, 40] },
+      { label: "Tue", values: [410, 160, 55] },
+      { label: "Wed", values: [380, 150, 60] },
+      { label: "Thu", values: [460, 190, 70] },
+      { label: "Fri", values: [520, 210, 85] },
+      { label: "Sat", values: [300, 90, 30] },
+      { label: "Sun", values: [260, 80, 25] },
+    ] } },
+    { group: "Examples", id: "single", name: "Single series", values: { title: "Weekly active users", seriesNames: ["Users"], prefix: "", data: [
+      { label: "W1", values: [1840] },
+      { label: "W2", values: [2210] },
+      { label: "W3", values: [2050] },
+      { label: "W4", values: [2630] },
+      { label: "W5", values: [2980] },
+      { label: "W6", values: [3320] },
+    ] } },
     { group: "Theme", id: "light", name: "Light", values: { surfaceColor: "#FFFFFF", textColor: "#191919", mutedColor: "#666666", gridColor: "#E8E8E8", series1Color: "#257DE0", series2Color: "#F47230", series3Color: "#00B894" } },
     { group: "Theme", id: "dark", name: "Dark", values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", gridColor: "#2E2E2E", series1Color: "#338CED", series2Color: "#E76624", series3Color: "#00A888" } },
   ],

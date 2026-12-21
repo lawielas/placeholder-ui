@@ -4,7 +4,7 @@ import { useId, useState, type FieldsetHTMLAttributes } from "react";
 
 export type SwatchPickerConfig = {
   label: string;
-  swatches: string;
+  swatches: { name: string; hex: string }[];
   defaultIndex: number;
   shape: "circle" | "rounded";
   size: number;
@@ -16,7 +16,16 @@ export type SwatchPickerConfig = {
 export const swatchPickerDefaults: SwatchPickerConfig = {
   // @pui-defaults-start
   label: "Color",
-  swatches: "Violet #7C3AED\nOcean #0284C7\nEmerald #059669\nSunflower #FACC15\nCoral #F97316\nRose #E11D48\nGraphite #44403C\nSnow #F5F5F4",
+  swatches: [
+    { name: "Violet", hex: "#7C3AED" },
+    { name: "Ocean", hex: "#0284C7" },
+    { name: "Emerald", hex: "#059669" },
+    { name: "Sunflower", hex: "#FACC15" },
+    { name: "Coral", hex: "#F97316" },
+    { name: "Rose", hex: "#E11D48" },
+    { name: "Graphite", hex: "#44403C" },
+    { name: "Snow", hex: "#F5F5F4" },
+  ],
   defaultIndex: 1,
   shape: "circle",
   size: 36,
@@ -33,12 +42,9 @@ type SwatchPickerProps = Partial<SwatchPickerConfig> &
     onChange?: (color: { name: string; hex: string }) => void;
   };
 
-/** "Name #RRGGBB" lines become swatches. */
-function parseSwatches(source: string) {
-  return source.split("\n").flatMap((line) => {
-    const match = /^\s*(.+?)\s+(#[0-9a-fA-F]{6})\s*$/.exec(line);
-    return match ? [{ name: match[1], hex: match[2].toUpperCase() }] : [];
-  });
+/** Swatches with a name (empty ones are skipped). */
+function parseSwatches(source: { name: string; hex: string }[]) {
+  return source.filter((swatch) => swatch.name.trim()).map((swatch) => ({ name: swatch.name.trim(), hex: swatch.hex.toUpperCase() }));
 }
 
 /** Dark or light check mark, whichever stands out on the swatch (WCAG luminance). */

@@ -6,7 +6,7 @@ import { Navbar } from "./component";
 
 describe("Navbar", () => {
   it("renders the brand, links and call to action", () => {
-    render(<Navbar brand="Nova" links="Home, Blog" ctaLabel="Join" />);
+    render(<Navbar brand="Nova" links={["Home", "Blog"]} ctaLabel="Join" />);
 
     const main = screen.getByRole("navigation", { name: "Main" });
     expect(within(main).getAllByRole("link").map((link) => link.textContent)).toEqual(["Home", "Blog"]);

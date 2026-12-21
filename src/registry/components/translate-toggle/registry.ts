@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 import { phraseList } from "../../phrases";
+import { translationFields } from "../../shared/languages";
+import { hexColor } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { TranslateToggle, translateToggleDefaults, type TranslateToggleConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const translateToggle: ComponentDefinition<TranslateToggleConfig> = {
   id: "translate-toggle",
@@ -41,10 +41,14 @@ export const translateToggle: ComponentDefinition<TranslateToggleConfig> = {
     {
       key: "phrases",
       label: "Translations",
-      type: "text",
-      multiline: true,
+      type: "list",
       group: "Content",
-      description: "One per line as \"language: text\" (2 to 8). Each line becomes a button; the first is shown first.",
+      itemLabel: "Translation",
+      min: 2,
+      max: 8,
+      fields: translationFields("Text"),
+      newItem: { lang: "it", text: "Ciao" },
+      description: "Each becomes a button; the first is shown first.",
     },
     {
       key: "as",

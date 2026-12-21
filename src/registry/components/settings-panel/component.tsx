@@ -2,13 +2,15 @@
 
 import { useId, useState, type ComponentPropsWithoutRef, type FormEvent } from "react";
 
+export type Notification = { label: string; hint: string; on: boolean };
+
 export type SettingsPanelConfig = {
   title: string;
   description: string;
   name: string;
   email: string;
   bio: string;
-  notifications: string;
+  notifications: Notification[];
   showDangerZone: boolean;
   saveLabel: string;
   headingLevel: "h1" | "h2";
@@ -18,6 +20,7 @@ export type SettingsPanelConfig = {
   accentColor: string;
   accentTextColor: string;
   borderColor: string;
+  fieldBorderColor: string;
   dangerColor: string;
   borderRadius: number;
 };
@@ -30,7 +33,12 @@ export const settingsPanelDefaults: SettingsPanelConfig = {
   email: "ada@example.com",
   bio: "Writing the first program, one note at a time.",
   notifications:
-    "Product updates | News about features and improvements | on\nWeekly summary | A digest of your team's activity every Monday | on\nMentions | When someone mentions you in a comment | on\nMarketing emails | Tips, offers and event invitations | off",
+    [
+    { label: "Product updates", hint: "News about features and improvements", on: true },
+    { label: "Weekly summary", hint: "A digest of your team's activity every Monday", on: true },
+    { label: "Mentions", hint: "When someone mentions you in a comment", on: true },
+    { label: "Marketing emails", hint: "Tips, offers and event invitations", on: false },
+  ],
   showDangerZone: true,
   saveLabel: "Save changes",
   headingLevel: "h2",
@@ -40,18 +48,15 @@ export const settingsPanelDefaults: SettingsPanelConfig = {
   accentColor: "#6D28D9",
   accentTextColor: "#FFFFFF",
   borderColor: "#E7E5E4",
+  fieldBorderColor: "#78716C",
   dangerColor: "#B91C1C",
   borderRadius: 12,
   // @pui-defaults-end
 };
 
-function parseNotifications(text: string) {
-  return text
-    .split("\n")
-    .map((line) => line.split("|").map((part) => part.trim()))
-    .filter(([label]) => label)
-    .slice(0, 8)
-    .map(([label, hint = "", state = "off"]) => ({ label, hint, on: state.toLowerCase() === "on" }));
+/** Switches with a label (unnamed ones are skipped). */
+function parseNotifications(source: Notification[]) {
+  return source.filter((item) => item.label.trim()).slice(0, 8);
 }
 
 type SettingsPanelProps = Partial<SettingsPanelConfig> & Omit<ComponentPropsWithoutRef<"section">, "onSubmit">;
@@ -77,6 +82,7 @@ export function SettingsPanel({
   accentColor = settingsPanelDefaults.accentColor,
   accentTextColor = settingsPanelDefaults.accentTextColor,
   borderColor = settingsPanelDefaults.borderColor,
+  fieldBorderColor = settingsPanelDefaults.fieldBorderColor,
   dangerColor = settingsPanelDefaults.dangerColor,
   borderRadius = settingsPanelDefaults.borderRadius,
   className = "",
@@ -92,7 +98,8 @@ export function SettingsPanel({
 
   const card = { borderColor, borderRadius };
   const field = "mt-1.5 block w-full border px-3 py-2 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-1";
-  const fieldStyle = { borderColor, borderRadius: Math.min(borderRadius, 10), backgroundColor, color: textColor, outlineColor: accentColor };
+  // Field outlines need 3:1 against the background, so they get their own color.
+  const fieldStyle = { borderColor: fieldBorderColor, borderRadius: Math.min(borderRadius, 10), backgroundColor, color: textColor, outlineColor: accentColor };
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

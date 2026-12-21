@@ -97,10 +97,8 @@ export function CompareSlider({
   const [position, setPosition] = useState(start);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
 
-  /* eslint-disable @next/next/no-img-element -- exported code works in any React app, not only Next.js */
   const beforeContent = before ?? (beforeImage ? <img src={beforeImage} alt={beforeAlt} className="block size-full object-cover" draggable={false} /> : <Scene color={false} label={beforeAlt} />);
   const afterContent = after ?? (afterImage ? <img src={afterImage} alt={afterAlt} className="block size-full object-cover" draggable={false} /> : <Scene color label={afterAlt} />);
-  /* eslint-enable @next/next/no-img-element */
   const chip = "pointer-events-none absolute top-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur";
 
   return (

@@ -128,8 +128,10 @@ export function PreviewFrame({
           title={title}
           // Set once the handshake completes: both studio and preview are live.
           data-ready={handshakes > 0 || undefined}
-          // Blocks popups, form submission and top-level navigation.
-          sandbox="allow-scripts allow-same-origin"
+          // Blocks popups and top-level navigation. Forms may submit (within
+          // the frame only), or sign-in and settings blocks couldn't be tried:
+          // a sandbox without allow-forms drops the submit event entirely.
+          sandbox="allow-scripts allow-same-origin allow-forms"
           onLoad={(event) => sayHello(event.currentTarget, slug)}
           className="block border-0"
           style={{

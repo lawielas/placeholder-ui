@@ -20,6 +20,9 @@ const VALUE_TYPE = {
   slider: "number",
   number: "number",
   boolean: "boolean",
+  icon: "string",
+  image: "string",
+  list: "object",
 } as const;
 
 it("registry is not empty", () => {
@@ -105,6 +108,42 @@ describe.each(entries)("%s", (slug, definition) => {
       expect(typeof definition.defaults[control.key], control.key).toBe(
         VALUE_TYPE[control.type],
       );
+    }
+  });
+
+  it("lists hold rows of their declared fields, and the bounds hold", () => {
+    for (const control of definition.controls) {
+      if (control.type !== "list") continue;
+      const value = definition.defaults[control.key] as unknown[];
+      expect(Array.isArray(value), control.key).toBe(true);
+      expect(value.length, `${control.key} default length`).toBeGreaterThanOrEqual(control.min);
+      expect(value.length, `${control.key} default length`).toBeLessThanOrEqual(control.max);
+      // Add inserts a row the schema accepts, and the bounds are enforced.
+      if (value.length < control.max) {
+        expect(accepts({ [control.key]: [...value, control.newItem] }), `${control.key} + new row`).toBe(true);
+      }
+      const tooMany = Array.from({ length: control.max + 1 }, (_, i) => value[i % value.length] ?? control.newItem);
+      expect(accepts({ [control.key]: tooMany }), `${control.key} above max`).toBe(false);
+      for (const row of value) {
+        if (!control.fields) {
+          expect(typeof row, control.key).toBe(typeof control.newItem);
+          continue;
+        }
+        expect(Object.keys(row as object).sort(), control.key).toEqual(control.fields.map((field) => field.key).sort());
+      }
+    }
+  });
+
+  it("icons are single SVG paths (no markup)", () => {
+    const isPath = (value: unknown) => typeof value === "string" && /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]+$/.test(value);
+    for (const control of definition.controls) {
+      if (control.type === "icon") expect(isPath(definition.defaults[control.key]), control.key).toBe(true);
+      if (control.type !== "list" || !control.fields) continue;
+      for (const field of control.fields.filter((item) => item.type === "icon")) {
+        for (const row of definition.defaults[control.key] as Record<string, unknown>[]) {
+          expect(isPath(row[field.key]), `${control.key}.${field.key}`).toBe(true);
+        }
+      }
     }
   });
 

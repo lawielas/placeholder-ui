@@ -11,7 +11,7 @@ import {
 } from "react";
 
 export type TabsConfig = {
-  labels: string;
+  labels: string[];
   variant: "underline" | "pills" | "segmented";
   accentColor: string;
   textColor: string;
@@ -24,7 +24,7 @@ export type TabsConfig = {
 
 export const tabsDefaults: TabsConfig = {
   // @pui-defaults-start
-  labels: "Overview, Features, Pricing, FAQ",
+  labels: ["Overview", "Features", "Pricing", "FAQ"],
   variant: "underline",
   accentColor: "#6D28D9",
   textColor: "#0C0A09",
@@ -72,7 +72,6 @@ export function Tabs({
   const tabs: TabItem[] =
     items ??
     labels
-      .split(",")
       .map((label) => label.trim())
       .filter(Boolean)
       .map((label) => ({ label, content: `Content for ${label}.` }));

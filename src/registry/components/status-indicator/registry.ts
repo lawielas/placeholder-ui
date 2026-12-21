@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { StatusIndicator, statusIndicatorDefaults, type StatusIndicatorConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const statusIndicator: ComponentDefinition<StatusIndicatorConfig> = {
   id: "status-indicator",

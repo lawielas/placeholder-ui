@@ -99,3 +99,22 @@ describe("generateUsageCode", () => {
     expect(usage).toContain("return <MyWidget />;");
   });
 });
+
+describe("list values", () => {
+  const source = 'const defaults = {\n  // @pui-defaults-start\n  a: 1,\n  // @pui-defaults-end\n};\n';
+
+  it("writes short string lists on one line and rows as objects", () => {
+    const code = generateComponentCode(source, {
+      tabs: ["One", "Two"],
+      rows: [{ title: 'Say "hi"', on: true, values: [1, 2] }],
+    });
+    expect(code).toContain('tabs: ["One", "Two"],');
+    expect(code).toContain('{ title: "Say \\"hi\\"", on: true, values: [1, 2] },');
+  });
+
+  it("escapes strings inside lists like any other value", () => {
+    const code = generateComponentCode(source, { items: ["</script>${x}`"] });
+    expect(code).toContain('items: ["</script>${x}`"]');
+    expect(() => new Function(code.replace("const defaults =", "return"))).not.toThrow();
+  });
+});

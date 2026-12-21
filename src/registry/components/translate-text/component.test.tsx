@@ -8,7 +8,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const PHRASES = "en: Hello world\nes: Hola mundo\nar: مرحبا بالعالم";
+const PHRASES = [
+  { lang: "en", text: "Hello world" },
+  { lang: "es", text: "Hola mundo" },
+  { lang: "ar", text: "مرحبا بالعالم" },
+];
 const shown = (container: HTMLElement) => container.querySelector("[data-phrase='shown']");
 
 describe("TranslateText", () => {
@@ -74,7 +78,10 @@ describe("TranslateText", () => {
 
   it("deletes and retypes with the typewriter effect", () => {
     vi.useFakeTimers();
-    const { container } = render(<TranslateText phrases={"en: Hi\nes: Hola"} effect="typewriter" interval={1000} />);
+    const { container } = render(<TranslateText phrases={[
+      { lang: "en", text: "Hi" },
+      { lang: "es", text: "Hola" },
+    ]} effect="typewriter" interval={1000} />);
     act(() => vi.advanceTimersByTime(1000));
     act(() => vi.advanceTimersByTime(30));
     expect(shown(container)).toHaveTextContent(/^H$/);
@@ -85,7 +92,10 @@ describe("TranslateText", () => {
 
   it("cascades word by word, or character by character without spaces", () => {
     vi.useFakeTimers();
-    const { container } = render(<TranslateText phrases={"en: Hello world\nja: こんにちは"} effect="cascade" interval={1000} />);
+    const { container } = render(<TranslateText phrases={[
+      { lang: "en", text: "Hello world" },
+      { lang: "ja", text: "こんにちは" },
+    ]} effect="cascade" interval={1000} />);
     act(() => vi.advanceTimersByTime(1000));
     expect(shown(container)!.querySelectorAll(".inline-block")).toHaveLength(5);
     act(() => vi.advanceTimersByTime(1000));
@@ -93,31 +103,44 @@ describe("TranslateText", () => {
   });
 
   it("names languages natively, in English, or not at all", () => {
-    const { rerender } = render(<TranslateText phrases={"es: Hola\nen: Hi"} />);
+    const { rerender } = render(<TranslateText phrases={[
+      { lang: "es", text: "Hola" },
+      { lang: "en", text: "Hi" },
+    ]} />);
     expect(screen.getByText("Español")).toHaveAttribute("lang", "es");
-    rerender(<TranslateText phrases={"es: Hola\nen: Hi"} languageLabel="english" />);
+    rerender(<TranslateText phrases={[
+      { lang: "es", text: "Hola" },
+      { lang: "en", text: "Hi" },
+    ]} languageLabel="english" />);
     expect(screen.getByText("Spanish")).toBeInTheDocument();
-    rerender(<TranslateText phrases={"es: Hola\nen: Hi"} languageLabel="none" />);
+    rerender(<TranslateText phrases={[
+      { lang: "es", text: "Hola" },
+      { lang: "en", text: "Hi" },
+    ]} languageLabel="none" />);
     expect(screen.queryByText("Spanish")).not.toBeInTheDocument();
   });
 
-  it("ignores lines that aren't \"language: text\"", () => {
-    render(<TranslateText phrases={"nonsense\nfr: Bonjour\n\nde: Hallo"} />);
-    expect(screen.getByText("Bonjour", { selector: ".sr-only" })).toHaveAttribute("lang", "fr");
-  });
-
   it("can hide the pause button", () => {
-    render(<TranslateText phrases={"en: Hello\nes: Hola"} showPauseButton={false} />);
+    render(<TranslateText phrases={[
+      { lang: "en", text: "Hello" },
+      { lang: "es", text: "Hola" },
+    ]} showPauseButton={false} />);
     expect(screen.queryByRole("button", { name: /translations/ })).not.toBeInTheDocument();
   });
 
   it("can be paused from outside with the paused prop", () => {
     vi.useFakeTimers();
-    const { container, rerender } = render(<TranslateText phrases={"en: Hello\nes: Hola"} showPauseButton={false} paused interval={1000} />);
+    const { container, rerender } = render(<TranslateText phrases={[
+      { lang: "en", text: "Hello" },
+      { lang: "es", text: "Hola" },
+    ]} showPauseButton={false} paused interval={1000} />);
     act(() => vi.advanceTimersByTime(3000));
     expect(container.querySelector("[data-phrase='shown']")).toHaveAttribute("lang", "en");
 
-    rerender(<TranslateText phrases={"en: Hello\nes: Hola"} showPauseButton={false} paused={false} interval={1000} />);
+    rerender(<TranslateText phrases={[
+      { lang: "en", text: "Hello" },
+      { lang: "es", text: "Hola" },
+    ]} showPauseButton={false} paused={false} interval={1000} />);
     act(() => vi.advanceTimersByTime(1000));
     expect(container.querySelector("[data-phrase='shown']")).toHaveAttribute("lang", "es");
   });

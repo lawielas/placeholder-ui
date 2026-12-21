@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { Loader, loaderDefaults, type LoaderConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const loader: ComponentDefinition<LoaderConfig> = {
   id: "loader",

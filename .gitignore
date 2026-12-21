@@ -42,6 +42,7 @@ next-env.d.ts
 
 # generated registry
 /src/registry/*.generated.ts
+/src/studio/icons/*.generated.json
 
 # playwright
 /test-results/

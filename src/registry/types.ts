@@ -1,8 +1,39 @@
 import type { ComponentType } from "react";
 
-export type ConfigValue = string | number | boolean;
+export type ConfigScalar = string | number | boolean;
+
+/** One row of a list setting, e.g. { question: "…", answer: "…" }. */
+export type ConfigItem = Record<string, ConfigScalar | string[] | number[] | LinkItem[]>;
+
+/** A link inside a row: a footer column's links. */
+export type LinkItem = { label: string; href: string };
+
+/**
+ * A setting's value: a scalar, a list of strings (tab names), or a list of
+ * rows (FAQ questions). Lists are edited with Add, Remove and Move in the
+ * studio and export as array literals.
+ */
+export type ConfigValue = ConfigScalar | string[] | number[] | ConfigItem[];
 
 export type ComponentConfig = Record<string, ConfigValue>;
+
+/** A field inside each row of a list setting. */
+export type ListField = {
+  key: string;
+  label: string;
+  description?: string;
+  placeholder?: string;
+} & (
+  | { type: "text" | "textarea" | "icon" | "color" | "boolean" }
+  | { type: "number"; min?: number; max?: number; step?: number }
+  | { type: "select"; options: { label: string; value: string }[] }
+  /** A nested list of { label, href } links, e.g. a footer column. */
+  | { type: "links"; max: number }
+  /** A nested list of short strings, e.g. a plan's features. */
+  | { type: "strings"; itemLabel: string; max: number }
+  /** One number per name in another string-list setting, e.g. chart series. */
+  | { type: "numbers"; namesFrom: string }
+);
 
 type KeysMatching<T, V> = {
   [K in keyof T]-?: T[K] extends V ? K : never;
@@ -37,6 +68,26 @@ export type ComponentControl<T extends ComponentConfig> =
     })
   | (BaseControl<T, KeysMatching<T, boolean>> & {
       type: "boolean";
+    })
+  | (BaseControl<T, KeysMatching<T, readonly unknown[]>> & {
+      type: "list";
+      /** What one row is called: "Tab", "Question". */
+      itemLabel: string;
+      min: number;
+      max: number;
+      /** Fields of each row. Omit for a list of plain strings. */
+      fields?: ListField[];
+      /** The row Add inserts. */
+      newItem: string | number | ConfigItem;
+    })
+  | (BaseControl<T, KeysMatching<T, string>> & {
+      type: "icon";
+    })
+  | (BaseControl<T, KeysMatching<T, string>> & {
+      /** An uploaded image, stored as a data URL ("" when none). */
+      type: "image";
+      accept: string[];
+      maxBytes: number;
     })
   | (BaseControl<T, KeysMatching<T, string>> & {
       type: "select";
@@ -114,6 +165,8 @@ export interface ComponentDefinition<
    * thumbnail of the whole section.
    */
   layout?: "block";
+  /** "How it works": a short, illustrated walkthrough of what the component does for people. */
+  explainer?: Explainer;
 
   schema: {
     safeParse(
@@ -147,4 +200,32 @@ export interface ComponentSource {
   exportName: string;
   tsx: string;
   jsx: string;
+}
+
+/** The illustrations the "How it works" dialog can draw. */
+export type ExplainerDiagram =
+  | "first-error-focus"
+  | "inert-reveal"
+  | "live-region"
+  | "container-query"
+  | "native-details"
+  | "safe-links"
+  | "reduced-motion"
+  | "standalone-file"
+  | "labelled-regions"
+  | "arrow-keys"
+  | "chart-table"
+  | "toggle-pair";
+
+export interface ExplainerStep {
+  title: string;
+  body: string;
+  diagram: ExplainerDiagram;
+  /** A short code excerpt that shows the idea. */
+  code?: string;
+}
+
+export interface Explainer {
+  summary: string;
+  steps: ExplainerStep[];
 }

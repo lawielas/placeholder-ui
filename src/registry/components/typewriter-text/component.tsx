@@ -4,7 +4,7 @@ import { useEffect, useState, type HTMLAttributes } from "react";
 
 export type TypewriterTextConfig = {
   prefix: string;
-  phrases: string;
+  phrases: string[];
   as: "h1" | "h2" | "p";
   textColor: string;
   accentColor: string;
@@ -19,7 +19,7 @@ export type TypewriterTextConfig = {
 export const typewriterTextDefaults: TypewriterTextConfig = {
   // @pui-defaults-start
   prefix: "Components that",
-  phrases: "feel alive, you can own, ship today",
+  phrases: ["feel alive", "you can own", "ship today"],
   as: "h2",
   textColor: "#0C0A09",
   accentColor: "#6D28D9",
@@ -56,7 +56,6 @@ export function TypewriterText({
   ...props
 }: TypewriterTextProps) {
   const phrases = phrasesText
-    .split(",")
     .map((phrase) => phrase.trim())
     .filter(Boolean);
   const phraseKey = phrases.join("\u0000");

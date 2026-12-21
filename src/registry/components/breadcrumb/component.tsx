@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, CSSProperties } from "react";
 
 export type BreadcrumbConfig = {
-  labels: string;
+  labels: string[];
   separator: "slash" | "chevron" | "dot";
   showHomeIcon: boolean;
   textColor: string;
@@ -13,7 +13,7 @@ export type BreadcrumbConfig = {
 
 export const breadcrumbDefaults: BreadcrumbConfig = {
   // @pui-defaults-start
-  labels: "Home, Components, Navigation, Breadcrumb",
+  labels: ["Home", "Components", "Navigation", "Breadcrumb"],
   separator: "chevron",
   showHomeIcon: true,
   textColor: "#6B6866",
@@ -59,7 +59,6 @@ export function Breadcrumb({
   const crumbs: BreadcrumbItem[] =
     items ??
     labels
-      .split(",")
       .map((label) => label.trim())
       .filter(Boolean)
       .map((label) => ({ label, href: "#" }));

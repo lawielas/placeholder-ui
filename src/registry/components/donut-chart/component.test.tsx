@@ -5,19 +5,29 @@ import { DonutChart } from "./component";
 
 describe("DonutChart", () => {
   it("shows the total, and shares that always add up to 100", () => {
-    render(<DonutChart data={"A, 1\nB, 1\nC, 1"} compact={false} />);
+    render(<DonutChart data={[
+      { label: "A", value: 1 },
+      { label: "B", value: 1 },
+      { label: "C", value: 1 },
+    ]} compact={false} />);
     expect(screen.getByRole("group")).toHaveAccessibleDescription(/Total 3\. A 34%, B 33%, C 33%\./);
   });
 
   it("lists every slice with its value and share", () => {
-    render(<DonutChart data={"Search, 4200\nDirect, 2800"} />);
+    render(<DonutChart data={[
+      { label: "Search", value: 4200 },
+      { label: "Direct", value: 2800 },
+    ]} />);
     const items = screen.getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Search4.2K · 60%");
     expect(items[1]).toHaveTextContent("Direct2.8K · 40%");
   });
 
   it("reads slices with the arrow keys, wrapping around", () => {
-    const { container } = render(<DonutChart data={"A, 3\nB, 1"} compact={false} />);
+    const { container } = render(<DonutChart data={[
+      { label: "A", value: 3 },
+      { label: "B", value: 1 },
+    ]} compact={false} />);
     const chart = screen.getByRole("group");
     const live = container.querySelector("[aria-live]")!;
     fireEvent.focus(chart);
@@ -29,7 +39,7 @@ describe("DonutChart", () => {
   });
 
   it("leaves a gap between slices and draws at most eight", () => {
-    const data = Array.from({ length: 10 }, (_, index) => `S${index}, ${index + 1}`).join("\n");
+    const data = Array.from({ length: 10 }, (_, index) => ({ label: `S${index}`, value: index + 1 }));
     const { container } = render(<DonutChart data={data} />);
     const slices = container.querySelectorAll("[data-slice]");
     expect(slices).toHaveLength(8);

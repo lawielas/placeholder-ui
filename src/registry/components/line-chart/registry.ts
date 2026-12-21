@@ -1,12 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { LineChart, lineChartDefaults, type LineChartConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
-
-const DATA_LINE = /^\s*[^,]{1,24},\s*\d+(\.\d+)?(\s*,\s*\d+(\.\d+)?){0,2}\s*$/;
 
 export const lineChart: ComponentDefinition<LineChartConfig> = {
   id: "line-chart",
@@ -26,14 +23,8 @@ export const lineChart: ComponentDefinition<LineChartConfig> = {
   schema: z
     .object({
       title: z.string().trim().min(1, "Charts need a title; it names the chart for screen readers.").max(60),
-      data: z
-        .string()
-        .max(3000)
-        .refine((value) => {
-          const lines = value.split("\n").filter((line) => line.trim());
-          return lines.length >= 2 && lines.length <= 60 && lines.every((line) => DATA_LINE.test(line));
-        }, 'Write 2 to 60 lines as "Label, value" (up to three values for three series), e.g. "W1, 1200, 980". Values can\'t be negative.'),
-      seriesNames: z.string().max(80),
+      data: listOf(z.object({ label: requiredText(24, "Label this row."), values: z.array(z.number().min(0, "Values can't be negative.")).min(1).max(3) }).strict(), 2, 60, "row"),
+      seriesNames: listOf(requiredText(24, "Name this series."), 1, 3, "series name"),
       variant: z.enum(["line", "area"]),
       curve: z.enum(["smooth", "straight"]),
       showDots: z.boolean(),
@@ -54,8 +45,22 @@ export const lineChart: ComponentDefinition<LineChartConfig> = {
 
   controls: [
     { key: "title", label: "Title", type: "text", group: "Data" },
-    { key: "data", label: "Data", type: "text", multiline: true, group: "Data", description: 'One point per line: "Label, value" — or "Label, a, b, c" for up to three series.' },
-    { key: "seriesNames", label: "Series Names", type: "text", group: "Data", description: "Comma-separated, in the same order as the values." },
+    {
+      key: "data",
+      label: "Data",
+      type: "list",
+      group: "Data",
+      itemLabel: "Row",
+      min: 2,
+      max: 60,
+      fields: [
+        { key: "label", label: "Label", type: "text" },
+        { key: "values", label: "Values", type: "numbers", namesFrom: "seriesNames" },
+      ],
+      newItem: { label: "New", values: [1000, 500] },
+      description: "One value per series. Values can't be negative.",
+    },
+    { key: "seriesNames", label: "Series", type: "list", group: "Data", itemLabel: "Series", min: 1, max: 3, newItem: "New series", description: "Up to three. Each row gets a value per series." },
     {
       key: "variant",
       label: "Style",
@@ -98,10 +103,44 @@ export const lineChart: ComponentDefinition<LineChartConfig> = {
 
   brand: { textColor: "text", mutedColor: "muted", surfaceColor: "surface" },
 
+  explainer: {
+    summary: "A line or area chart that you can explore by keyboard or read as a table.",
+    steps: [
+      {
+        title: "Show data",
+        body: "“Show data” opens a real table with every point, for anyone who'd rather read than look.",
+        diagram: "chart-table",
+      },
+      {
+        title: "Explore by keyboard",
+        body: "Arrow keys move a crosshair between points, and each value is read aloud through a polite live region.",
+        diagram: "arrow-keys",
+      },
+      {
+        title: "Motion that respects people",
+        body: "The line draws in, unless reduced motion is on.",
+        diagram: "reduced-motion",
+      },
+    ],
+  },
+
   presets: [
     { group: "Examples", id: "area", name: "Area", values: { variant: "area", curve: "smooth" } },
-    { group: "Examples", id: "single", name: "Single line", values: { variant: "line", title: "Response time", seriesNames: "p95", suffix: "ms", compact: false, data: "Mon, 182\nTue, 176\nWed, 201\nThu, 168\nFri, 159\nSat, 143\nSun, 151", showDots: true } },
-    { group: "Examples", id: "three", name: "Three series", values: { title: "Plan revenue", seriesNames: "Team, Pro, Free", prefix: "$", data: "Q1, 12000, 8000, 900\nQ2, 15500, 9400, 1200\nQ3, 19000, 10100, 1500\nQ4, 24000, 11800, 1700", variant: "line" } },
+    { group: "Examples", id: "single", name: "Single line", values: { variant: "line", title: "Response time", seriesNames: ["p95"], suffix: "ms", compact: false, data: [
+      { label: "Mon", values: [182] },
+      { label: "Tue", values: [176] },
+      { label: "Wed", values: [201] },
+      { label: "Thu", values: [168] },
+      { label: "Fri", values: [159] },
+      { label: "Sat", values: [143] },
+      { label: "Sun", values: [151] },
+    ], showDots: true } },
+    { group: "Examples", id: "three", name: "Three series", values: { title: "Plan revenue", seriesNames: ["Team", "Pro", "Free"], prefix: "$", data: [
+      { label: "Q1", values: [12000, 8000, 900] },
+      { label: "Q2", values: [15500, 9400, 1200] },
+      { label: "Q3", values: [19000, 10100, 1500] },
+      { label: "Q4", values: [24000, 11800, 1700] },
+    ], variant: "line" } },
     { group: "Theme", id: "light", name: "Light", values: { surfaceColor: "#FFFFFF", textColor: "#191919", mutedColor: "#666666", gridColor: "#E8E8E8", series1Color: "#257DE0", series2Color: "#F47230", series3Color: "#00B894" } },
     { group: "Theme", id: "dark", name: "Dark", values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", gridColor: "#2E2E2E", series1Color: "#338CED", series2Color: "#E76624", series3Color: "#00A888" } },
   ],

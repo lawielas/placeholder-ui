@@ -13,7 +13,12 @@ beforeAll(() => {
   };
 });
 
-const COMMANDS = "Pages: Home\nPages: Pricing\nSettings: Dark mode\nLog out";
+const COMMANDS = [
+  { group: "Pages", label: "Home" },
+  { group: "Pages", label: "Pricing" },
+  { group: "Settings", label: "Dark mode" },
+  { group: "Commands", label: "Log out" },
+];
 
 function openPalette(props = {}) {
   render(<CommandPalette commands={COMMANDS} {...props} />);

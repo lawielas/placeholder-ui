@@ -9,7 +9,8 @@ import {
 } from "react";
 
 export type DockConfig = {
-  items: string;
+  /** Each icon is one SVG path on a 24×24 grid (Lucide, ISC license). */
+  items: { label: string; icon: string }[];
   baseSize: number;
   magnification: number;
   reach: number;
@@ -23,7 +24,14 @@ export type DockConfig = {
 
 export const dockDefaults: DockConfig = {
   // @pui-defaults-start
-  items: "Home, Search, Inbox, Calendar, Music, Settings",
+  items: [
+    { label: "Home", icon: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" },
+    { label: "Search", icon: "M21 21l-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" },
+    { label: "Inbox", icon: "M22 12L16 12L14 15L10 15L8 12L2 12M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" },
+    { label: "Calendar", icon: "M8 2v3M16 2v3M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2ZM3 9h18" },
+    { label: "Music", icon: "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" },
+    { label: "Settings", icon: "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z" },
+  ],
   baseSize: 44,
   magnification: 165,
   reach: 140,
@@ -36,25 +44,13 @@ export const dockDefaults: DockConfig = {
   // @pui-defaults-end
 };
 
-export type DockItem = { label: string; href: string; icon?: ReactNode };
+export type DockItem = { label: string; href: string; icon: ReactNode };
 
 type DockProps = Partial<DockConfig> &
   ComponentPropsWithoutRef<"nav"> & {
-    /** Real links (and icons) for your app. Falls back to `items` (comma-separated). */
+    /** Real links (and icons) for your app. Falls back to `items`. */
     links?: DockItem[];
   };
-
-// Generic icons used in order when no custom icon is given.
-const ICONS = [
-  "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
-  "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3",
-  "M4 5h16v14H4zM4 7l8 6 8-6",
-  "M7 3v3M17 3v3M4 8h16M5 5h14v15H5z",
-  "M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
-  "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
-  "M20 21a8 8 0 1 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-  "M12 21s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z",
-];
 
 /**
  * A dock whose icons grow as the pointer passes over them. Sizes are written
@@ -80,11 +76,7 @@ export function Dock({
   const listRef = useRef<HTMLUListElement>(null);
   const entries: DockItem[] =
     links ??
-    items
-      .split(",")
-      .map((label) => label.trim())
-      .filter(Boolean)
-      .map((label) => ({ label, href: "#" }));
+    items.map((item) => ({ label: item.label.trim(), href: "#", icon: <DockIcon d={item.icon} /> }));
 
   function resize(pointerX: number | null) {
     const list = listRef.current;
@@ -160,20 +152,7 @@ export function Dock({
                 } as CSSProperties
               }
             >
-              {entry.icon ?? (
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  className="size-[52%]"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={ICONS[index % ICONS.length]} />
-                </svg>
-              )}
+              {entry.icon}
             </a>
             <span
               aria-hidden="true"
@@ -186,5 +165,22 @@ export function Dock({
         ))}
       </ul>
     </nav>
+  );
+}
+
+function DockIcon({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-[52%]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
   );
 }

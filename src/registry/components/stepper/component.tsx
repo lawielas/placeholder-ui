@@ -3,7 +3,7 @@
 import { useState, type ComponentPropsWithoutRef } from "react";
 
 export type StepperConfig = {
-  steps: string;
+  steps: string[];
   currentStep: number;
   orientation: "horizontal" | "vertical";
   showControls: boolean;
@@ -16,7 +16,7 @@ export type StepperConfig = {
 
 export const stepperDefaults: StepperConfig = {
   // @pui-defaults-start
-  steps: "Account, Profile, Billing, Done",
+  steps: ["Account", "Profile", "Billing", "Done"],
   currentStep: 1,
   orientation: "horizontal",
   showControls: true,
@@ -55,7 +55,7 @@ export function Stepper({
   style,
   ...props
 }: StepperProps) {
-  const steps = stepsText.split(",").map((step) => step.trim()).filter(Boolean);
+  const steps = stepsText.map((step) => step.trim()).filter(Boolean);
   const [internal, setInternal] = useState(Math.min(currentStep, steps.length - 1));
   const current = Math.min(stepProp ?? internal, steps.length - 1);
   const vertical = orientation === "vertical";

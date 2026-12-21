@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type HTMLAttr
 export type CommandPaletteConfig = {
   triggerLabel: string;
   placeholder: string;
-  commands: string;
+  commands: { group: string; label: string }[];
   emptyText: string;
   shortcut: boolean;
   backgroundColor: string;
@@ -21,7 +21,16 @@ export const commandPaletteDefaults: CommandPaletteConfig = {
   triggerLabel: "Search…",
   placeholder: "Type a command or search…",
   commands:
-    "Suggestions: Open studio\nSuggestions: Browse components\nSuggestions: Read the docs\nComponents: Gradient Button\nComponents: Glass Card\nComponents: Command Palette\nSettings: Toggle dark mode\nSettings: Keyboard shortcuts",
+    [
+    { group: "Suggestions", label: "Open studio" },
+    { group: "Suggestions", label: "Browse components" },
+    { group: "Suggestions", label: "Read the docs" },
+    { group: "Components", label: "Gradient Button" },
+    { group: "Components", label: "Glass Card" },
+    { group: "Components", label: "Command Palette" },
+    { group: "Settings", label: "Toggle dark mode" },
+    { group: "Settings", label: "Keyboard shortcuts" },
+  ],
   emptyText: "No results found.",
   shortcut: true,
   backgroundColor: "#FFFFFF",
@@ -41,16 +50,11 @@ type CommandPaletteProps = Partial<CommandPaletteConfig> &
 
 type Command = { group: string; label: string };
 
-/** "Group: Label" lines become commands (a line without a group goes under "Commands"). */
-function parseCommands(source: string): Command[] {
-  return source.split("\n").flatMap((line) => {
-    const text = line.trim();
-    if (!text) return [];
-    const split = text.indexOf(":");
-    return split > 0
-      ? [{ group: text.slice(0, split).trim(), label: text.slice(split + 1).trim() }]
-      : [{ group: "Commands", label: text }];
-  });
+/** Commands with a label (empty ones are skipped). */
+function parseCommands(source: { group: string; label: string }[]): Command[] {
+  return source
+    .filter((command) => command.label.trim())
+    .map((command) => ({ group: command.group.trim() || "Commands", label: command.label.trim() }));
 }
 
 const subscribeNever = () => () => {};

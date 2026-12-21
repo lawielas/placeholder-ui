@@ -8,11 +8,15 @@ afterEach(() => {
   delete (SVGElement.prototype as { animate?: unknown }).animate;
 });
 
-const DATA = "Jan, 4200, 2600\nFeb, 5100, 2900\nMar, 7400, 3100";
+const DATA = [
+  { label: "Jan", values: [4200, 2600] },
+  { label: "Feb", values: [5100, 2900] },
+  { label: "Mar", values: [7400, 3100] },
+];
 
 describe("BarChart", () => {
   it("is a focusable, labelled chart with a summary", () => {
-    render(<BarChart title="Revenue" data={DATA} seriesNames="Revenue, Costs" />);
+    render(<BarChart title="Revenue" data={DATA} seriesNames={["Revenue", "Costs"]} />);
     const chart = screen.getByRole("group", { name: /Revenue\. Use the arrow keys/ });
     expect(chart).toHaveAttribute("tabindex", "0");
     expect(chart).toHaveAccessibleDescription(/3 bar groups, Jan to Mar, comparing Revenue and Costs\. Highest: Mar Revenue at \$7\.4K/);
@@ -26,7 +30,7 @@ describe("BarChart", () => {
   });
 
   it("reads each group aloud with the arrow keys", () => {
-    const { container } = render(<BarChart data={DATA} seriesNames="Revenue, Costs" />);
+    const { container } = render(<BarChart data={DATA} seriesNames={["Revenue", "Costs"]} />);
     const chart = screen.getByRole("group", { name: /arrow keys/ });
     const live = container.querySelector("[aria-live]")!;
     fireEvent.focus(chart);
@@ -38,23 +42,28 @@ describe("BarChart", () => {
   });
 
   it("has a data table with every value", () => {
-    render(<BarChart data={DATA} seriesNames="Revenue, Costs" compact={false} />);
+    render(<BarChart data={DATA} seriesNames={["Revenue", "Costs"]} compact={false} />);
     const table = screen.getByRole("table", { hidden: true });
     expect(within(table).getAllByRole("row", { hidden: true })).toHaveLength(4);
     expect(within(table).getByText("$7,400")).toBeInTheDocument();
   });
 
   it("stacks segments with a gap, rounding only the top one", () => {
-    const { container } = render(<BarChart data="A, 50, 50" mode="stacked" animate={false} />);
+    const { container } = render(<BarChart data={[
+      { label: "A", values: [50, 50] },
+    ]} mode="stacked" animate={false} />);
     const [lower, upper] = [...container.querySelectorAll("[data-column] path")].map((path) => path.getAttribute("d")!);
     expect(lower).not.toContain("Q");
     expect(upper).toContain("Q");
   });
 
   it("only legends two or more series", () => {
-    const { container, rerender } = render(<BarChart data="A, 1\nB, 2" />);
+    const { container, rerender } = render(<BarChart data={[
+      { label: "A", values: [1] },
+      { label: "B", values: [2] },
+    ]} seriesNames={["Sales"]} />);
     expect(container.querySelector("figcaption [aria-hidden]")).toBeNull();
-    rerender(<BarChart data={DATA} seriesNames="Revenue, Costs" />);
+    rerender(<BarChart data={DATA} seriesNames={["Revenue", "Costs"]} />);
     expect(container.querySelector("figcaption")).toHaveTextContent("RevenueCosts");
   });
 

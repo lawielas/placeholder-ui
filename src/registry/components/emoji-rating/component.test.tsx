@@ -28,7 +28,7 @@ describe("EmojiRating", () => {
   });
 
   it("uses as many faces as both lists allow", () => {
-    render(<EmojiRating labels="No, Yes" emojis="👎 👍" />);
+    render(<EmojiRating faces={[{ emoji: "👎", label: "No" }, { emoji: "👍", label: "Yes" }]} />);
     expect(screen.getAllByRole("radio")).toHaveLength(2);
   });
 });

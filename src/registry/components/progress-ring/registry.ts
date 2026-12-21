@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { ProgressRing, progressRingDefaults, type ProgressRingConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const progressRing: ComponentDefinition<ProgressRingConfig> = {
   id: "progress-ring",

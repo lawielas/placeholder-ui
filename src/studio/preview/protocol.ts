@@ -58,13 +58,28 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isPrimitiveRecord(value: unknown): value is ComponentConfig {
-  return (
-    isRecord(value) &&
-    Object.values(value).every((item) =>
-      ["string", "number", "boolean"].includes(typeof item),
-    )
+const isScalar = (item: unknown) => ["string", "number", "boolean"].includes(typeof item);
+
+/** Scalars, lists of scalars, and lists of rows (whose fields may be short lists, like a column's links). */
+function isConfigValue(item: unknown): boolean {
+  if (isScalar(item)) return true;
+  if (!Array.isArray(item) || item.length > 50) return false;
+  return item.every(
+    (entry) =>
+      isScalar(entry) ||
+      (isRecord(entry) &&
+        Object.values(entry).every(
+          (field) =>
+            isScalar(field) ||
+            (Array.isArray(field) &&
+              field.length <= 50 &&
+              field.every((inner) => isScalar(inner) || (isRecord(inner) && Object.values(inner).every(isScalar)))),
+        )),
   );
+}
+
+function isPrimitiveRecord(value: unknown): value is ComponentConfig {
+  return isRecord(value) && Object.values(value).every(isConfigValue);
 }
 
 export function isRenderMessage(data: unknown): data is RenderMessage {

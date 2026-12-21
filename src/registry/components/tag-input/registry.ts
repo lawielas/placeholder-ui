@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { TagInput, tagInputDefaults, type TagInputConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const tagInput: ComponentDefinition<TagInputConfig> = {
   id: "tag-input",
@@ -24,7 +23,7 @@ export const tagInput: ComponentDefinition<TagInputConfig> = {
   schema: z
     .object({
       label: z.string().min(1).max(40),
-      initialTags: z.string().max(200),
+      initialTags: listOf(requiredText(30), 0, 20, "tag"),
       placeholder: z.string().max(40),
       maxTags: z.number().int().min(1).max(20),
       tagColor: hexColor,
@@ -41,7 +40,7 @@ export const tagInput: ComponentDefinition<TagInputConfig> = {
 
   controls: [
     { key: "label", label: "Label", type: "text", group: "Content" },
-    { key: "initialTags", label: "Starting Tags", type: "text", group: "Content", description: "Comma-separated." },
+    { key: "initialTags", label: "Starting Tags", type: "list", group: "Content", itemLabel: "Tag", min: 0, max: 20, newItem: "New tag" },
     { key: "placeholder", label: "Placeholder", type: "text", group: "Content" },
     { key: "maxTags", label: "Max Tags", type: "slider", group: "Behavior", min: 1, max: 20, step: 1 },
     { key: "tagColor", label: "Tag Background", type: "color", group: "Appearance" },

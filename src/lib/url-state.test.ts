@@ -77,3 +77,29 @@ describe("decodeConfig", () => {
     expect(config.label).toBe(label);
   });
 });
+
+describe("list settings in links", () => {
+  it("round-trips a list as JSON and validates it on the way back", async () => {
+    const { stepper } = await import("@/registry/components/stepper/registry");
+    const config = { ...stepper.defaults, steps: ["Cart", "Pay"] };
+    const search = encodeConfig(stepper.defaults, config);
+    expect(new URLSearchParams(search).get("steps")).toBe('["Cart","Pay"]');
+    expect(decodeConfig(stepper, search).config.steps).toEqual(["Cart", "Pay"]);
+    // Too few steps, not JSON, or the wrong shape: rejected, defaults kept.
+    for (const bad of ['["Only"]', "Only", '{"a":1}', '[{"a":1},{"b":2}]']) {
+      const result = decodeConfig(stepper, `steps=${encodeURIComponent(bad)}`);
+      expect(result.rejected).toEqual(["steps"]);
+      expect(result.config.steps).toEqual(stepper.defaults.steps);
+    }
+  });
+
+  it("still reads links shared before lists, when they were comma-separated", async () => {
+    const { stepper } = await import("@/registry/components/stepper/registry");
+    expect(decodeConfig(stepper, "steps=Cart%2C+Pay").config.steps).toEqual(["Cart", "Pay"]);
+  });
+
+  it("leaves an unchanged list out of the link", async () => {
+    const { stepper } = await import("@/registry/components/stepper/registry");
+    expect(encodeConfig(stepper.defaults, { ...stepper.defaults, steps: [...stepper.defaults.steps] })).toBe("");
+  });
+});

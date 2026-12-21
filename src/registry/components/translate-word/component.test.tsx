@@ -8,7 +8,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const WORDS = "en: hello\nes: hola\nar: مرحبًا";
+const WORDS = [
+  { lang: "en", text: "hello" },
+  { lang: "es", text: "hola" },
+  { lang: "ar", text: "مرحبًا" },
+];
 const shown = (container: HTMLElement) => container.querySelector("[data-phrase='shown']");
 
 describe("TranslateWord", () => {
@@ -35,7 +39,11 @@ describe("TranslateWord", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       return { width: [...(this.textContent ?? "")].length * 20 } as DOMRect;
     });
-    const { container } = render(<TranslateWord words={"en: hello\nes: hola\nfr: bonjour"} interval={1000} />);
+    const { container } = render(<TranslateWord words={[
+      { lang: "en", text: "hello" },
+      { lang: "es", text: "hola" },
+      { lang: "fr", text: "bonjour" },
+    ]} interval={1000} />);
     const slot = container.querySelector<HTMLElement>("[data-slot]")!;
     expect(slot.style.width).toBe("100px");
     act(() => vi.advanceTimersByTime(1000));
@@ -67,17 +75,26 @@ describe("TranslateWord", () => {
   });
 
   it("can hide the pause button", () => {
-    render(<TranslateWord words={"en: hello\nes: hola"} showPauseButton={false} />);
+    render(<TranslateWord words={[
+      { lang: "en", text: "hello" },
+      { lang: "es", text: "hola" },
+    ]} showPauseButton={false} />);
     expect(screen.queryByRole("button", { name: /translations/ })).not.toBeInTheDocument();
   });
 
   it("can be paused from outside with the paused prop", () => {
     vi.useFakeTimers();
-    const { container, rerender } = render(<TranslateWord words={"en: hello\nes: hola"} showPauseButton={false} paused interval={1000} />);
+    const { container, rerender } = render(<TranslateWord words={[
+      { lang: "en", text: "hello" },
+      { lang: "es", text: "hola" },
+    ]} showPauseButton={false} paused interval={1000} />);
     act(() => vi.advanceTimersByTime(3000));
     expect(container.querySelector("[data-phrase='shown']")).toHaveAttribute("lang", "en");
 
-    rerender(<TranslateWord words={"en: hello\nes: hola"} showPauseButton={false} paused={false} interval={1000} />);
+    rerender(<TranslateWord words={[
+      { lang: "en", text: "hello" },
+      { lang: "es", text: "hola" },
+    ]} showPauseButton={false} paused={false} interval={1000} />);
     act(() => vi.advanceTimersByTime(1000));
     expect(container.querySelector("[data-phrase='shown']")).toHaveAttribute("lang", "es");
   });

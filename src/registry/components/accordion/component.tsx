@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
 
 export type AccordionConfig = {
-  items: string;
+  items: { title: string; content: string }[];
   allowMultiple: boolean;
   defaultOpen: number;
   icon: "chevron" | "plus";
@@ -20,7 +20,12 @@ export type AccordionConfig = {
 export const accordionDefaults: AccordionConfig = {
   // @pui-defaults-start
   items:
-    "Do I need to install a package? | No. You copy the component's code into your project, so there's nothing to install or keep updated.\nDoes it work with Next.js and Vite? | Yes. Components are plain React and Tailwind CSS, so they work in Next.js, Vite, Remix and any React app.\nAre the components accessible? | Every component is keyboard friendly, checked with axe in three browsers, and meets WCAG AA contrast by default.\nCan I change the design? | Customize it in the studio, then keep editing the copied code. It's yours.",
+    [
+    { title: "Do I need to install a package?", content: "No. You copy the component's code into your project, so there's nothing to install or keep updated." },
+    { title: "Does it work with Next.js and Vite?", content: "Yes. Components are plain React and Tailwind CSS, so they work in Next.js, Vite, Remix and any React app." },
+    { title: "Are the components accessible?", content: "Every component is keyboard friendly, checked with axe in three browsers, and meets WCAG AA contrast by default." },
+    { title: "Can I change the design?", content: "Customize it in the studio, then keep editing the copied code. It's yours." },
+  ],
   allowMultiple: false,
   defaultOpen: 1,
   icon: "chevron",
@@ -37,15 +42,9 @@ export const accordionDefaults: AccordionConfig = {
 
 type AccordionProps = Partial<AccordionConfig> & HTMLAttributes<HTMLDivElement>;
 
-/** "Title | Content" lines become items. */
-function parseItems(source: string) {
-  return source.split("\n").flatMap((line) => {
-    const split = line.indexOf("|");
-    if (split < 0) return [];
-    const title = line.slice(0, split).trim();
-    const content = line.slice(split + 1).trim();
-    return title ? [{ title, content }] : [];
-  });
+/** Sections with a title (empty ones are skipped). */
+function parseItems(source: { title: string; content: string }[]) {
+  return source.filter((item) => item.title.trim());
 }
 
 /**

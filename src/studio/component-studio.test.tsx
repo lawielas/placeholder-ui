@@ -80,7 +80,7 @@ describe("ComponentStudio", () => {
     const frame = screen.getByTitle("Animated Switch preview");
 
     expect(frame).toHaveAttribute("src", "/preview/animated-switch");
-    expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin");
+    expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin allow-forms");
 
     await user.click(screen.getByRole("button", { name: "Mobile 375" }));
     expect(frame.style.width).toBe("375px");

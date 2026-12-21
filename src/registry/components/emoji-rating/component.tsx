@@ -4,8 +4,8 @@ import { useId, useState, type FieldsetHTMLAttributes } from "react";
 
 export type EmojiRatingConfig = {
   question: string;
-  labels: string;
-  emojis: string;
+  /** One per face, worst first. The word is what screen readers hear. */
+  faces: { emoji: string; label: string }[];
   thanks: string;
   showLabel: boolean;
   size: number;
@@ -17,8 +17,13 @@ export type EmojiRatingConfig = {
 export const emojiRatingDefaults: EmojiRatingConfig = {
   // @pui-defaults-start
   question: "How was your experience?",
-  labels: "Terrible, Bad, Okay, Good, Great",
-  emojis: "😡 🙁 😐 🙂 😍",
+  faces: [
+    { emoji: "😡", label: "Terrible" },
+    { emoji: "🙁", label: "Bad" },
+    { emoji: "😐", label: "Okay" },
+    { emoji: "🙂", label: "Good" },
+    { emoji: "😍", label: "Great" },
+  ],
   thanks: "Thanks for your feedback!",
   showLabel: true,
   size: 40,
@@ -43,8 +48,7 @@ type EmojiRatingProps = Partial<EmojiRatingConfig> &
  */
 export function EmojiRating({
   question = emojiRatingDefaults.question,
-  labels: labelsText = emojiRatingDefaults.labels,
-  emojis: emojisText = emojiRatingDefaults.emojis,
+  faces = emojiRatingDefaults.faces,
   thanks = emojiRatingDefaults.thanks,
   showLabel = emojiRatingDefaults.showLabel,
   size = emojiRatingDefaults.size,
@@ -58,9 +62,9 @@ export function EmojiRating({
   ...props
 }: EmojiRatingProps) {
   const fallbackName = useId();
-  const labels = labelsText.split(",").map((label) => label.trim()).filter(Boolean);
-  const emojis = emojisText.trim().split(/\s+/).filter(Boolean);
-  const count = Math.min(labels.length, emojis.length);
+  const labels = faces.map((face) => face.label.trim());
+  const emojis = faces.map((face) => face.emoji.trim());
+  const count = faces.length;
   const [rating, setRating] = useState(0);
 
   return (

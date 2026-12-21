@@ -8,7 +8,8 @@ import {
 } from "react";
 
 export type TranslateTextConfig = {
-  phrases: string;
+  /** Translations: a language code (BCP 47, like es or pt-BR) and its text. */
+  phrases: { lang: string; text: string }[];
   as: "h1" | "h2" | "h3" | "p";
   effect: "blur" | "slide" | "cascade" | "typewriter";
   interval: number;
@@ -23,7 +24,17 @@ export type TranslateTextConfig = {
 export const translateTextDefaults: TranslateTextConfig = {
   // @pui-defaults-start
   phrases:
-    "en: Design for every language\nes: Diseña para cada idioma\nfr: Concevez pour chaque langue\nde: Gestalte für jede Sprache\nja: あらゆる言語のためにデザインしよう\nar: صمّم لكل لغة\nhi: हर भाषा के लिए डिज़ाइन करें\nzh: 为每一种语言而设计\nko: 모든 언어를 위해 디자인하세요",
+    [
+    { lang: "en", text: "Design for every language" },
+    { lang: "es", text: "Diseña para cada idioma" },
+    { lang: "fr", text: "Concevez pour chaque langue" },
+    { lang: "de", text: "Gestalte für jede Sprache" },
+    { lang: "ja", text: "あらゆる言語のためにデザインしよう" },
+    { lang: "ar", text: "صمّم لكل لغة" },
+    { lang: "hi", text: "हर भाषा के लिए डिज़ाइन करें" },
+    { lang: "zh", text: "为每一种语言而设计" },
+    { lang: "ko", text: "모든 언어를 위해 디자인하세요" },
+  ],
   as: "h2",
   effect: "blur",
   interval: 2600,
@@ -95,18 +106,12 @@ const LANGUAGE_NAMES: Record<string, [string, string]> = {
   am: ["አማርኛ", "Amharic"],
 };
 
-const LINE = /^\s*([A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*)\s*:\s*(.+?)\s*$/;
-
-/** "es: Hola" lines become phrases tagged with their language and direction. */
-function parsePhrases(source: string): Phrase[] {
-  return source.split("\n").flatMap((line) => {
-    const match = LINE.exec(line);
-    if (!match) return [];
-    const lang = match[1];
-    const base = lang.split("-")[0].toLowerCase();
-    return [
-      { lang, dir: RTL_LANGUAGES.has(base) ? "rtl" : "ltr", text: match[2] },
-    ];
+/** Tag each translation with its direction (Arabic, Hebrew… read right to left). */
+function parsePhrases(source: { lang: string; text: string }[]): Phrase[] {
+  return source.flatMap(({ lang, text }) => {
+    if (!lang.trim() || !text.trim()) return [];
+    const base = lang.trim().split("-")[0].toLowerCase();
+    return [{ lang: lang.trim(), dir: RTL_LANGUAGES.has(base) ? "rtl" : "ltr", text: text.trim() }];
   });
 }
 

@@ -1,10 +1,11 @@
 import { z } from "zod";
 
+import { blockBrand, headingLevel, themePresets } from "../../shared/blocks";
+import { hexColor } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { HeroSection, heroSectionDefaults, type HeroSectionConfig } from "./component";
 
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 // Page anchors, site paths, web and mail links only (never javascript:).
 const href = z
   .string()
@@ -40,7 +41,7 @@ export const heroSection: ComponentDefinition<HeroSectionConfig> = {
       proof: z.string().max(60),
       layout: z.enum(["centered", "split"]),
       backdrop: z.enum(["none", "dots", "glow"]),
-      headingLevel: z.enum(["h1", "h2"]),
+      headingLevel,
       backgroundColor: hexColor,
       textColor: hexColor,
       mutedColor: hexColor,
@@ -109,15 +110,7 @@ export const heroSection: ComponentDefinition<HeroSectionConfig> = {
     { label: "Primary button", foreground: "accentTextColor", background: "accentColor" },
   ],
 
-  brand: {
-    backgroundColor: "surface",
-    textColor: "text",
-    mutedColor: "muted",
-    accentColor: "primary",
-    accentTextColor: "onPrimary",
-    borderColor: "border",
-    borderRadius: "radius",
-  },
+  brand: { ...blockBrand, accentTextColor: "onPrimary", borderRadius: "radius" },
 
   presets: [
     { id: "split", name: "Product", values: { layout: "split", backdrop: "glow" } },
@@ -136,7 +129,6 @@ export const heroSection: ComponentDefinition<HeroSectionConfig> = {
         proof: "No credit card needed",
       },
     },
-    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917", mutedColor: "#57534E", accentColor: "#6D28D9", accentTextColor: "#FFFFFF", borderColor: "#E7E5E4" } },
-    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", textColor: "#FAFAF9", mutedColor: "#A8A29E", accentColor: "#A78BFA", accentTextColor: "#1C1917", borderColor: "#292524" } },
+    ...themePresets({ accentTextColor: "#FFFFFF" }, { accentTextColor: "#1C1917" }),
   ],
 };

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import {
@@ -7,8 +8,6 @@ import {
   typewriterTextDefaults,
   type TypewriterTextConfig,
 } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const typewriterText: ComponentDefinition<TypewriterTextConfig> = {
   id: "typewriter-text",
@@ -28,13 +27,7 @@ export const typewriterText: ComponentDefinition<TypewriterTextConfig> = {
   schema: z
     .object({
       prefix: z.string().max(40),
-      phrases: z
-        .string()
-        .max(160)
-        .refine((value) => {
-          const count = value.split(",").filter((item) => item.trim()).length;
-          return count >= 1 && count <= 6;
-        }, "List 1 to 6 phrases, separated by commas."),
+      phrases: listOf(requiredText(60), 1, 6, "phrase"),
       as: z.enum(["h1", "h2", "p"]),
       textColor: hexColor,
       accentColor: hexColor,
@@ -49,7 +42,7 @@ export const typewriterText: ComponentDefinition<TypewriterTextConfig> = {
 
   controls: [
     { key: "prefix", label: "Fixed Text", type: "text", group: "Content" },
-    { key: "phrases", label: "Phrases", type: "text", group: "Content", description: "Comma-separated, typed in turn." },
+    { key: "phrases", label: "Phrases", type: "list", group: "Content", itemLabel: "Phrase", min: 1, max: 6, newItem: "a new phrase" },
     {
       key: "as",
       label: "HTML Element",
@@ -75,7 +68,7 @@ export const typewriterText: ComponentDefinition<TypewriterTextConfig> = {
 
   presets: [
     { id: "violet", name: "Violet", values: { textColor: "#0C0A09", accentColor: "#6D28D9" } },
-    { id: "terminal", name: "Terminal", values: { textColor: "#166534", accentColor: "#15803D", prefix: "$", phrases: "pnpm install, pnpm dev, pnpm ship", typingSpeed: 50 } },
+    { id: "terminal", name: "Terminal", values: { textColor: "#166534", accentColor: "#15803D", prefix: "$", phrases: ["pnpm install", "pnpm dev", "pnpm ship"], typingSpeed: 50 } },
     { id: "slow", name: "Slow & calm", values: { typingSpeed: 140, deletingSpeed: 70, pause: 2800 } },
   ],
 };

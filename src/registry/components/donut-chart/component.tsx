@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardE
 
 export type DonutChartConfig = {
   title: string;
-  data: string;
+  data: { label: string; value: number }[];
   colors: string;
   centerLabel: string;
   thickness: number;
@@ -21,7 +21,13 @@ export type DonutChartConfig = {
 export const donutChartDefaults: DonutChartConfig = {
   // @pui-defaults-start
   title: "Traffic sources",
-  data: "Search, 4200\nDirect, 2800\nSocial, 1600\nReferral, 900\nEmail, 500",
+  data: [
+    { label: "Search", value: 4200 },
+    { label: "Direct", value: 2800 },
+    { label: "Social", value: 1600 },
+    { label: "Referral", value: 900 },
+    { label: "Email", value: 500 },
+  ],
   colors: "#257DE0, #F47230, #00B894, #F2A600, #EE7FAC, #008A17, #6A4CE2, #EC4647",
   centerLabel: "Visits",
   thickness: 28,
@@ -44,12 +50,9 @@ type DonutChartProps = Partial<DonutChartConfig> &
 
 type Slice = { label: string; value: number };
 
-function parseSlices(source: string): Slice[] {
-  return source.split("\n").flatMap((line) => {
-    const [label, raw] = line.split(",").map((part) => part.trim());
-    const value = Number(raw);
-    return label && Number.isFinite(value) && value > 0 ? [{ label, value }] : [];
-  });
+/** Slices with a label and a value above zero. */
+function parseSlices(source: Slice[]): Slice[] {
+  return source.filter((slice) => slice.label.trim() && Number.isFinite(slice.value) && slice.value > 0);
 }
 
 function formatValue(value: number, prefix: string, suffix: string, compact: boolean) {

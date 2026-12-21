@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { Accordion } from "./component";
 
-const ITEMS = "One | First answer\nTwo | Second answer\nThree | Third answer";
+const ITEMS = [
+  { title: "One", content: "First answer" },
+  { title: "Two", content: "Second answer" },
+  { title: "Three", content: "Third answer" },
+];
 
 describe("Accordion", () => {
   it("uses buttons in headings that control labelled regions", () => {

@@ -4,7 +4,7 @@ import { useEffect, useState, type HTMLAttributes } from "react";
 
 export type WordRotateConfig = {
   prefix: string;
-  words: string;
+  words: string[];
   suffix: string;
   as: "h1" | "h2" | "h3" | "p";
   effect: "slide" | "fade" | "flip";
@@ -17,7 +17,7 @@ export type WordRotateConfig = {
 export const wordRotateDefaults: WordRotateConfig = {
   // @pui-defaults-start
   prefix: "Build",
-  words: "faster, smarter, together, beautifully",
+  words: ["faster", "smarter", "together", "beautifully"],
   suffix: "",
   as: "h2",
   effect: "slide",
@@ -56,7 +56,6 @@ export function WordRotate({
   ...props
 }: WordRotateProps) {
   const words = wordsText
-    .split(",")
     .map((word) => word.trim())
     .filter(Boolean);
   const [index, setIndex] = useState(0);

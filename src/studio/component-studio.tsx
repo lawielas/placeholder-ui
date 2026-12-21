@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import { FONT_CATEGORIES, FONTS, getFont } from "@/config/fonts";
+import { sameValue } from "@/lib/config-value";
 import { saveLastStudio } from "@/lib/last-studio";
 
 import { brandValues, decodeKit, encodeKit } from "./brand-kit";
@@ -17,6 +18,7 @@ import type {
 } from "@/registry/types";
 
 import { ContrastPanel } from "./accessibility/contrast-panel";
+import { ExplainerButton } from "./explainer/explainer-dialog";
 import { CodePanel } from "./code-editor/code-panel";
 import { ControlRenderer } from "./controls/control-renderer";
 import { useComponentConfig } from "./hooks/use-component-config";
@@ -47,6 +49,7 @@ export function ComponentStudio<T extends ComponentConfig>({
     config,
     updateConfig,
     validateValue,
+    listIssues,
     applyPreset,
     resetProperty,
     resetConfig,
@@ -136,7 +139,7 @@ export function ComponentStudio<T extends ComponentConfig>({
   // A preset is active while every value it sets still matches, so one per
   // group can be active at a time (e.g. a Data preset and a Theme preset).
   const isActivePreset = (preset: (typeof definition.presets)[number]) =>
-    Object.entries(preset.values).every(([key, value]) => config[key] === value);
+    Object.entries(preset.values).every(([key, value]) => sameValue(config[key], value));
   // Theme (light/dark colors) always comes last, after the content presets.
   const presetGroups = [...new Set(definition.presets.map((preset) => preset.group ?? "Presets"))].sort(
     (a, b) => Number(a === "Theme") - Number(b === "Theme"),
@@ -174,6 +177,7 @@ export function ComponentStudio<T extends ComponentConfig>({
                   label: item.width ? `${item.label} ${item.width}` : item.label,
                 }))}
               />
+              {definition.explainer && <ExplainerButton name={definition.name} explainer={definition.explainer} />}
               <button
                 type="button"
                 onClick={copyLink}
@@ -349,12 +353,14 @@ export function ComponentStudio<T extends ComponentConfig>({
                     control={control}
                     value={config[control.key]}
                     isModified={
-                      config[control.key] !== definition.defaults[control.key]
+                      !sameValue(config[control.key], definition.defaults[control.key])
                     }
                     onChange={(value) =>
                       updateConfig(control.key, value as T[typeof control.key])
                     }
                     onReset={() => resetProperty(control.key)}
+                    listIssues={(value) => listIssues(control.key, value)}
+                    allValues={config}
                     validate={(value) =>
                       validateValue(
                         control.key,

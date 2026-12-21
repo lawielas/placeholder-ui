@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { Accordion, accordionDefaults, type AccordionConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const accordion: ComponentDefinition<AccordionConfig> = {
   id: "accordion",
@@ -23,13 +22,7 @@ export const accordion: ComponentDefinition<AccordionConfig> = {
 
   schema: z
     .object({
-      items: z
-        .string()
-        .max(3000)
-        .refine((value) => {
-          const lines = value.split("\n").filter((line) => line.trim());
-          return lines.length >= 1 && lines.length <= 10 && lines.every((line) => /^\s*[^|]{1,100}\|\s*\S/.test(line) && line.length <= 400);
-        }, 'Write 1 to 10 lines as "Title | Content".'),
+      items: listOf(z.object({ title: requiredText(100, "Give this section a title."), content: z.string().max(400) }).strict(), 1, 10, "section"),
       allowMultiple: z.boolean(),
       defaultOpen: z.number().int().min(0).max(10),
       icon: z.enum(["chevron", "plus"]),
@@ -45,7 +38,20 @@ export const accordion: ComponentDefinition<AccordionConfig> = {
     .strict(),
 
   controls: [
-    { key: "items", label: "Sections", type: "text", multiline: true, group: "Content", description: 'One per line as "Title | Content" (1 to 10).' },
+    {
+      key: "items",
+      label: "Sections",
+      type: "list",
+      group: "Content",
+      itemLabel: "Section",
+      min: 1,
+      max: 10,
+      fields: [
+        { key: "title", label: "Title", type: "text" },
+        { key: "content", label: "Content", type: "textarea" },
+      ],
+      newItem: { title: "New section", content: "What this section says." },
+    },
     {
       key: "headingLevel",
       label: "Heading Level",
@@ -95,6 +101,27 @@ export const accordion: ComponentDefinition<AccordionConfig> = {
   ],
 
   brand: { textColor: "text", mutedColor: "muted", backgroundColor: "surface", borderColor: "border", accentColor: "primary", borderRadius: "radius" },
+
+  explainer: {
+    summary: "Sections that open and close smoothly, following the WAI-ARIA accordion pattern.",
+    steps: [
+      {
+        title: "Buttons inside headings",
+        body: "Each header is a button with aria-expanded and aria-controls, inside a heading so the outline stays intact. Up and Down, Home and End move between headers.",
+        diagram: "arrow-keys",
+      },
+      {
+        title: "Closed means gone",
+        body: "Collapsed panels animate to zero height and are inert, so their content can't be tabbed to or read until opened.",
+        diagram: "inert-reveal",
+      },
+      {
+        title: "Motion that respects people",
+        body: "Opening and closing animate only when the system allows motion.",
+        diagram: "reduced-motion",
+      },
+    ],
+  },
 
   presets: [
     { id: "cards", name: "Cards", values: { variant: "separated", icon: "chevron" } },

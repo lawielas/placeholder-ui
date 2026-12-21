@@ -3,11 +3,15 @@ import { describe, expect, it } from "vitest";
 
 import { LineChart } from "./component";
 
-const DATA = "W1, 100, 80\nW2, 150, 90\nW3, 300, 120";
+const DATA = [
+  { label: "W1", values: [100, 80] },
+  { label: "W2", values: [150, 90] },
+  { label: "W3", values: [300, 120] },
+];
 
 describe("LineChart", () => {
   it("summarises each series from first to last", () => {
-    render(<LineChart title="Visitors" data={DATA} seriesNames="This year, Last year" compact={false} />);
+    render(<LineChart title="Visitors" data={DATA} seriesNames={["This year", "Last year"]} compact={false} />);
     expect(screen.getByRole("group", { name: /arrow keys/ })).toHaveAccessibleDescription(
       "Visitors, W1 to W3. This year: from 100 to 300; Last year: from 80 to 120.",
     );
@@ -28,7 +32,7 @@ describe("LineChart", () => {
   });
 
   it("moves the crosshair with the keyboard and reads every series", () => {
-    const { container } = render(<LineChart data={DATA} seriesNames="This year, Last year" compact={false} />);
+    const { container } = render(<LineChart data={DATA} seriesNames={["This year", "Last year"]} compact={false} />);
     const chart = screen.getByRole("group", { name: /arrow keys/ });
     const live = container.querySelector("[aria-live]")!;
     fireEvent.focus(chart);
@@ -38,7 +42,10 @@ describe("LineChart", () => {
   });
 
   it("labels the latest value for a single series", () => {
-    const { container } = render(<LineChart data={"A, 10\nB, 20"} compact={false} />);
+    const { container } = render(<LineChart data={[
+      { label: "A", values: [10] },
+      { label: "B", values: [20] },
+    ]} compact={false} />);
     expect([...container.querySelectorAll("svg text")].map((text) => text.textContent)).toContain("20");
   });
 
