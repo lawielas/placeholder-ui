@@ -15,7 +15,9 @@ describe("SettingsPanel", () => {
 
   it("toggles notification switches, described by their hint", async () => {
     const user = userEvent.setup();
-    render(<SettingsPanel notifications={"Mentions | When someone mentions you | off"} />);
+    render(<SettingsPanel notifications={[
+      { label: "Mentions", hint: "When someone mentions you", on: false },
+    ]} />);
     const mentions = screen.getByRole("switch", { name: "Mentions" });
     expect(mentions).toHaveAccessibleDescription("When someone mentions you");
     expect(mentions).toHaveAttribute("aria-checked", "false");
@@ -25,7 +27,9 @@ describe("SettingsPanel", () => {
 
   it("confirms a save in a status message, and Cancel restores the switches", async () => {
     const user = userEvent.setup();
-    render(<SettingsPanel notifications={"Mentions | | on"} saveLabel="Save" />);
+    render(<SettingsPanel notifications={[
+      { label: "Mentions", hint: "", on: true },
+    ]} saveLabel="Save" />);
     await user.click(screen.getByRole("switch", { name: "Mentions" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("status")).toHaveTextContent("Changes saved.");

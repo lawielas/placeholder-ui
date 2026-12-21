@@ -1,10 +1,10 @@
 import { z } from "zod";
 
+import { ICONS } from "../../shared/icons";
+import { hexColor, iconPath, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { Dock, dockDefaults, type DockConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const dock: ComponentDefinition<DockConfig> = {
   id: "dock",
@@ -24,13 +24,7 @@ export const dock: ComponentDefinition<DockConfig> = {
 
   schema: z
     .object({
-      items: z
-        .string()
-        .max(160)
-        .refine((value) => {
-          const count = value.split(",").filter((item) => item.trim()).length;
-          return count >= 2 && count <= 8;
-        }, "List 2 to 8 items, separated by commas."),
+      items: listOf(z.object({ label: requiredText(24), icon: iconPath }).strict(), 2, 8, "item"),
       baseSize: z.number().int().min(32).max(64),
       magnification: z.number().int().min(100).max(220),
       reach: z.number().int().min(60).max(300),
@@ -47,10 +41,17 @@ export const dock: ComponentDefinition<DockConfig> = {
     {
       key: "items",
       label: "Items",
-      type: "text",
+      type: "list",
       group: "Content",
-      description:
-        "Comma-separated, 2 to 8. In your app, pass links with your own icons.",
+      itemLabel: "Item",
+      min: 2,
+      max: 8,
+      fields: [
+        { key: "label", label: "Label", type: "text" },
+        { key: "icon", label: "Icon", type: "icon" },
+      ],
+      newItem: { label: "Favorites", icon: ICONS.star },
+      description: "In your app, pass links with real hrefs.",
     },
     {
       key: "magnification",

@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { Tabs, tabsDefaults, type TabsConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const tabs: ComponentDefinition<TabsConfig> = {
   id: "tabs",
@@ -23,13 +22,7 @@ export const tabs: ComponentDefinition<TabsConfig> = {
 
   schema: z
     .object({
-      labels: z
-        .string()
-        .max(120)
-        .refine((value) => {
-          const count = value.split(",").filter((item) => item.trim()).length;
-          return count >= 2 && count <= 6;
-        }, "List 2 to 6 tabs, separated by commas."),
+      labels: listOf(requiredText(30), 2, 6, "tab"),
       variant: z.enum(["underline", "pills", "segmented"]),
       accentColor: hexColor,
       textColor: hexColor,
@@ -42,13 +35,7 @@ export const tabs: ComponentDefinition<TabsConfig> = {
     .strict(),
 
   controls: [
-    {
-      key: "labels",
-      label: "Tabs",
-      type: "text",
-      group: "Content",
-      description: "Comma-separated, 2 to 6 tabs.",
-    },
+    { key: "labels", label: "Tabs", type: "list", group: "Content", itemLabel: "Tab", min: 2, max: 6, newItem: "New tab" },
     {
       key: "variant",
       label: "Style",
@@ -76,6 +63,23 @@ export const tabs: ComponentDefinition<TabsConfig> = {
   ],
 
   brand: { accentColor: "primary", textColor: "text", mutedColor: "muted", borderRadius: "radius" },
+
+  explainer: {
+    summary: "The WAI-ARIA tabs pattern with a sliding indicator.",
+    steps: [
+      {
+        title: "One Tab stop, arrows inside",
+        body: "Only the active tab is in the Tab order. Left and Right move between tabs, Home and End jump to the ends, and each panel is labelled by its tab.",
+        diagram: "arrow-keys",
+        code: "role=\"tablist\" · role=\"tab\" aria-selected · role=\"tabpanel\"",
+      },
+      {
+        title: "Motion that respects people",
+        body: "The indicator slides between tabs, or jumps instantly when reduced motion is on.",
+        diagram: "reduced-motion",
+      },
+    ],
+  },
 
   presets: [
     { id: "underline", name: "Underline", values: { variant: "underline", accentColor: "#6D28D9" } },

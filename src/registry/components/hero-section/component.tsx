@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef, CSSProperties } from "react";
 
+import { BrandMark } from "../../shared/parts/brand-mark";
+
 export type HeroSectionConfig = {
   badge: string;
   headline: string;
@@ -47,14 +49,21 @@ export const heroSectionDefaults: HeroSectionConfig = {
   // @pui-defaults-end
 };
 
-type HeroSectionProps = Partial<HeroSectionConfig> & ComponentPropsWithoutRef<"section">;
+type HeroSectionProps = Partial<HeroSectionConfig> &
+  ComponentPropsWithoutRef<"section">;
 
 /** Splits the headline around the first match of `highlight` (case-insensitive). */
 function splitHeadline(headline: string, highlight: string) {
-  const index = highlight.trim() ? headline.toLowerCase().indexOf(highlight.trim().toLowerCase()) : -1;
+  const index = highlight.trim()
+    ? headline.toLowerCase().indexOf(highlight.trim().toLowerCase())
+    : -1;
   if (index < 0) return null;
   const end = index + highlight.trim().length;
-  return [headline.slice(0, index), headline.slice(index, end), headline.slice(end)] as const;
+  return [
+    headline.slice(0, index),
+    headline.slice(index, end),
+    headline.slice(end),
+  ] as const;
 }
 
 /**
@@ -93,9 +102,14 @@ export function HeroSection({
 
   const backdropStyle: CSSProperties =
     backdrop === "dots"
-      ? { backgroundImage: `radial-gradient(${borderColor} 1px, transparent 1px)`, backgroundSize: "22px 22px" }
+      ? {
+          backgroundImage: `radial-gradient(${borderColor} 1px, transparent 1px)`,
+          backgroundSize: "22px 22px",
+        }
       : backdrop === "glow"
-        ? { backgroundImage: `radial-gradient(60% 55% at 50% 0%, ${accentColor}26, transparent 70%)` }
+        ? {
+            backgroundImage: `radial-gradient(60% 55% at 50% 0%, ${accentColor}26, transparent 70%)`,
+          }
         : {};
 
   return (
@@ -106,16 +120,24 @@ export function HeroSection({
     >
       <div
         className={`mx-auto grid max-w-6xl gap-12 px-6 py-16 @3xl:px-10 @3xl:py-24 ${
-          split ? "items-center @4xl:grid-cols-[1.1fr_1fr]" : "justify-items-center text-center"
+          split
+            ? "items-center @4xl:grid-cols-[1.1fr_1fr]"
+            : "justify-items-center text-center"
         }`}
       >
-        <div className={`flex flex-col gap-6 ${split ? "items-start" : "max-w-3xl items-center"}`}>
+        <div
+          className={`flex flex-col gap-6 ${split ? "items-start" : "max-w-3xl items-center"}`}
+        >
           {badge && (
             <p
               className="inline-flex items-center gap-2 border px-3 py-1 text-sm font-medium"
               style={{ borderColor, borderRadius: 999, backgroundColor }}
             >
-              <span aria-hidden="true" className="size-2 rounded-full" style={{ backgroundColor: accentColor }} />
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full"
+                style={{ backgroundColor: accentColor }}
+              />
               {badge}
             </p>
           )}
@@ -133,7 +155,10 @@ export function HeroSection({
           </Heading>
 
           {subheading && (
-            <p className="max-w-2xl text-lg leading-relaxed text-pretty @2xl:text-xl" style={{ color: mutedColor }}>
+            <p
+              className="max-w-2xl text-lg leading-relaxed text-pretty @2xl:text-xl"
+              style={{ color: mutedColor }}
+            >
               {subheading}
             </p>
           )}
@@ -144,7 +169,12 @@ export function HeroSection({
                 <a
                   href={primaryHref}
                   className="inline-flex min-h-11 items-center px-5 text-base font-semibold transition-[filter,transform] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none"
-                  style={{ backgroundColor: accentColor, color: accentTextColor, borderRadius, outlineColor: accentColor }}
+                  style={{
+                    backgroundColor: accentColor,
+                    color: accentTextColor,
+                    borderRadius,
+                    outlineColor: accentColor,
+                  }}
                 >
                   {primaryLabel}
                 </a>
@@ -153,7 +183,13 @@ export function HeroSection({
                 <a
                   href={secondaryHref}
                   className="inline-flex min-h-11 items-center gap-2 border px-5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-                  style={{ borderColor, borderRadius, color: textColor, outlineColor: accentColor, backgroundColor }}
+                  style={{
+                    borderColor,
+                    borderRadius,
+                    color: textColor,
+                    outlineColor: accentColor,
+                    backgroundColor,
+                  }}
                 >
                   {secondaryLabel}
                   <span aria-hidden="true">→</span>
@@ -163,10 +199,20 @@ export function HeroSection({
           )}
 
           {proof && (
-            <p className="flex items-center gap-3 text-sm" style={{ color: mutedColor }}>
+            <p
+              className="flex items-center gap-3 text-sm"
+              style={{ color: mutedColor }}
+            >
               <span aria-hidden="true" className="flex -space-x-2">
                 {["#F59E0B", "#10B981", "#3B82F6", accentColor].map((color) => (
-                  <span key={color} className="size-7 rounded-full border-2" style={{ backgroundColor: color, borderColor: backgroundColor }} />
+                  <span
+                    key={color}
+                    className="size-7 rounded-full border-2"
+                    style={{
+                      backgroundColor: color,
+                      borderColor: backgroundColor,
+                    }}
+                  />
                 ))}
               </span>
               {proof}
@@ -179,35 +225,88 @@ export function HeroSection({
           <div
             aria-hidden="true"
             className="w-full max-w-xl justify-self-center border shadow-xl"
-            style={{ borderColor, borderRadius: borderRadius + 4, backgroundColor }}
+            style={{
+              borderColor,
+              borderRadius: borderRadius + 4,
+              backgroundColor,
+            }}
           >
-            <div className="flex items-center gap-1.5 border-b px-4 py-3" style={{ borderColor }}>
+            <div
+              className="flex items-center gap-1.5 border-b px-4 py-3"
+              style={{ borderColor }}
+            >
               {[0, 1, 2].map((dot) => (
-                <span key={dot} className="size-2.5 rounded-full" style={{ backgroundColor: borderColor }} />
+                <span
+                  key={dot}
+                  className="size-2.5 rounded-full"
+                  style={{ backgroundColor: borderColor }}
+                />
               ))}
+              <span
+                className="ml-3 flex items-center gap-1.5 text-xs font-semibold"
+                style={{ color: mutedColor }}
+              >
+                <BrandMark
+                  color={backgroundColor}
+                  accentColor={accentColor}
+                  className="size-4"
+                />
+                Acme
+              </span>
             </div>
             <div className="grid gap-4 p-5">
               <div className="grid grid-cols-3 gap-3">
                 {[64, 40, 52].map((width, index) => (
-                  <div key={width} className="space-y-2 border p-3" style={{ borderColor, borderRadius }}>
-                    <div className="h-2 rounded-full opacity-40" style={{ width: `${width}%`, backgroundColor: mutedColor }} />
-                    <div className="h-4 w-3/4 rounded-full" style={{ backgroundColor: index === 0 ? accentColor : textColor, opacity: index === 0 ? 1 : 0.8 }} />
+                  <div
+                    key={width}
+                    className="space-y-2 border p-3"
+                    style={{ borderColor, borderRadius }}
+                  >
+                    <div
+                      className="h-2 rounded-full opacity-40"
+                      style={{
+                        width: `${width}%`,
+                        backgroundColor: mutedColor,
+                      }}
+                    />
+                    <div
+                      className="h-4 w-3/4 rounded-full"
+                      style={{
+                        backgroundColor: index === 0 ? accentColor : textColor,
+                        opacity: index === 0 ? 1 : 0.8,
+                      }}
+                    />
                   </div>
                 ))}
               </div>
-              <div className="flex h-36 items-end gap-2 border p-4" style={{ borderColor, borderRadius }}>
-                {[38, 52, 44, 66, 58, 74, 62, 88, 80, 96].map((height, index) => (
-                  <div
-                    key={index}
-                    className="flex-1 rounded-t-[4px]"
-                    style={{ height: `${height}%`, backgroundColor: accentColor, opacity: index === 9 ? 1 : 0.35 + index * 0.05 }}
-                  />
-                ))}
+              <div
+                className="flex h-36 items-end gap-2 border p-4"
+                style={{ borderColor, borderRadius }}
+              >
+                {[38, 52, 44, 66, 58, 74, 62, 88, 80, 96].map(
+                  (height, index) => (
+                    <div
+                      key={index}
+                      className="flex-1 rounded-t-[4px]"
+                      style={{
+                        height: `${height}%`,
+                        backgroundColor: accentColor,
+                        opacity: index === 9 ? 1 : 0.35 + index * 0.05,
+                      }}
+                    />
+                  ),
+                )}
               </div>
               {[80, 60].map((width) => (
                 <div key={width} className="flex items-center gap-3">
-                  <span className="size-8 shrink-0 rounded-full opacity-25" style={{ backgroundColor: accentColor }} />
-                  <span className="h-2.5 rounded-full opacity-30" style={{ width: `${width}%`, backgroundColor: mutedColor }} />
+                  <span
+                    className="size-8 shrink-0 rounded-full opacity-25"
+                    style={{ backgroundColor: accentColor }}
+                  />
+                  <span
+                    className="h-2.5 rounded-full opacity-30"
+                    style={{ width: `${width}%`, backgroundColor: mutedColor }}
+                  />
                 </div>
               ))}
             </div>

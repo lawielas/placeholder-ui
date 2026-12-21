@@ -6,7 +6,7 @@ import { Tabs } from "./component";
 
 const setup = (props: Parameters<typeof Tabs>[0] = {}) => {
   const user = userEvent.setup();
-  render(<Tabs labels="One, Two, Three" {...props} />);
+  render(<Tabs labels={["One", "Two", "Three"]} {...props} />);
   return { user, tab: (name: string) => screen.getByRole("tab", { name }) };
 };
 

@@ -80,7 +80,6 @@ export function Avatar({
         style={{ borderRadius: radius, backgroundColor, color: textColor, fontSize: size * 0.38 }}
       >
         {showImage ? (
-          // eslint-disable-next-line @next/next/no-img-element -- exported code works in any React app
           <img src={image} alt="" className="size-full object-cover" onError={() => setFailed(image)} draggable={false} />
         ) : (
           initials(name)

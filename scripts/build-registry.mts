@@ -25,6 +25,15 @@ const DEFAULTS_END = "// @pui-defaults-end";
 /** Import specifiers an exported component may use. */
 const ALLOWED_IMPORTS = new Set(["react", "react-dom"]);
 
+/**
+ * Shared parts (src/registry/shared/parts/*.tsx) that components may import.
+ * They are inlined into the exported file, so copied code still stands alone
+ * with zero dependencies, and only the pieces a component uses come along.
+ */
+const PARTS_DIR = path.join(REGISTRY_DIR, "shared/parts");
+const PART_IMPORT = /^\.\.\/\.\.\/shared\/parts\/([a-z0-9-]+)$/;
+const PART_SIBLING = /^\.\/([a-z0-9-]+)$/;
+
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 type ComponentEntry = {
@@ -66,14 +75,151 @@ function checkImports(slug: string, source: string) {
       ts.isStringLiteral(statement.moduleSpecifier)
     ) {
       const specifier = statement.moduleSpecifier.text;
-      if (!ALLOWED_IMPORTS.has(specifier)) {
+      if (!ALLOWED_IMPORTS.has(specifier) && !PART_IMPORT.test(specifier)) {
         fail(
           slug,
-          `component.tsx imports "${specifier}". Exported components may only import: ${[...ALLOWED_IMPORTS].join(", ")}.`,
+          `component.tsx imports "${specifier}". Exported components may only import: ${[...ALLOWED_IMPORTS].join(", ")} and ../../shared/parts/*.`,
         );
       }
     }
   }
+}
+
+/** Names declared by a top-level statement (functions, consts, types). */
+function declaredNames(statement: ts.Statement): string[] {
+  if (ts.isFunctionDeclaration(statement) || ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement)) {
+    return statement.name ? [statement.name.text] : [];
+  }
+  if (ts.isVariableStatement(statement)) {
+    return statement.declarationList.declarations.flatMap((declaration) =>
+      ts.isIdentifier(declaration.name) ? [declaration.name.text] : [],
+    );
+  }
+  return [];
+}
+
+function parseFile(source: string) {
+  return ts.createSourceFile("part.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+}
+
+function importOf(statement: ts.Statement) {
+  if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) return null;
+  const clause = statement.importClause;
+  const names =
+    clause?.namedBindings && ts.isNamedImports(clause.namedBindings)
+      ? clause.namedBindings.elements.map((element) => ({
+          name: element.name.text,
+          type: Boolean(clause.isTypeOnly || element.isTypeOnly),
+        }))
+      : [];
+  return { specifier: statement.moduleSpecifier.text, names };
+}
+
+/**
+ * Replace imports of shared parts with the declarations they provide (and
+ * the declarations those depend on), appended to the end of the file, and
+ * merge every React import into one.
+ */
+async function inlineParts(slug: string, source: string): Promise<string> {
+  const file = parseFile(source);
+  const react = new Map<string, boolean>();
+  const wanted: { part: string; name: string }[] = [];
+  const removals: [number, number][] = [];
+
+  for (const statement of file.statements) {
+    const found = importOf(statement);
+    if (!found) continue;
+    const part = PART_IMPORT.exec(found.specifier)?.[1];
+    if (found.specifier === "react") {
+      for (const { name, type } of found.names) react.set(name, (react.get(name) ?? true) && type);
+      removals.push([statement.getFullStart(), statement.getEnd()]);
+    } else if (part) {
+      for (const { name } of found.names) wanted.push({ part, name });
+      removals.push([statement.getFullStart(), statement.getEnd()]);
+    }
+  }
+  if (wanted.length === 0) return source;
+
+  // Collect part statements, following dependencies between parts.
+  const cache = new Map<string, ts.SourceFile>();
+  const included = new Map<string, string>(); // "part:name" -> statement text
+  const partReact = new Map<string, boolean>(); // React names the parts import
+  const order: string[] = [];
+
+  async function load(part: string) {
+    if (!cache.has(part)) {
+      const text = await readFile(path.join(PARTS_DIR, `${part}.tsx`), "utf8").catch(() => null);
+      if (text === null) {
+        fail(slug, `imports a missing shared part "${part}".`);
+        cache.set(part, parseFile(""));
+      } else cache.set(part, parseFile(text));
+    }
+    return cache.get(part)!;
+  }
+
+  async function include(part: string, name: string): Promise<void> {
+    const key = `${part}:${name}`;
+    if (included.has(key)) return;
+    const partFile = await load(part);
+    const local = new Map<string, ts.Statement>();
+    const imported = new Map<string, string>(); // name -> sibling part
+    for (const statement of partFile.statements) {
+      const found = importOf(statement);
+      if (found?.specifier === "react") {
+        for (const item of found.names) partReact.set(item.name, (partReact.get(item.name) ?? true) && item.type);
+      } else if (found) {
+        const sibling = PART_SIBLING.exec(found.specifier)?.[1];
+        if (!sibling) fail(slug, `shared part "${part}" may only import react and ./other-parts.`);
+        else for (const item of found.names) imported.set(item.name, sibling);
+      }
+      for (const declared of declaredNames(statement)) local.set(declared, statement);
+    }
+    const statement = local.get(name);
+    if (!statement) {
+      if (imported.has(name)) return include(imported.get(name)!, name);
+      fail(slug, `shared part "${part}" has no export named "${name}".`);
+      return;
+    }
+    included.set(key, "");
+    // Pull in whatever this declaration mentions from the same or other parts.
+    const text = statement.getFullText(partFile);
+    for (const other of [...local.keys(), ...imported.keys()]) {
+      if (other !== name && new RegExp(`\\b${other}\\b`).test(text)) {
+        if (local.has(other)) await include(part, other);
+        else await include(imported.get(other)!, other);
+      }
+    }
+    included.set(key, text.replace(/^(\s*(?:\/\*\*[\s\S]*?\*\/\s*)?)export /, "$1").trim());
+    order.push(key);
+  }
+
+  for (const { part, name } of wanted) await include(part, name);
+
+  // Only the React names the included parts actually use.
+  const partText = [...included.values()].join("\n");
+  for (const [name, type] of partReact) {
+    if (new RegExp(`\\b${name}\\b`).test(partText)) react.set(name, (react.get(name) ?? true) && type);
+  }
+
+  let body = source;
+  for (const [start, end] of removals.sort((a, b) => b[0] - a[0])) body = body.slice(0, start) + body.slice(end);
+
+  const specifiers = [...react].sort(([a], [b]) => a.localeCompare(b)).map(([name, type]) => (type ? `type ${name}` : name));
+  const reactImport = specifiers.length > 0 ? `import { ${specifiers.join(", ")} } from "react";\n\n` : "";
+  const directive = /^\s*(["'])use client\1;?\s*/.exec(body);
+  const head = directive ? `"use client";\n\n` : "";
+  if (directive) body = body.slice(directive[0].length);
+
+  // Keep each declaration once, in dependency order.
+  const parts = [...new Set(order.map((key) => included.get(key)!))];
+  return (
+    head +
+    reactImport +
+    body.trim() +
+    "\n\n// Shared PlaceholderUI parts, included so this file stands alone.\n\n" +
+    parts.join("\n\n") +
+    "\n"
+  );
 }
 
 function toJsx(source: string) {
@@ -153,8 +299,9 @@ async function buildEntry(slug: string): Promise<ComponentEntry | null> {
 
   if (!definitionExport || !exportName) return null;
 
-  const tsx = await format(componentSource, `${slug}.tsx`);
-  const jsx = await format(toJsx(componentSource), `${slug}.jsx`);
+  const standalone = await inlineParts(slug, componentSource);
+  const tsx = await format(standalone, `${slug}.tsx`);
+  const jsx = await format(toJsx(standalone), `${slug}.jsx`);
 
   for (const [label, code] of [
     ["TSX", tsx],

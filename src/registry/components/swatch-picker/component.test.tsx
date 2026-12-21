@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { SwatchPicker } from "./component";
 
-const SWATCHES = "Violet #7C3AED\nSnow #F5F5F4\nInk #1C1917";
+const SWATCHES = [
+  { name: "Violet", hex: "#7C3AED" },
+  { name: "Snow", hex: "#F5F5F4" },
+  { name: "Ink", hex: "#1C1917" },
+];
 
 describe("SwatchPicker", () => {
   it("is a fieldset of radios named by color", () => {

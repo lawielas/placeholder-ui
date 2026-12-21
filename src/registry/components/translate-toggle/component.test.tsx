@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { TranslateToggle } from "./component";
 
-const PHRASES = "en: Good morning\nfr: Bonjour\nar: صباح الخير";
+const PHRASES = [
+  { lang: "en", text: "Good morning" },
+  { lang: "fr", text: "Bonjour" },
+  { lang: "ar", text: "صباح الخير" },
+];
 
 describe("TranslateToggle", () => {
   it("names each button in its own language, inside a labelled group", () => {

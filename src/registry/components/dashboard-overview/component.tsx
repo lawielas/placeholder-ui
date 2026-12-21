@@ -1,14 +1,19 @@
 import type { ComponentPropsWithoutRef } from "react";
 
+/** A stat tile. `change` like "+12%"; set lowerIsBetter for things like churn. */
+export type Stat = { label: string; value: string; change: string; lowerIsBetter: boolean };
+
+export type Activity = { name: string; action: string; time: string };
+
 export type DashboardOverviewConfig = {
   title: string;
   subtitle: string;
-  stats: string;
+  stats: Stat[];
   chartTitle: string;
-  chartData: string;
+  chartData: { label: string; value: number }[];
   valuePrefix: string;
   activityTitle: string;
-  activity: string;
+  activity: Activity[];
   showActivity: boolean;
   headingLevel: "h1" | "h2";
   backgroundColor: string;
@@ -26,13 +31,31 @@ export const dashboardOverviewDefaults: DashboardOverviewConfig = {
   title: "Overview",
   subtitle: "Last 7 days",
   stats:
-    "Revenue | $48.2K | +12.4%\nNew customers | 1,284 | +8.1%\nChurn rate | 2.1% | -0.4% | lower\nAvg. order | $86 | -1.2%",
+    [
+    { label: "Revenue", value: "$48.2K", change: "+12.4%", lowerIsBetter: false },
+    { label: "New customers", value: "1,284", change: "+8.1%", lowerIsBetter: false },
+    { label: "Churn rate", value: "2.1%", change: "-0.4%", lowerIsBetter: true },
+    { label: "Avg. order", value: "$86", change: "-1.2%", lowerIsBetter: false },
+  ],
   chartTitle: "Revenue by day",
-  chartData: "Mon: 5200, Tue: 6100, Wed: 5800, Thu: 7400, Fri: 8200, Sat: 6900, Sun: 8600",
+  chartData: [
+    { label: "Mon", value: 5200 },
+    { label: "Tue", value: 6100 },
+    { label: "Wed", value: 5800 },
+    { label: "Thu", value: 7400 },
+    { label: "Fri", value: 8200 },
+    { label: "Sat", value: 6900 },
+    { label: "Sun", value: 8600 },
+  ],
   valuePrefix: "$",
   activityTitle: "Recent activity",
   activity:
-    "Ada Lovelace | Upgraded to Pro | 2m ago\nGrace Hopper | Invited 3 teammates | 18m ago\nAlan Turing | Paid invoice #1042 | 1h ago\nKatherine Johnson | Created a workspace | 3h ago",
+    [
+    { name: "Ada Lovelace", action: "Upgraded to Pro", time: "2m ago" },
+    { name: "Grace Hopper", action: "Invited 3 teammates", time: "18m ago" },
+    { name: "Alan Turing", action: "Paid invoice #1042", time: "1h ago" },
+    { name: "Katherine Johnson", action: "Created a workspace", time: "3h ago" },
+  ],
   showActivity: true,
   headingLevel: "h2",
   backgroundColor: "#FFFFFF",
@@ -46,33 +69,23 @@ export const dashboardOverviewDefaults: DashboardOverviewConfig = {
   // @pui-defaults-end
 };
 
-type Stat = { label: string; value: string; change: string; lowerIsBetter: boolean };
 
-function parseStats(text: string): Stat[] {
-  return text
-    .split("\n")
-    .map((line) => line.split("|").map((part) => part.trim()))
-    .filter(([label, value]) => label && value)
-    .slice(0, 4)
-    .map(([label, value, change = "", flag = ""]) => ({ label, value, change, lowerIsBetter: flag.toLowerCase() === "lower" }));
+/** Stats with a label and a value (incomplete ones are skipped). */
+function parseStats(source: Stat[]): Stat[] {
+  return source.filter((stat) => stat.label.trim() && stat.value.trim()).slice(0, 4);
 }
 
-function parseChart(text: string) {
-  return text
-    .split(",")
-    .map((pair) => pair.split(":").map((part) => part.trim()))
-    .filter(([label, value]) => label && value !== undefined && /^-?\d+(\.\d+)?$/.test(value))
+/** Bars with a label; negative values count as 0. */
+function parseChart(source: { label: string; value: number }[]) {
+  return source
+    .filter((point) => point.label.trim())
     .slice(0, 14)
-    .map(([label, value]) => ({ label, value: Math.max(0, Number(value)) }));
+    .map((point) => ({ label: point.label, value: Number.isFinite(point.value) ? Math.max(0, point.value) : 0 }));
 }
 
-function parseActivity(text: string) {
-  return text
-    .split("\n")
-    .map((line) => line.split("|").map((part) => part.trim()))
-    .filter(([name, action]) => name && action)
-    .slice(0, 6)
-    .map(([name, action, time = ""]) => ({ name, action, time }));
+/** Entries with a name and an action (incomplete ones are skipped). */
+function parseActivity(source: Activity[]) {
+  return source.filter((entry) => entry.name.trim() && entry.action.trim()).slice(0, 6);
 }
 
 /** 8200 → "8.2K", for axis and value labels. */

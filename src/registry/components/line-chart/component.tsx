@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardE
 
 export type LineChartConfig = {
   title: string;
-  data: string;
-  seriesNames: string;
+  data: { label: string; values: number[] }[];
+  seriesNames: string[];
   variant: "line" | "area";
   curve: "smooth" | "straight";
   showDots: boolean;
@@ -26,8 +26,19 @@ export type LineChartConfig = {
 export const lineChartDefaults: LineChartConfig = {
   // @pui-defaults-start
   title: "Weekly visitors",
-  data: "W1, 1200, 980\nW2, 1480, 1050\nW3, 1390, 1120\nW4, 1720, 1180\nW5, 2050, 1260\nW6, 1940, 1310\nW7, 2380, 1400\nW8, 2710, 1470\nW9, 2620, 1520\nW10, 3050, 1610",
-  seriesNames: "This year, Last year",
+  data: [
+    { label: "W1", values: [1200, 980] },
+    { label: "W2", values: [1480, 1050] },
+    { label: "W3", values: [1390, 1120] },
+    { label: "W4", values: [1720, 1180] },
+    { label: "W5", values: [2050, 1260] },
+    { label: "W6", values: [1940, 1310] },
+    { label: "W7", values: [2380, 1400] },
+    { label: "W8", values: [2710, 1470] },
+    { label: "W9", values: [2620, 1520] },
+    { label: "W10", values: [3050, 1610] },
+  ],
+  seriesNames: ["This year", "Last year"],
   variant: "area",
   curve: "smooth",
   showDots: false,
@@ -55,13 +66,17 @@ type LineChartProps = Partial<LineChartConfig> &
 type Row = { label: string; values: number[] };
 type Point = [number, number];
 
-function parseRows(source: string): Row[] {
-  return source.split("\n").flatMap((line) => {
-    const [label, ...rest] = line.split(",").map((part) => part.trim());
-    const values = rest.map(Number);
-    if (!label || values.length === 0 || values.some((value) => !Number.isFinite(value))) return [];
-    return [{ label, values: values.map((value) => Math.max(0, value)) }];
-  });
+/** Rows with a label, each with one value per series (a missing value counts as 0). */
+function parseRows(source: Row[], seriesCount: number): Row[] {
+  return source
+    .filter((row) => row.label.trim())
+    .map((row) => ({
+      label: row.label.trim(),
+      values: Array.from({ length: seriesCount }, (_, index) => {
+        const value = row.values[index];
+        return Number.isFinite(value) ? Math.max(0, value) : 0;
+      }),
+    }));
 }
 
 function formatValue(value: number, prefix: string, suffix: string, compact: boolean) {
@@ -152,10 +167,10 @@ export function LineChart({
   const id = useId();
   // useId can contain characters that url(#…) references don't accept.
   const svgId = `chart${id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const rows = rowsProp ?? parseRows(data);
+  const rows = rowsProp ?? parseRows(data, Math.min(3, Math.max(1, seriesNames.length)));
   const seriesCount = Math.min(3, Math.max(1, ...rows.map((row) => row.values.length)));
   const colors = [series1Color, series2Color, series3Color].slice(0, seriesCount);
-  const names = Array.from({ length: seriesCount }, (_, index) => seriesNames.split(",")[index]?.trim() || `Series ${index + 1}`);
+  const names = Array.from({ length: seriesCount }, (_, index) => seriesNames[index]?.trim() || `Series ${index + 1}`);
   const format = (value: number) => formatValue(value, prefix, suffix, compact);
 
   const containerRef = useRef<HTMLDivElement>(null);

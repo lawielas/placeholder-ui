@@ -107,7 +107,11 @@ export function TextField({
           className={`${shared.className} resize-y`}
         />
       ) : (
-        <input {...shared} type="text" onChange={(e) => change(e.target.value)} />
+        <input
+          {...shared}
+          type="text"
+          onChange={(e) => change(e.target.value)}
+        />
       )}
       <FieldError id={errorId} error={error} />
     </div>
@@ -129,7 +133,12 @@ interface NumberFieldProps {
 }
 
 /** Clamp into range and snap to the nearest step from `min`. */
-export function normalizeNumber(value: number, min: number, max: number, step: number) {
+export function normalizeNumber(
+  value: number,
+  min: number,
+  max: number,
+  step: number,
+) {
   const clamped = Math.min(max, Math.max(min, value));
   let snapped = min + Math.round((clamped - min) / step) * step;
   // Rounding up can overshoot max; fall back to the highest step within range.
@@ -194,7 +203,10 @@ export function NumberField({
           value={draft}
           aria-label={label}
           aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(descriptionId, error ? errorId : undefined)}
+          aria-describedby={describedBy(
+            descriptionId,
+            error ? errorId : undefined,
+          )}
           onChange={(e) => change(e.target.value)}
           onBlur={blur}
           onKeyDown={(event) => {
@@ -211,7 +223,10 @@ export function NumberField({
           // Room for the unit, sized to its length (compact uses a monospace font).
           style={
             compact
-              ? { width: `calc(3.25rem + ${shownUnit.length}ch)`, paddingRight: `calc(0.6rem + ${shownUnit.length}ch)` }
+              ? {
+                  width: `calc(3.25rem + ${shownUnit.length}ch)`,
+                  paddingRight: `calc(0.6rem + ${shownUnit.length}ch)`,
+                }
               : shownUnit
                 ? { paddingRight: `calc(1.25rem + ${shownUnit.length}ch)` }
                 : undefined

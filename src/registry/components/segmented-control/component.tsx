@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef
 
 export type SegmentedControlConfig = {
   label: string;
-  options: string;
+  options: string[];
   defaultIndex: number;
   size: "sm" | "md" | "lg";
   trackColor: string;
@@ -18,7 +18,7 @@ export type SegmentedControlConfig = {
 export const segmentedControlDefaults: SegmentedControlConfig = {
   // @pui-defaults-start
   label: "Billing period",
-  options: "Monthly, Yearly, Lifetime",
+  options: ["Monthly", "Yearly", "Lifetime"],
   defaultIndex: 0,
   size: "md",
   trackColor: "#F4F4F5",
@@ -60,7 +60,7 @@ export function SegmentedControl({
   ...props
 }: SegmentedControlProps) {
   const generatedName = useId();
-  const options = optionsText.split(",").map((option) => option.trim()).filter(Boolean);
+  const options = optionsText.map((option) => option.trim()).filter(Boolean);
   const [selected, setSelected] = useState(Math.min(defaultIndex, options.length - 1));
   const labelsRef = useRef<(HTMLLabelElement | null)[]>([]);
   const thumbRef = useRef<HTMLSpanElement>(null);

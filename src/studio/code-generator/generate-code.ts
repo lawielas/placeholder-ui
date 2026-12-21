@@ -16,7 +16,25 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
  * Values are data only, never code: strings go through JSON.stringify,
  * which escapes quotes, backslashes and line breaks.
  */
-function toLiteral(value: ConfigValue): string {
+function toLiteral(value: ConfigValue | ConfigValue[keyof ConfigValue], indent = ""): string {
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "[]";
+    const inner = `${indent}  `;
+    const items = (value as unknown[]).map((item) => `${inner}${toLiteral(item as ConfigValue, inner)},`);
+    const oneLine = `[${(value as unknown[]).map((item) => toLiteral(item as ConfigValue, inner)).join(", ")}]`;
+    // Short lists of scalars stay on one line: ["Overview", "Activity"].
+    if (value.every((item) => typeof item !== "object") && oneLine.length + indent.length <= 72) return oneLine;
+    return `[\n${items.join("\n")}\n${indent}]`;
+  }
+  if (value !== null && typeof value === "object") {
+    const inner = `${indent}  `;
+    const fields = Object.entries(value as Record<string, ConfigValue>).map(
+      ([key, field]) => `${toPropertyKey(key)}: ${toLiteral(field, inner)}`,
+    );
+    const oneLine = `{ ${fields.join(", ")} }`;
+    if (oneLine.length + indent.length <= 76 && !oneLine.includes("\n")) return oneLine;
+    return `{\n${fields.map((field) => `${inner}${field},`).join("\n")}\n${indent}}`;
+  }
   switch (typeof value) {
     case "string":
       return JSON.stringify(value);
@@ -56,7 +74,7 @@ export function generateComponentCode(
   const indent = lines[start].match(/^\s*/)?.[0] ?? "";
 
   const defaults = Object.entries(config).map(
-    ([key, value]) => `${indent}${toPropertyKey(key)}: ${toLiteral(value)},`,
+    ([key, value]) => `${indent}${toPropertyKey(key)}: ${toLiteral(value, indent)},`,
   );
 
   let code = [

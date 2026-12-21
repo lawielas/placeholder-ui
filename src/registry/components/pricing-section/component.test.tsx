@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import { PricingSection } from "./component";
 
-const plans = "Basic | 10 | For one | A; B | Buy Basic\nPro | 20 | For many | C | Buy Pro";
+const plans = [
+  { name: "Basic", price: 10, description: "For one", features: ["A", "B"], cta: "Buy Basic" },
+  { name: "Pro", price: 20, description: "For many", features: ["C"], cta: "Buy Pro" },
+];
 
 describe("PricingSection", () => {
   it("lists each plan with its features and a named call to action", () => {

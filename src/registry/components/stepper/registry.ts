@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { Stepper, stepperDefaults, type StepperConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const stepper: ComponentDefinition<StepperConfig> = {
   id: "stepper",
@@ -23,13 +22,7 @@ export const stepper: ComponentDefinition<StepperConfig> = {
 
   schema: z
     .object({
-      steps: z
-        .string()
-        .max(160)
-        .refine((value) => {
-          const count = value.split(",").filter((item) => item.trim()).length;
-          return count >= 2 && count <= 7;
-        }, "List 2 to 7 steps, separated by commas."),
+      steps: listOf(requiredText(40), 2, 7, "step"),
       currentStep: z.number().int().min(0).max(6),
       orientation: z.enum(["horizontal", "vertical"]),
       showControls: z.boolean(),
@@ -42,7 +35,7 @@ export const stepper: ComponentDefinition<StepperConfig> = {
     .strict(),
 
   controls: [
-    { key: "steps", label: "Steps", type: "text", group: "Content", description: "Comma-separated, 2 to 7." },
+    { key: "steps", label: "Steps", type: "list", group: "Content", itemLabel: "Step", min: 2, max: 7, newItem: "New step" },
     { key: "currentStep", label: "Current Step", type: "slider", group: "Behavior", min: 0, max: 6, step: 1, description: "0 is the first step." },
     { key: "showControls", label: "Back/Next Buttons", type: "boolean", group: "Behavior" },
     {
@@ -71,8 +64,8 @@ export const stepper: ComponentDefinition<StepperConfig> = {
 
   presets: [
     { id: "violet", name: "Violet", values: { activeColor: "#6D28D9", activeTextColor: "#FFFFFF" } },
-    { id: "green", name: "Checkout", values: { activeColor: "#15803D", steps: "Cart, Shipping, Payment, Review", currentStep: 2 } },
-    { id: "vertical", name: "Vertical", values: { orientation: "vertical", steps: "Create account, Verify email, Set up profile, Invite team" } },
+    { id: "green", name: "Checkout", values: { activeColor: "#15803D", steps: ["Cart", "Shipping", "Payment", "Review"], currentStep: 2 } },
+    { id: "vertical", name: "Vertical", values: { orientation: "vertical", steps: ["Create account", "Verify email", "Set up profile", "Invite team"] } },
     { id: "ink", name: "Ink", values: { activeColor: "#0C0A09", inactiveColor: "#D6D3D1", size: 30 } },
   ],
 };

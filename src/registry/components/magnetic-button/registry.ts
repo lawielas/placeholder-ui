@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { hexColor } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import {
@@ -7,8 +8,6 @@ import {
   magneticButtonDefaults,
   type MagneticButtonConfig,
 } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const magneticButton: ComponentDefinition<MagneticButtonConfig> = {
   id: "magnetic-button",

@@ -4,7 +4,7 @@ import { useId, useState, type HTMLAttributes, type KeyboardEvent, type PointerE
 
 export type SparklineConfig = {
   label: string;
-  data: string;
+  data: number[];
   width: number;
   height: number;
   area: boolean;
@@ -25,7 +25,7 @@ export type SparklineConfig = {
 export const sparklineDefaults: SparklineConfig = {
   // @pui-defaults-start
   label: "Revenue, last 12 weeks",
-  data: "42, 45, 43, 48, 52, 50, 55, 58, 54, 61, 66, 71",
+  data: [42, 45, 43, 48, 52, 50, 55, 58, 54, 61, 66, 71],
   width: 140,
   height: 36,
   area: true,
@@ -46,7 +46,7 @@ export const sparklineDefaults: SparklineConfig = {
 
 type SparklineProps = Partial<SparklineConfig> &
   HTMLAttributes<HTMLDivElement> & {
-    /** Your numbers, instead of the `data` text. */
+    /** Your numbers, instead of `data`. */
     values?: number[];
   };
 
@@ -90,7 +90,7 @@ export function Sparkline({
 }: SparklineProps) {
   const id = useId();
   const gradientId = `spark${id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const values = valuesProp ?? data.split(",").map((part) => Number(part.trim())).filter(Number.isFinite);
+  const values = valuesProp ?? data.filter(Number.isFinite);
   const [active, setActive] = useState<number | null>(null);
   const format = (value: number) => formatValue(value, prefix, suffix, compact);
 

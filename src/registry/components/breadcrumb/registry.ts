@@ -1,19 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { Breadcrumb, breadcrumbDefaults, type BreadcrumbConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
-
-const commaList = (min: number, max: number) =>
-  z
-    .string()
-    .max(160)
-    .refine((value) => {
-      const count = value.split(",").filter((item) => item.trim()).length;
-      return count >= min && count <= max;
-    }, `List ${min} to ${max} items, separated by commas.`);
 
 export const breadcrumb: ComponentDefinition<BreadcrumbConfig> = {
   id: "breadcrumb",
@@ -32,7 +22,7 @@ export const breadcrumb: ComponentDefinition<BreadcrumbConfig> = {
 
   schema: z
     .object({
-      labels: commaList(1, 6),
+      labels: listOf(requiredText(30), 1, 6, "page"),
       separator: z.enum(["slash", "chevron", "dot"]),
       showHomeIcon: z.boolean(),
       textColor: hexColor,
@@ -44,13 +34,7 @@ export const breadcrumb: ComponentDefinition<BreadcrumbConfig> = {
     .strict(),
 
   controls: [
-    {
-      key: "labels",
-      label: "Items",
-      type: "text",
-      group: "Content",
-      description: "Comma-separated. The last item is the current page.",
-    },
+    { key: "labels", label: "Items", type: "list", group: "Content", itemLabel: "Page", min: 1, max: 6, newItem: "New page" },
     {
       key: "separator",
       label: "Separator",

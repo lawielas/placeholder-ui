@@ -6,7 +6,7 @@ import { Stepper } from "./component";
 
 describe("Stepper", () => {
   it("marks completed and current steps for screen readers", () => {
-    render(<Stepper steps="One, Two, Three" currentStep={1} />);
+    render(<Stepper steps={["One", "Two", "Three"]} currentStep={1} />);
     const list = screen.getByRole("list", { name: "Progress" });
     const items = within(list).getAllByRole("listitem");
 
@@ -19,7 +19,7 @@ describe("Stepper", () => {
   it("moves with Back and Next, and stops at the ends", async () => {
     const user = userEvent.setup();
     const onStepChange = vi.fn();
-    render(<Stepper steps="A, B, C" currentStep={0} onStepChange={onStepChange} />);
+    render(<Stepper steps={["A", "B", "C"]} currentStep={0} onStepChange={onStepChange} />);
 
     expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Next" }));

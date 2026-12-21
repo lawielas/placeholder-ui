@@ -12,6 +12,8 @@ export function validationMessage(issue: ValidationIssue, unit = ""): string {
   if (code === "too_big" && origin === "string") {
     return `Use at most ${String(maximum)} characters.`;
   }
+  // Lists carry their own wording ("Add at least 2 tabs.").
+  if (origin === "array") return issue.message;
   if (code === "too_small") return `Minimum is ${String(minimum)}${unit}.`;
   if (code === "too_big") return `Maximum is ${String(maximum)}${unit}.`;
   if (code === "invalid_type" && expected === "int") return "Use a whole number.";

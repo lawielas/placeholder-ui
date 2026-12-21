@@ -9,6 +9,9 @@ import type {
 } from "@/registry/types";
 
 import { NumberField, TextField } from "./draft-fields";
+import { IconPicker } from "./icon-picker";
+import { ImageUpload } from "./image-upload";
+import { ListControl, type ListIssue } from "./list-control";
 
 interface ControlRendererProps<T extends ComponentConfig> {
   control: ComponentControl<T>;
@@ -18,6 +21,10 @@ interface ControlRendererProps<T extends ComponentConfig> {
   onReset: () => void;
   /** Returns a readable error for an invalid candidate value, or null. */
   validate: (value: ConfigValue) => string | null;
+  /** Every problem in a candidate list value (list controls only). */
+  listIssues?: (value: ConfigValue) => ListIssue[];
+  /** The whole config, for list fields that follow other settings. */
+  allValues?: Record<string, ConfigValue>;
 }
 
 const fieldClass =
@@ -30,16 +37,23 @@ export function ControlRenderer<T extends ComponentConfig>({
   onChange,
   onReset,
   validate,
+  listIssues,
+  allValues = {},
 }: ControlRendererProps<T>) {
   const id = useId();
   const descriptionId = `${id}-description`;
   const describedBy = control.description ? descriptionId : undefined;
 
-  const label = (
-    <label htmlFor={id} className="text-sm font-medium text-ink-soft">
-      {control.label}
-    </label>
-  );
+  const label =
+    control.type === "list" ? (
+      <span id={id} className="text-sm font-medium text-ink-soft">
+        {control.label}
+      </span>
+    ) : (
+      <label htmlFor={id} className="text-sm font-medium text-ink-soft">
+        {control.label}
+      </label>
+    );
 
   const reset = isModified && (
     <button
@@ -115,6 +129,45 @@ export function ControlRenderer<T extends ComponentConfig>({
             {String(value).toUpperCase()}
           </span>
         </div>
+      )}
+
+      {control.type === "list" && (
+        <ListControl
+          id={id}
+          label={control.label}
+          itemLabel={control.itemLabel}
+          min={control.min}
+          max={control.max}
+          fields={control.fields}
+          newItem={control.newItem}
+          value={value as (string | Record<string, never>)[]}
+          descriptionId={describedBy}
+          allValues={allValues}
+          issues={(next) => listIssues?.(next as ConfigValue) ?? []}
+          onCommit={(next) => onChange(next as ConfigValue)}
+        />
+      )}
+
+      {control.type === "icon" && (
+        <IconPicker
+          id={id}
+          value={String(value)}
+          label={control.label}
+          describedBy={describedBy}
+          onChange={onChange}
+        />
+      )}
+
+      {control.type === "image" && (
+        <ImageUpload
+          id={id}
+          value={String(value)}
+          label={control.label}
+          accept={control.accept}
+          maxBytes={control.maxBytes}
+          describedBy={describedBy}
+          onChange={onChange}
+        />
       )}
 
       {control.type === "text" && (

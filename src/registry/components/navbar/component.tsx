@@ -9,9 +9,13 @@ import {
   type CSSProperties,
 } from "react";
 
+import { BrandMark } from "../../shared/parts/brand-mark";
+
 export type NavbarConfig = {
   brand: string;
-  links: string;
+  /** Your logo as an image URL or data URL; empty shows the sample mark. */
+  logo: string;
+  links: string[];
   ctaLabel: string;
   showCta: boolean;
   backgroundColor: string;
@@ -28,7 +32,8 @@ export type NavbarConfig = {
 export const navbarDefaults: NavbarConfig = {
   // @pui-defaults-start
   brand: "Acme",
-  links: "Product, Pricing, Docs, Blog",
+  logo: "",
+  links: ["Product", "Pricing", "Docs", "Blog"],
   ctaLabel: "Sign up",
   showCta: true,
   backgroundColor: "#FFFFFF",
@@ -59,6 +64,7 @@ type NavbarProps = Partial<NavbarConfig> &
  */
 export function Navbar({
   brand = navbarDefaults.brand,
+  logo = navbarDefaults.logo,
   links = navbarDefaults.links,
   ctaLabel = navbarDefaults.ctaLabel,
   showCta = navbarDefaults.showCta,
@@ -85,7 +91,6 @@ export function Navbar({
   const navLinks: NavLink[] =
     items ??
     links
-      .split(",")
       .map((label) => label.trim())
       .filter(Boolean)
       .map((label) => ({ label, href: "#" }));
@@ -106,7 +111,11 @@ export function Navbar({
     <a
       href={ctaHref}
       className="inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
-      style={{ backgroundColor: accentColor, color: ctaTextColor, outlineColor: accentColor }}
+      style={{
+        backgroundColor: accentColor,
+        color: ctaTextColor,
+        outlineColor: accentColor,
+      }}
     >
       {ctaLabel}
     </a>
@@ -132,13 +141,22 @@ export function Navbar({
         } as CSSProperties
       }
     >
-      <div className="flex items-center justify-between gap-4 px-4" style={{ height }}>
+      <div
+        className="flex items-center justify-between gap-4 px-4"
+        style={{ height }}
+      >
         <a
           href={brandHref}
           className="inline-flex items-center gap-2 rounded-md text-base font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ outlineColor: accentColor }}
         >
-          <span aria-hidden="true" className="size-6 rounded-md" style={{ backgroundColor: accentColor }} />
+          <BrandMark
+            color={backgroundColor}
+            src={logo}
+            name={brand}
+            accentColor={accentColor}
+            className="size-7"
+          />
           {brand}
         </a>
 
@@ -146,7 +164,11 @@ export function Navbar({
           <ul className="flex items-center gap-1">
             {navLinks.map((link) => (
               <li key={link.label}>
-                <a href={link.href} className={linkClass} style={{ color: mutedColor, outlineColor: accentColor }}>
+                <a
+                  href={link.href}
+                  className={linkClass}
+                  style={{ color: mutedColor, outlineColor: accentColor }}
+                >
                   {link.label}
                 </a>
               </li>
@@ -166,8 +188,21 @@ export function Navbar({
           className="grid size-10 cursor-pointer place-items-center rounded-lg transition-colors hover:bg-[var(--nav-hover)] focus-visible:outline-2 @xl:hidden"
           style={{ outlineColor: accentColor }}
         >
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            {open ? (
+              <path d="M18 6 6 18M6 6l12 12" />
+            ) : (
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            )}
           </svg>
         </button>
       </div>

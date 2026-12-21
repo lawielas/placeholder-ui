@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { CommandPalette, commandPaletteDefaults, type CommandPaletteConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const commandPalette: ComponentDefinition<CommandPaletteConfig> = {
   id: "command-palette",
@@ -25,13 +24,7 @@ export const commandPalette: ComponentDefinition<CommandPaletteConfig> = {
     .object({
       triggerLabel: z.string().trim().min(1, "The button needs a label.").max(40),
       placeholder: z.string().max(60),
-      commands: z
-        .string()
-        .max(3000)
-        .refine((value) => {
-          const lines = value.split("\n").filter((line) => line.trim());
-          return lines.length >= 1 && lines.length <= 40 && lines.every((line) => line.trim().length <= 80);
-        }, 'Write 1 to 40 commands, one per line, optionally as "Group: Label".'),
+      commands: listOf(z.object({ group: requiredText(30, "Name the group."), label: requiredText(60, "Name the command.") }).strict(), 1, 40, "command"),
       emptyText: z.string().trim().min(1).max(60),
       shortcut: z.boolean(),
       backgroundColor: hexColor,
@@ -46,7 +39,20 @@ export const commandPalette: ComponentDefinition<CommandPaletteConfig> = {
   controls: [
     { key: "triggerLabel", label: "Button Text", type: "text", group: "Content" },
     { key: "placeholder", label: "Search Placeholder", type: "text", group: "Content" },
-    { key: "commands", label: "Commands", type: "text", multiline: true, group: "Content", description: 'One per line, grouped with "Group: Label".' },
+    {
+      key: "commands",
+      label: "Commands",
+      type: "list",
+      group: "Content",
+      itemLabel: "Command",
+      min: 1,
+      max: 40,
+      fields: [
+        { key: "label", label: "Label", type: "text" },
+        { key: "group", label: "Group", type: "text", description: "Commands with the same group are listed together." },
+      ],
+      newItem: { group: "Navigation", label: "Go to settings" },
+    },
     { key: "emptyText", label: "No Results Text", type: "text", group: "Content" },
     { key: "shortcut", label: "⌘K / Ctrl K Shortcut", type: "boolean", group: "Behavior" },
     { key: "backgroundColor", label: "Background", type: "color", group: "Appearance" },
@@ -64,6 +70,28 @@ export const commandPalette: ComponentDefinition<CommandPaletteConfig> = {
   ],
 
   brand: { backgroundColor: "surface", textColor: "text", mutedColor: "muted", borderRadius: "radius" },
+
+  explainer: {
+    summary: "A Cmd+K / Ctrl+K launcher: a combobox controlling a grouped listbox.",
+    steps: [
+      {
+        title: "Typing keeps focus in the field",
+        body: "Arrow keys move a highlight through the results using aria-activedescendant, so focus never leaves the search box. Enter runs the highlighted command.",
+        diagram: "arrow-keys",
+        code: "aria-activedescendant={activeId}",
+      },
+      {
+        title: "Counts are announced",
+        body: "As you type, a polite live region says how many commands match, without interrupting.",
+        diagram: "live-region",
+      },
+      {
+        title: "Grouped results",
+        body: "Commands with the same group sit under a named group, which screen readers announce as you move into it.",
+        diagram: "labelled-regions",
+      },
+    ],
+  },
 
   presets: [
     { id: "violet", name: "Violet", values: { activeColor: "#EDE9FE", activeTextColor: "#4C1D95" } },

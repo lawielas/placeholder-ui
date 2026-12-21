@@ -63,3 +63,68 @@ test("the blank studio offers to continue the last component", async ({ page }) 
   await resume.click();
   await expect(page).toHaveURL(/\/components\/glass-card\?heading=Hello\+there$/);
 });
+
+test("forms work inside the sandboxed preview", async ({ page }) => {
+  // A sandbox without allow-forms silently drops the submit event.
+  await page.goto("/components/sign-in-form");
+  const signIn = page.frameLocator('iframe[title="Sign In & Sign Up preview"]');
+  await signIn.locator('button[type="submit"]').click();
+  await expect(signIn.getByLabel("Email")).toBeFocused();
+  await expect(signIn.getByText("Enter your email address.")).toBeVisible();
+
+  await page.goto("/components/settings-panel");
+  const settings = page.frameLocator('iframe[title="Settings Panel preview"]');
+  await settings.getByRole("button", { name: "Save changes" }).click();
+  await expect(settings.getByRole("status")).toHaveText("Changes saved.");
+});
+
+test("list settings: add a row and it shows in the preview and the code", async ({ page }) => {
+  await page.goto("/components/tabs");
+  await page.getByRole("button", { name: "Add tab" }).click();
+  await expect(page.getByLabel("Tab 5", { exact: true })).toBeFocused();
+  await page.getByLabel("Tab 5", { exact: true }).fill("Changelog");
+  const preview = page.frameLocator('iframe[title="Tabs preview"]');
+  await expect(preview.getByRole("tab", { name: "Changelog" })).toBeVisible();
+  await expect(page.locator("pre", { hasText: "export function" })).toContainText('"Changelog"');
+  expect(new URL(page.url()).searchParams.get("labels")).toContain("Changelog");
+});
+
+test("icon picker: search and pick any icon", async ({ page }) => {
+  await page.goto("/components/feature-grid");
+  await page.getByRole("button", { name: "Feature 1, Icon" }).click();
+  const dialog = page.getByRole("dialog", { name: "Feature 1 icon" });
+  await expect(dialog.getByRole("searchbox", { name: "Search icons" })).toBeFocused();
+  await dialog.getByRole("searchbox").fill("rocket");
+  await dialog.getByRole("button", { name: "rocket", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Feature 1, Icon" })).toContainText("rocket");
+});
+
+test("How it works explains a complex component", async ({ page }) => {
+  await page.goto("/components/sign-in-form");
+  await page.getByRole("button", { name: "How it works" }).click();
+  const dialog = page.getByRole("dialog", { name: "How Sign In & Sign Up works" });
+  await expect(dialog.getByRole("heading", { name: /inert-safe switch/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("logo upload: an image replaces the sample mark; wrong files are refused", async ({ page }) => {
+  await page.goto("/components/site-footer");
+  await expect(page.locator("iframe[data-ready]")).toBeAttached();
+  const logo = page.getByLabel("Logo", { exact: true });
+  await expect(logo).toHaveAccessibleDescription(/PNG, JPEG, WebP, SVG, up to 64 KB/);
+
+  await logo.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hi") });
+  await expect(page.getByRole("alert").filter({ hasText: "notes.txt" })).toHaveText(
+    "notes.txt isn't a supported image. Use PNG, JPEG, WebP, SVG.",
+  );
+
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="teal"/></svg>';
+  await logo.setInputFiles({ name: "nebula.svg", mimeType: "image/svg+xml", buffer: Buffer.from(svg) });
+  const preview = page.frameLocator('iframe[title="Site Footer preview"]');
+  await expect(preview.locator('img[src^="data:image/svg+xml;base64,"]')).toBeVisible();
+  await expect(page.locator("pre", { hasText: "export function" })).toContainText("data:image/svg+xml;base64,");
+  await expect(page.getByText("nebula.svg is in use.")).toBeVisible();
+});
+

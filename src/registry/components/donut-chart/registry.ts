@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { DonutChart, donutChartDefaults, type DonutChartConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const donutChart: ComponentDefinition<DonutChartConfig> = {
   id: "donut-chart",
@@ -24,13 +23,7 @@ export const donutChart: ComponentDefinition<DonutChartConfig> = {
   schema: z
     .object({
       title: z.string().trim().min(1, "Charts need a title; it names the chart for screen readers.").max(60),
-      data: z
-        .string()
-        .max(1000)
-        .refine((value) => {
-          const lines = value.split("\n").filter((line) => line.trim());
-          return lines.length >= 1 && lines.length <= 8 && lines.every((line) => /^\s*[^,]{1,24},\s*\d+(\.\d+)?\s*$/.test(line) && Number(line.split(",")[1]) > 0);
-        }, 'Write 1 to 8 lines as "Label, value", with values above zero. Fold the rest into "Other".'),
+      data: listOf(z.object({ label: requiredText(24, "Label this slice."), value: z.number().positive("Values need to be above zero.") }).strict(), 1, 8, "slice"),
       colors: z
         .string()
         .max(200)
@@ -53,7 +46,21 @@ export const donutChart: ComponentDefinition<DonutChartConfig> = {
 
   controls: [
     { key: "title", label: "Title", type: "text", group: "Data" },
-    { key: "data", label: "Slices", type: "text", multiline: true, group: "Data", description: 'One per line: "Label, value" (up to 8). Fold small ones into "Other".' },
+    {
+      key: "data",
+      label: "Slices",
+      type: "list",
+      group: "Data",
+      itemLabel: "Slice",
+      min: 1,
+      max: 8,
+      fields: [
+        { key: "label", label: "Label", type: "text" },
+        { key: "value", label: "Value", type: "number", min: 0 },
+      ],
+      newItem: { label: "Other", value: 300 },
+      description: "Up to 8. Fold small ones into “Other”.",
+    },
     { key: "centerLabel", label: "Center Label", type: "text", group: "Data", description: "Shown under the total, e.g. Visits." },
     { key: "colors", label: "Slice Colors", type: "text", group: "Colors", description: "In slice order. The default order stays distinguishable with color blindness; keep it if you can." },
     { key: "prefix", label: "Prefix", type: "text", group: "Numbers", description: "e.g. $" },
@@ -74,9 +81,35 @@ export const donutChart: ComponentDefinition<DonutChartConfig> = {
 
   brand: { textColor: "text", mutedColor: "muted", surfaceColor: "surface" },
 
+  explainer: {
+    summary: "A donut chart with keyboard exploration and spoken values.",
+    steps: [
+      {
+        title: "Explore by keyboard",
+        body: "Arrow keys move between slices, and each slice's label, value and share are read aloud through a polite live region.",
+        diagram: "arrow-keys",
+      },
+      {
+        title: "Never color alone",
+        body: "Every slice is named in the legend with its value, so people who can't tell the colors apart still know which is which.",
+        diagram: "chart-table",
+      },
+      {
+        title: "Motion that respects people",
+        body: "Slices sweep in, unless reduced motion is on.",
+        diagram: "reduced-motion",
+      },
+    ],
+  },
+
   presets: [
     { group: "Examples", id: "traffic", name: "Traffic", values: { title: "Traffic sources", data: donutChartDefaults.data, centerLabel: "Visits", prefix: "" } },
-    { group: "Examples", id: "budget", name: "Budget", values: { title: "Budget", data: "Salaries, 62000\nTools, 9000\nMarketing, 14000\nOffice, 7000", centerLabel: "Total", prefix: "$", thickness: 18 } },
+    { group: "Examples", id: "budget", name: "Budget", values: { title: "Budget", data: [
+      { label: "Salaries", value: 62000 },
+      { label: "Tools", value: 9000 },
+      { label: "Marketing", value: 14000 },
+      { label: "Office", value: 7000 },
+    ], centerLabel: "Total", prefix: "$", thickness: 18 } },
     { group: "Examples", id: "thick", name: "Thick ring", values: { thickness: 44, size: 240 } },
     { group: "Theme", id: "light", name: "Light", values: { surfaceColor: "#FFFFFF", textColor: "#191919", mutedColor: "#666666", colors: "#257DE0, #F47230, #00B894, #F2A600, #EE7FAC, #008A17, #6A4CE2, #EC4647" } },
     { group: "Theme", id: "dark", name: "Dark", values: { surfaceColor: "#191919", textColor: "#EFEFEF", mutedColor: "#9C9C9C", colors: "#338CED, #E76624, #00A888, #D28E05, #E24D8B, #0AAC23, #9887EF, #EB6263" } },

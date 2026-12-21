@@ -1,10 +1,10 @@
 import { z } from "zod";
 
+import { blockBrand, headingLevel, headingLevelControl, themePresets } from "../../shared/blocks";
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { SettingsPanel, settingsPanelDefaults, type SettingsPanelConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const settingsPanel: ComponentDefinition<SettingsPanelConfig> = {
   id: "settings-panel",
@@ -12,7 +12,7 @@ export const settingsPanel: ComponentDefinition<SettingsPanelConfig> = {
   description: "An account settings page: a profile form, notification switches and a danger zone.",
   category: "blocks",
   tags: ["settings", "account", "profile", "preferences", "form", "notifications", "switch", "saas", "block"],
-  version: "1.0.0",
+  version: "1.1.0",
   layout: "block",
 
   dependencies: [],
@@ -29,19 +29,17 @@ export const settingsPanel: ComponentDefinition<SettingsPanelConfig> = {
       name: z.string().max(60),
       email: z.string().max(80),
       bio: z.string().max(240),
-      notifications: z
-        .string()
-        .max(1000)
-        .refine((value) => value.split("\n").filter((line) => line.trim()).length <= 8, "Up to 8 notifications, one per line."),
+      notifications: listOf(z.object({ label: requiredText(40, "Name this setting."), hint: z.string().max(100), on: z.boolean() }).strict(), 0, 8, "notification"),
       showDangerZone: z.boolean(),
       saveLabel: z.string().trim().min(1).max(24),
-      headingLevel: z.enum(["h1", "h2"]),
+      headingLevel,
       backgroundColor: hexColor,
       textColor: hexColor,
       mutedColor: hexColor,
       accentColor: hexColor,
       accentTextColor: hexColor,
       borderColor: hexColor,
+      fieldBorderColor: hexColor,
       dangerColor: hexColor,
       borderRadius: z.number().int().min(0).max(24),
     })
@@ -57,29 +55,27 @@ export const settingsPanel: ComponentDefinition<SettingsPanelConfig> = {
     {
       key: "notifications",
       label: "Notifications",
-      type: "text",
-      multiline: true,
-      group: "Notifications",
-      description: 'One per line: "Label | Description | on or off".',
+      type: "list",
+      group: "Content",
+      itemLabel: "Switch",
+      min: 0,
+      max: 8,
+      fields: [
+        { key: "label", label: "Label", type: "text" },
+        { key: "hint", label: "Hint", type: "text" },
+        { key: "on", label: "On at first", type: "boolean" },
+      ],
+      newItem: { label: "Security alerts", hint: "When someone signs in from a new device", on: true },
     },
     { key: "showDangerZone", label: "Danger Zone", type: "boolean", group: "Layout" },
-    {
-      key: "headingLevel",
-      label: "Heading Level",
-      type: "select",
-      group: "Layout",
-      description: "h1 when it's the page's main heading; card titles follow one level down.",
-      options: [
-        { label: "h2", value: "h2" },
-        { label: "h1", value: "h1" },
-      ],
-    },
+    headingLevelControl("h1 when it's the page's main heading; card titles"),
     { key: "backgroundColor", label: "Background", type: "color", group: "Appearance" },
     { key: "textColor", label: "Text", type: "color", group: "Appearance" },
     { key: "mutedColor", label: "Muted Text", type: "color", group: "Appearance" },
     { key: "accentColor", label: "Accent", type: "color", group: "Appearance" },
     { key: "accentTextColor", label: "Text on Accent", type: "color", group: "Appearance" },
-    { key: "borderColor", label: "Border", type: "color", group: "Appearance" },
+    { key: "borderColor", label: "Card Border", type: "color", group: "Appearance" },
+    { key: "fieldBorderColor", label: "Field Border", type: "color", group: "Appearance", description: "Needs 3:1 against the background so fields are visible." },
     { key: "dangerColor", label: "Danger", type: "color", group: "Appearance" },
     { key: "borderRadius", label: "Corner Radius", type: "slider", group: "Shape", min: 0, max: 24, step: 1, unit: "px" },
   ],
@@ -90,23 +86,15 @@ export const settingsPanel: ComponentDefinition<SettingsPanelConfig> = {
     { label: "Save button", foreground: "accentTextColor", background: "accentColor" },
     { label: "Switch on", foreground: "accentColor", background: "backgroundColor", kind: "graphic" },
     { label: "Switch off outline", foreground: "mutedColor", background: "backgroundColor", kind: "graphic" },
+    { label: "Field borders", foreground: "fieldBorderColor", background: "backgroundColor", kind: "graphic" },
     { label: "Danger", foreground: "dangerColor", background: "backgroundColor", when: { key: "showDangerZone", equals: true } },
   ],
 
-  brand: {
-    backgroundColor: "surface",
-    textColor: "text",
-    mutedColor: "muted",
-    accentColor: "primary",
-    accentTextColor: "onPrimary",
-    borderColor: "border",
-    borderRadius: "radius",
-  },
+  brand: { ...blockBrand, accentTextColor: "onPrimary", borderRadius: "radius" },
 
   presets: [
     { id: "full", name: "Full", values: { showDangerZone: true } },
     { id: "simple", name: "No danger zone", values: { showDangerZone: false } },
-    { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#1C1917", mutedColor: "#57534E", accentColor: "#6D28D9", accentTextColor: "#FFFFFF", borderColor: "#E7E5E4", dangerColor: "#B91C1C" } },
-    { group: "Theme", id: "dark", name: "Dark", values: { backgroundColor: "#0C0A09", textColor: "#FAFAF9", mutedColor: "#A8A29E", accentColor: "#A78BFA", accentTextColor: "#1C1917", borderColor: "#292524", dangerColor: "#F87171" } },
+    ...themePresets({ accentTextColor: "#FFFFFF", fieldBorderColor: "#78716C", dangerColor: "#B91C1C" }, { accentTextColor: "#1C1917", fieldBorderColor: "#78716C", dangerColor: "#F87171" }),
   ],
 };

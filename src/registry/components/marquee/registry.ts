@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { Marquee, marqueeDefaults, type MarqueeConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const marquee: ComponentDefinition<MarqueeConfig> = {
   id: "marquee",
@@ -23,13 +22,7 @@ export const marquee: ComponentDefinition<MarqueeConfig> = {
 
   schema: z
     .object({
-      items: z
-        .string()
-        .max(240)
-        .refine((value) => {
-          const count = value.split(",").filter((item) => item.trim()).length;
-          return count >= 2 && count <= 12;
-        }, "List 2 to 12 items, separated by commas."),
+      items: listOf(requiredText(40), 2, 12, "item"),
       separator: z.enum(["dot", "star", "slash", "none"]),
       direction: z.enum(["left", "right"]),
       speed: z.number().int().min(10).max(250),
@@ -44,7 +37,7 @@ export const marquee: ComponentDefinition<MarqueeConfig> = {
     .strict(),
 
   controls: [
-    { key: "items", label: "Items", type: "text", group: "Content", multiline: true, description: "Comma-separated. In your app, pass itemNodes for logos or links." },
+    { key: "items", label: "Items", type: "list", group: "Content", itemLabel: "Item", min: 2, max: 12, newItem: "New item" },
     {
       key: "separator",
       label: "Separator",
@@ -81,7 +74,7 @@ export const marquee: ComponentDefinition<MarqueeConfig> = {
 
   presets: [
     { id: "tech", name: "Tech stack", values: { separator: "star", separatorColor: "#7C3AED", fontSize: 32 } },
-    { id: "headline", name: "Big headline", values: { items: "Design, Build, Ship, Repeat", fontSize: 72, separator: "slash", separatorColor: "#A8A29E", speed: 90 } },
-    { id: "ticker", name: "Ticker", values: { items: "BTC +2.4%, ETH +1.1%, SOL −0.8%, ADA +0.3%, DOT +1.9%", fontSize: 16, separator: "dot", speed: 40, separatorColor: "#16A34A" } },
+    { id: "headline", name: "Big headline", values: { items: ["Design", "Build", "Ship", "Repeat"], fontSize: 72, separator: "slash", separatorColor: "#A8A29E", speed: 90 } },
+    { id: "ticker", name: "Ticker", values: { items: ["BTC +2.4%", "ETH +1.1%", "SOL −0.8%", "ADA +0.3%", "DOT +1.9%"], fontSize: 16, separator: "dot", speed: 40, separatorColor: "#16A34A" } },
   ],
 };

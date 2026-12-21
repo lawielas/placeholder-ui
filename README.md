@@ -20,6 +20,18 @@ runtime to keep updated: the code is yours.
   colors plus a corner radius) and every component, in the gallery and the
   studio, uses it. It lives in your browser, shares by link, and exports as
   CSS variables or a `.json` file.
+- **Edit content like content.** Lists (tabs, FAQ questions, pricing plans,
+  footer links, chart data) are rows you add, remove and reorder, not
+  comma-separated text. Icons come from a searchable picker of about 2,200
+  [Lucide](https://lucide.dev) icons, and only the ones you pick go into your
+  code.
+- **Your logo, not ours.** Blocks with a brand show a sample "Acme" mark until
+  you upload your logo (PNG, JPEG, WebP or SVG, up to 64 KB); it goes into the
+  copied code with no hosting needed.
+- **Know what to keep.** Complex components have a **How it works** button
+  with an illustrated walkthrough of what they do for people (focus,
+  announcements, inert content, layout), so you know what to preserve when
+  you change the code.
 
 ## Using a component
 
@@ -33,11 +45,14 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-83 components across blocks, elements, buttons, cards, forms, navigation,
+88 components across blocks, elements, buttons, cards, forms, navigation,
 feedback, text, charts and backgrounds. Blocks are whole page sections in one
-file (a landing page hero, a dashboard overview with stats, a chart and an
-activity feed, a pricing section with a monthly/yearly switch, and an account
-settings panel) that lay out by their own width with container queries. Also
+file that lay out by their own width with container queries: a landing page
+hero, a feature grid, testimonials, a pricing section with a monthly/yearly
+switch, an FAQ on native details elements, a site footer, a sign-in and
+sign-up form with an animated switch and inline errors, an account settings
+panel, and a dashboard overview with
+stats, a chart and an activity feed. Also
 accessible animated charts (bar,
 line/area, donut and sparkline, with keyboard access and data tables), badges, avatars, keyboard keys, status
 indicators, a sun-to-moon theme toggle, a typing indicator, emoji ratings, a
@@ -94,6 +109,10 @@ src/registry/components/<slug>/
 
 - `scripts/build-registry.mts` validates every component (imports, markers,
   ids) and generates the registry index plus TSX/JSX export sources.
+- **Shared parts** (`src/registry/shared/parts/`) such as the section header,
+  icon and logo are written once and used by every block. The build inlines
+  just the parts a component uses into its exported file, so copied code
+  still stands alone with only React.
 - The **studio** renders controls from the schema, previews the component in
   an isolated iframe, and generates code by replacing the marked defaults
   block with your validated values.
@@ -106,3 +125,8 @@ src/registry/components/<slug>/
 
 New components are very welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md),
 then run `pnpm component:create my-component --category cards` to start.
+
+## Credits
+
+Icons in the studio's picker are from [Lucide](https://lucide.dev)
+(ISC license).

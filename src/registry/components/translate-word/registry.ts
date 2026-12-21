@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 import { phraseList } from "../../phrases";
+import { translationFields } from "../../shared/languages";
+import { hexColor } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { TranslateWord, translateWordDefaults, type TranslateWordConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const translateWord: ComponentDefinition<TranslateWordConfig> = {
   id: "translate-word",
@@ -43,12 +43,15 @@ export const translateWord: ComponentDefinition<TranslateWordConfig> = {
     { key: "prefix", label: "Before", type: "text", group: "Content" },
     {
       key: "words",
-      label: "Translated Word",
-      type: "text",
-      multiline: true,
+      label: "Translations",
+      type: "list",
       group: "Content",
-      description:
-        "One per line as \"language: word\" (2 to 12). The first line is what screen readers hear in the sentence.",
+      itemLabel: "Translation",
+      min: 2,
+      max: 12,
+      fields: translationFields("Word"),
+      newItem: { lang: "it", text: "ciao" },
+      description: "The first is what screen readers hear in the sentence.",
     },
     { key: "suffix", label: "After", type: "text", group: "Content" },
     {
@@ -130,7 +133,18 @@ export const translateWord: ComponentDefinition<TranslateWordConfig> = {
         suffix: "",
         effect: "flip",
         accentColor: "#BE185D",
-        words: "en: thank you\nes: gracias\nfr: merci\nja: ありがとう\nar: شكرًا\nhi: धन्यवाद\nsw: asante\nyo: ẹ ṣé\nzh: 谢谢\nit: grazie",
+        words: [
+          { lang: "en", text: "thank you" },
+          { lang: "es", text: "gracias" },
+          { lang: "fr", text: "merci" },
+          { lang: "ja", text: "ありがとう" },
+          { lang: "ar", text: "شكرًا" },
+          { lang: "hi", text: "धन्यवाद" },
+          { lang: "sw", text: "asante" },
+          { lang: "yo", text: "ẹ ṣé" },
+          { lang: "zh", text: "谢谢" },
+          { lang: "it", text: "grazie" },
+        ],
       },
     },
     {
@@ -141,7 +155,18 @@ export const translateWord: ComponentDefinition<TranslateWordConfig> = {
         suffix: "for the web.",
         effect: "blur",
         accentColor: "#B91C1C",
-        words: "en: love\nes: amor\nfr: amour\nde: Liebe\nja: 愛\nar: حب\nhi: प्यार\nsw: upendo\nko: 사랑\npt: amor",
+        words: [
+          { lang: "en", text: "love" },
+          { lang: "es", text: "amor" },
+          { lang: "fr", text: "amour" },
+          { lang: "de", text: "Liebe" },
+          { lang: "ja", text: "愛" },
+          { lang: "ar", text: "حب" },
+          { lang: "hi", text: "प्यार" },
+          { lang: "sw", text: "upendo" },
+          { lang: "ko", text: "사랑" },
+          { lang: "pt", text: "amor" },
+        ],
       },
     },
   ],

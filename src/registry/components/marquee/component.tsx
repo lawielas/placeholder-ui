@@ -10,7 +10,7 @@ import {
 } from "react";
 
 export type MarqueeConfig = {
-  items: string;
+  items: string[];
   separator: "dot" | "star" | "slash" | "none";
   direction: "left" | "right";
   speed: number;
@@ -25,7 +25,7 @@ export type MarqueeConfig = {
 
 export const marqueeDefaults: MarqueeConfig = {
   // @pui-defaults-start
-  items: "React, TypeScript, Tailwind CSS, Next.js, Vite, Accessibility, Open source",
+  items: ["React", "TypeScript", "Tailwind CSS", "Next.js", "Vite", "Accessibility", "Open source"],
   separator: "star",
   direction: "left",
   speed: 60,
@@ -78,7 +78,6 @@ export function Marquee({
   const nodes =
     itemNodes ??
     items
-      .split(",")
       .map((item) => item.trim())
       .filter(Boolean);
 

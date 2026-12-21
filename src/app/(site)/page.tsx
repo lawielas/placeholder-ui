@@ -149,8 +149,7 @@ export default function Home() {
         <Marquee
           items={getComponentSlugs()
             .map((slug) => getComponent(slug)?.definition.name)
-            .filter(Boolean)
-            .join(", ")}
+            .filter((name): name is string => Boolean(name))}
           fontSize={20}
           speed={35}
           gap={24}

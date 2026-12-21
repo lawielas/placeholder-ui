@@ -15,13 +15,13 @@ const activeWord = (container: HTMLElement) =>
 
 describe("WordRotate", () => {
   it("reads the sentence once for screen readers", () => {
-    render(<WordRotate as="h1" prefix="Build" words="fast, well" suffix="today" />);
+    render(<WordRotate as="h1" prefix="Build" words={["fast", "well"]} suffix="today" />);
     expect(screen.getByText("Build fast, well today")).toHaveClass("sr-only");
   });
 
   it("cycles through the words on an interval", () => {
     vi.useFakeTimers();
-    const { container } = render(<WordRotate words="one, two, three" interval={1000} />);
+    const { container } = render(<WordRotate words={["one", "two", "three"]} interval={1000} />);
 
     expect(activeWord(container)).toBe("one");
     act(() => vi.advanceTimersByTime(1000));
@@ -31,7 +31,7 @@ describe("WordRotate", () => {
   });
 
   it("stacks every word in one grid cell so the width doesn't jump", () => {
-    const { container } = render(<WordRotate words="a, much longer word" />);
+    const { container } = render(<WordRotate words={["a", "much longer word"]} />);
     const words = container.querySelectorAll(".inline-grid > span");
     words.forEach((word) => expect(word.className).toContain("[grid-area:1/1]"));
   });
@@ -39,7 +39,7 @@ describe("WordRotate", () => {
   it("stays on the first word with reduced motion", () => {
     vi.useFakeTimers();
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
-    const { container } = render(<WordRotate words="one, two" interval={1000} />);
+    const { container } = render(<WordRotate words={["one", "two"]} interval={1000} />);
 
     act(() => vi.advanceTimersByTime(5000));
     expect(activeWord(container)).toBe("one");

@@ -5,7 +5,7 @@ import { Dock } from "./component";
 
 describe("Dock", () => {
   it("is a labelled nav of named links", () => {
-    render(<Dock items="Home, Mail, Music" />);
+    render(<Dock items={["Home", "Mail", "Music"].map((label) => ({ label, icon: "M4 4h16v16H4Z" }))} />);
     const nav = screen.getByRole("navigation", { name: "Dock" });
     expect(nav).toBeInTheDocument();
     expect(
@@ -17,7 +17,7 @@ describe("Dock", () => {
 
   it("magnifies the icon under the pointer most, and resets on leave", () => {
     render(
-      <Dock items="A, B, C" baseSize={40} magnification={200} reach={100} />,
+      <Dock items={["A", "B", "C"].map((label) => ({ label, icon: "M4 4h16v16H4Z" }))} baseSize={40} magnification={200} reach={100} />,
     );
     const links = screen.getAllByRole("link");
     links.forEach((link, index) => {

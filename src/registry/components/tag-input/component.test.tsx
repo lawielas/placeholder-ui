@@ -8,7 +8,7 @@ const tags = () => screen.queryAllByRole("listitem").map((item) => item.textCont
 
 describe("TagInput", () => {
   it("starts with the initial tags", () => {
-    render(<TagInput label="Skills" initialTags="React, Vue" />);
+    render(<TagInput label="Skills" initialTags={["React", "Vue"]} />);
     expect(tags()).toEqual(["React", "Vue"]);
     expect(screen.getByLabelText("Skills")).toHaveAccessibleDescription(/Press Enter or comma/);
   });
@@ -16,7 +16,7 @@ describe("TagInput", () => {
   it("adds tags with Enter or comma and announces them", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<TagInput label="Skills" initialTags="" onChange={onChange} />);
+    render(<TagInput label="Skills" initialTags={[]} onChange={onChange} />);
 
     await user.type(screen.getByLabelText("Skills"), "Svelte{Enter}Solid,");
 
@@ -27,7 +27,7 @@ describe("TagInput", () => {
 
   it("refuses duplicates, ignoring case", async () => {
     const user = userEvent.setup();
-    render(<TagInput label="Skills" initialTags="React" />);
+    render(<TagInput label="Skills" initialTags={["React"]} />);
     await user.type(screen.getByLabelText("Skills"), "react{Enter}");
 
     expect(tags()).toEqual(["React"]);
@@ -36,7 +36,7 @@ describe("TagInput", () => {
 
   it("removes with the chip button or Backspace on an empty field", async () => {
     const user = userEvent.setup();
-    render(<TagInput label="Skills" initialTags="A, B, C" />);
+    render(<TagInput label="Skills" initialTags={["A", "B", "C"]} />);
 
     await user.click(screen.getByRole("button", { name: "Remove B" }));
     expect(tags()).toEqual(["A", "C"]);
@@ -48,7 +48,7 @@ describe("TagInput", () => {
 
   it("stops at the maximum", async () => {
     const user = userEvent.setup();
-    render(<TagInput label="Skills" initialTags="A" maxTags={1} />);
+    render(<TagInput label="Skills" initialTags={["A"]} maxTags={1} />);
     await user.type(screen.getByLabelText("Skills"), "B{Enter}");
 
     expect(tags()).toEqual(["A"]);

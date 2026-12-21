@@ -1,10 +1,9 @@
 import { z } from "zod";
 
+import { hexColor, listOf, requiredText } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { WordRotate, wordRotateDefaults, type WordRotateConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const wordRotate: ComponentDefinition<WordRotateConfig> = {
   id: "word-rotate",
@@ -24,13 +23,7 @@ export const wordRotate: ComponentDefinition<WordRotateConfig> = {
   schema: z
     .object({
       prefix: z.string().max(40),
-      words: z
-        .string()
-        .max(160)
-        .refine((value) => {
-          const count = value.split(",").filter((item) => item.trim()).length;
-          return count >= 2 && count <= 8;
-        }, "List 2 to 8 words, separated by commas."),
+      words: listOf(requiredText(40), 2, 8, "word"),
       suffix: z.string().max(40),
       as: z.enum(["h1", "h2", "h3", "p"]),
       effect: z.enum(["slide", "fade", "flip"]),
@@ -43,7 +36,7 @@ export const wordRotate: ComponentDefinition<WordRotateConfig> = {
 
   controls: [
     { key: "prefix", label: "Before", type: "text", group: "Content" },
-    { key: "words", label: "Rotating Words", type: "text", group: "Content", description: "Comma-separated, 2 to 8." },
+    { key: "words", label: "Rotating Words", type: "list", group: "Content", itemLabel: "Word", min: 2, max: 8, newItem: "new word" },
     { key: "suffix", label: "After", type: "text", group: "Content" },
     {
       key: "as",

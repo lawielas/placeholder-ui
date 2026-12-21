@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { sameValue } from "@/lib/config-value";
 import { saveLastStudio } from "@/lib/last-studio";
 import { decodeConfig, encodeConfig } from "@/lib/url-state";
 import type {
@@ -101,6 +102,19 @@ export function useComponentConfig<
     return issue ? validationMessage(issue, unit) : "This value isn't valid.";
   }
 
+  /** Every problem in a list value, with where it is (row, field). */
+  function listIssues<K extends keyof T>(key: K, value: unknown) {
+    const result = definition.schema.safeParse({ ...config, [key]: value });
+    if (result.success) return [];
+    return result.error.issues
+      .filter((item) => item.path[0] === key)
+      .map((item) => ({
+        row: typeof item.path[1] === "number" ? item.path[1] : null,
+        field: typeof item.path[2] === "string" ? item.path[2] : null,
+        message: validationMessage(item),
+      }));
+  }
+
   function applyPreset(values: Partial<T>) {
     setConfig((previous) => {
       const result = definition.schema.safeParse({
@@ -121,13 +135,14 @@ export function useComponentConfig<
   }
 
   const isModified = Object.keys(definition.defaults).some(
-    (key) => config[key] !== definition.defaults[key]
+    (key) => !sameValue(config[key], definition.defaults[key])
   );
 
   return {
     config,
     updateConfig,
     validateValue,
+    listIssues,
     applyPreset,
     resetProperty,
     resetConfig,

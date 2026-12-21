@@ -137,7 +137,7 @@ describe("MagneticButton on touch", () => {
 describe("Dock on touch", () => {
   it("magnifies under a sliding finger and settles when it lifts", () => {
     render(
-      <Dock items="A, B, C" baseSize={40} magnification={200} reach={100} />,
+      <Dock items={["A", "B", "C"].map((label) => ({ label, icon: "M4 4h16v16H4Z" }))} baseSize={40} magnification={200} reach={100} />,
     );
     const links = screen.getAllByRole("link");
     links.forEach((link, index) => {

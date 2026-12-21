@@ -1,3 +1,4 @@
+import { sameValue } from "@/lib/config-value";
 import type { ComponentConfig, ComponentDefinition } from "@/registry/types";
 
 /**
@@ -14,8 +15,11 @@ export function encodeConfig(
   const params = new URLSearchParams();
 
   for (const [key, value] of Object.entries(config)) {
-    if (!Object.hasOwn(defaults, key) || value === defaults[key]) continue;
-    params.set(key, String(value));
+    if (!Object.hasOwn(defaults, key) || sameValue(value, defaults[key])) continue;
+    // Uploaded images are too big for a link; they stay in the studio and code.
+    if (typeof value === "string" && value.startsWith("data:")) continue;
+    // Lists travel as JSON; the schema validates them on the way back in.
+    params.set(key, Array.isArray(value) ? JSON.stringify(value) : String(value));
   }
 
   return params.toString();
@@ -31,6 +35,18 @@ function coerce(raw: string, like: unknown) {
       return raw === "true" ? true : raw === "false" ? false : undefined;
     case "string":
       return raw;
+    case "object": {
+      if (!Array.isArray(like) || raw.length > 8000) return undefined;
+      try {
+        const value: unknown = JSON.parse(raw);
+        return Array.isArray(value) ? value : undefined;
+      } catch {
+        // Links shared before lists existed wrote them comma-separated.
+        return like.every((item) => typeof item === "string")
+          ? raw.split(",").map((item) => item.trim()).filter(Boolean)
+          : undefined;
+      }
+    }
     default:
       return undefined;
   }

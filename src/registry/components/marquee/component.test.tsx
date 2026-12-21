@@ -10,7 +10,7 @@ afterEach(() => {
 
 describe("Marquee", () => {
   it("lists items once for screen readers and hides the loop copy", () => {
-    render(<Marquee items="One, Two, Three" />);
+    render(<Marquee items={["One", "Two", "Three"]} />);
     const lists = screen.getAllByRole("list", { hidden: true });
 
     expect(lists).toHaveLength(2);
@@ -26,7 +26,7 @@ describe("Marquee", () => {
       value: vi.fn(() => ({ pause, play, cancel: vi.fn() })),
     });
     const user = userEvent.setup();
-    render(<Marquee items="A, B" />);
+    render(<Marquee items={["A", "B"]} />);
 
     await user.click(screen.getByRole("button", { name: "Pause scrolling text" }));
     expect(pause).toHaveBeenCalled();

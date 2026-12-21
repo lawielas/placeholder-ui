@@ -4,7 +4,7 @@ import { useId, useRef, useState, type ComponentPropsWithoutRef, type CSSPropert
 
 export type TagInputConfig = {
   label: string;
-  initialTags: string;
+  initialTags: string[];
   placeholder: string;
   maxTags: number;
   tagColor: string;
@@ -21,7 +21,7 @@ export type TagInputConfig = {
 export const tagInputDefaults: TagInputConfig = {
   // @pui-defaults-start
   label: "Skills",
-  initialTags: "React, TypeScript, Tailwind",
+  initialTags: ["React", "TypeScript", "Tailwind"],
   placeholder: "Add a skill…",
   maxTags: 8,
   tagColor: "#EDE9FE",
@@ -67,7 +67,7 @@ export function TagInput({
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [tags, setTags] = useState(() =>
-    initialTags.split(",").map((tag) => tag.trim()).filter(Boolean).slice(0, maxTags),
+    initialTags.map((tag) => tag.trim()).filter(Boolean).slice(0, maxTags),
   );
   const [draft, setDraft] = useState("");
   const [announcement, setAnnouncement] = useState("");

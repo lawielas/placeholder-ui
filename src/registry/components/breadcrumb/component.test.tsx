@@ -5,7 +5,7 @@ import { Breadcrumb } from "./component";
 
 describe("Breadcrumb", () => {
   it("is a labelled nav with an ordered list", () => {
-    render(<Breadcrumb labels="Home, Docs, Install" />);
+    render(<Breadcrumb labels={["Home", "Docs", "Install"]} />);
 
     const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
     const list = within(nav).getByRole("list");
@@ -14,7 +14,7 @@ describe("Breadcrumb", () => {
   });
 
   it("links every crumb except the current page", () => {
-    render(<Breadcrumb labels="Home, Docs, Install" />);
+    render(<Breadcrumb labels={["Home", "Docs", "Install"]} />);
 
     expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Home", "Docs"]);
     expect(screen.getByText("Install")).toHaveAttribute("aria-current", "page");
@@ -36,7 +36,7 @@ describe("Breadcrumb", () => {
   });
 
   it("hides separators and icons from assistive tech", () => {
-    const { container } = render(<Breadcrumb labels="A, B" separator="slash" />);
+    const { container } = render(<Breadcrumb labels={["A", "B"]} separator="slash" />);
     for (const decoration of container.querySelectorAll("svg, span[aria-hidden]")) {
       expect(decoration).toHaveAttribute("aria-hidden", "true");
     }

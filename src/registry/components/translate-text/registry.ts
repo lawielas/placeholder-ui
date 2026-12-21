@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 import { phraseList } from "../../phrases";
+import { translationFields } from "../../shared/languages";
+import { hexColor } from "../../shared/schema";
 import type { ComponentDefinition } from "../../types";
 
 import { TranslateText, translateTextDefaults, type TranslateTextConfig } from "./component";
-
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 export const translateText: ComponentDefinition<TranslateTextConfig> = {
   id: "translate-text",
@@ -41,11 +41,14 @@ export const translateText: ComponentDefinition<TranslateTextConfig> = {
     {
       key: "phrases",
       label: "Translations",
-      type: "text",
-      multiline: true,
+      type: "list",
       group: "Content",
-      description:
-        "One per line as \"language: text\" (2 to 12). The first line is what screen readers hear. Right-to-left languages like Arabic and Hebrew are detected from the code.",
+      itemLabel: "Translation",
+      min: 2,
+      max: 12,
+      fields: translationFields("Text"),
+      newItem: { lang: "it", text: "Progetta per ogni lingua" },
+      description: "The first is what screen readers hear. Right-to-left languages like Arabic and Hebrew are handled for you.",
     },
     {
       key: "as",
@@ -126,7 +129,19 @@ export const translateText: ComponentDefinition<TranslateTextConfig> = {
         effect: "cascade",
         accentColor: "#0369A1",
         phrases:
-          "en: Hello, world\nes: Hola, mundo\nfr: Bonjour le monde\nde: Hallo, Welt\npt: Olá, mundo\nja: こんにちは、世界\nzh: 你好，世界\nar: مرحبًا بالعالم\nhi: नमस्ते दुनिया\nko: 안녕하세요, 세계\nru: Привет, мир",
+          [
+          { lang: "en", text: "Hello, world" },
+          { lang: "es", text: "Hola, mundo" },
+          { lang: "fr", text: "Bonjour le monde" },
+          { lang: "de", text: "Hallo, Welt" },
+          { lang: "pt", text: "Olá, mundo" },
+          { lang: "ja", text: "こんにちは、世界" },
+          { lang: "zh", text: "你好，世界" },
+          { lang: "ar", text: "مرحبًا بالعالم" },
+          { lang: "hi", text: "नमस्ते दुनिया" },
+          { lang: "ko", text: "안녕하세요, 세계" },
+          { lang: "ru", text: "Привет, мир" },
+        ],
       },
     },
     {
@@ -137,7 +152,20 @@ export const translateText: ComponentDefinition<TranslateTextConfig> = {
         accentColor: "#BE185D",
         interval: 1800,
         phrases:
-          "en: Thank you\nes: Gracias\nfr: Merci\nja: ありがとう\nar: شكرًا\nhi: धन्यवाद\nsw: Asante\nha: Na gode\nyo: Ẹ ṣé\nzh: 谢谢\nko: 감사합니다\nit: Grazie",
+          [
+          { lang: "en", text: "Thank you" },
+          { lang: "es", text: "Gracias" },
+          { lang: "fr", text: "Merci" },
+          { lang: "ja", text: "ありがとう" },
+          { lang: "ar", text: "شكرًا" },
+          { lang: "hi", text: "धन्यवाद" },
+          { lang: "sw", text: "Asante" },
+          { lang: "ha", text: "Na gode" },
+          { lang: "yo", text: "Ẹ ṣé" },
+          { lang: "zh", text: "谢谢" },
+          { lang: "ko", text: "감사합니다" },
+          { lang: "it", text: "Grazie" },
+        ],
       },
     },
     {
@@ -147,7 +175,20 @@ export const translateText: ComponentDefinition<TranslateTextConfig> = {
         effect: "slide",
         accentColor: "#047857",
         phrases:
-          "en: Welcome\nes: Bienvenidos\nfr: Bienvenue\nde: Willkommen\nja: ようこそ\nzh: 欢迎\nar: أهلًا وسهلًا\nhi: स्वागत है\nsw: Karibu\nha: Barka da zuwa\nyo: Ẹ káàbọ̀\ntr: Hoş geldiniz",
+          [
+          { lang: "en", text: "Welcome" },
+          { lang: "es", text: "Bienvenidos" },
+          { lang: "fr", text: "Bienvenue" },
+          { lang: "de", text: "Willkommen" },
+          { lang: "ja", text: "ようこそ" },
+          { lang: "zh", text: "欢迎" },
+          { lang: "ar", text: "أهلًا وسهلًا" },
+          { lang: "hi", text: "स्वागत है" },
+          { lang: "sw", text: "Karibu" },
+          { lang: "ha", text: "Barka da zuwa" },
+          { lang: "yo", text: "Ẹ káàbọ̀" },
+          { lang: "tr", text: "Hoş geldiniz" },
+        ],
       },
     },
   ],

@@ -6,7 +6,7 @@ import { SegmentedControl } from "./component";
 
 describe("SegmentedControl", () => {
   it("is a labelled group of native radios", () => {
-    render(<SegmentedControl label="Period" options="Day, Week, Month" defaultIndex={1} />);
+    render(<SegmentedControl label="Period" options={["Day", "Week", "Month"]} defaultIndex={1} />);
 
     expect(screen.getByRole("group", { name: "Period" })).toBeInTheDocument();
     expect(screen.getAllByRole("radio")).toHaveLength(3);
@@ -16,7 +16,7 @@ describe("SegmentedControl", () => {
   it("selects an option and reports it", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<SegmentedControl options="Day, Week, Month" onChange={onChange} />);
+    render(<SegmentedControl options={["Day", "Week", "Month"]} onChange={onChange} />);
 
     await user.click(screen.getByText("Month"));
 
@@ -25,7 +25,7 @@ describe("SegmentedControl", () => {
   });
 
   it("caps the default index to the options", () => {
-    render(<SegmentedControl options="A, B" defaultIndex={5} />);
+    render(<SegmentedControl options={["A", "B"]} defaultIndex={5} />);
     expect(screen.getByRole("radio", { name: "B" })).toBeChecked();
   });
 });
