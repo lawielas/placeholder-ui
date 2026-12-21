@@ -9,7 +9,7 @@ test("discover, customize and copy a component", async ({ page, browserName, con
   await expect(page.getByRole("heading", { name: "Animated Switch" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Gradient Button" })).toBeHidden();
 
-  await page.getByRole("link", { name: "Customize Animated Switch" }).click();
+  await page.getByRole("link", { name: "Animated Switch", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Animated Switch" })).toBeVisible();
   await expect(page.locator("iframe[data-ready]")).toBeAttached();
 

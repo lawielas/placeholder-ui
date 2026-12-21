@@ -25,15 +25,22 @@ const items = [
   item("alert", "Alert", "feedback", ["banner"]),
 ];
 
+const many = [
+  ...items,
+  ...["Copy", "Hold", "Like", "Neon"].map((name) =>
+    item(`${name.toLowerCase()}-button`, `${name} Button`, "buttons", []),
+  ),
+];
+
 const categories = [
   { id: "buttons", label: "Buttons" },
   { id: "cards", label: "Cards" },
   { id: "feedback", label: "Feedback" },
 ];
 
-function setup() {
+function setup(list = items) {
   const user = userEvent.setup();
-  render(<ComponentBrowser items={items} categories={categories} />);
+  render(<ComponentBrowser items={list} categories={categories} />);
   const cards = () =>
     screen
       .queryAllByRole("article")
@@ -118,5 +125,54 @@ describe("ComponentBrowser", () => {
     await user.click(screen.getByRole("button", { name: "Clear search" }));
 
     expect(search).toHaveValue("");
+  });
+
+  it("groups the overview under a heading per category", () => {
+    setup();
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
+    ).toEqual(["Buttons 2", "Feedback 1"]);
+    expect(
+      screen.getByText("3 components in 2 categories"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /See all/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows a few of each, and See all opens the category with focus on it", async () => {
+    const { user, cards } = setup(many);
+    expect(cards().filter((name) => name?.endsWith("Button"))).toHaveLength(4);
+
+    await user.click(screen.getByRole("button", { name: "See all 6 buttons" }));
+
+    expect(cards()).toHaveLength(6);
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Buttons" }),
+    ).toHaveFocus();
+    expect(
+      within(
+        screen.getByRole("group", { name: "Filter by category" }),
+      ).getByRole("button", { name: /Buttons/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("lists search results by relevance, without sections", async () => {
+    const { user, search } = setup();
+    await user.type(search, "button");
+    expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
+  });
+
+  it("renders extra toolbar controls beside search", () => {
+    render(
+      <ComponentBrowser
+        items={items}
+        categories={categories}
+        toolbar={<button type="button">Edit brand kit</button>}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Edit brand kit" }),
+    ).toBeInTheDocument();
   });
 });

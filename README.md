@@ -19,7 +19,8 @@ runtime to keep updated: the code is yours.
 - **Your brand on every component.** Set a brand kit once (light and dark
   colors plus a corner radius) and every component, in the gallery and the
   studio, uses it. It lives in your browser, shares by link, and exports as
-  CSS variables or a `.json` file.
+  CSS variables or a `.json` file. Failing contrast is fixed in one click,
+  keeping your hue.
 - **Edit content like content.** Lists (tabs, FAQ questions, pricing plans,
   footer links, chart data) are rows you add, remove and reorder, not
   comma-separated text. Icons come from a searchable picker of about 2,200
