@@ -66,7 +66,7 @@ function FitToFrame({ children }: { children: ReactNode }) {
 
   return (
     <div ref={frameRef} className="flex h-full w-full items-center justify-center">
-      <div ref={contentRef} className="flex max-w-full shrink-0 justify-center" style={scale < 1 ? { transform: `scale(${scale})` } : undefined}>
+      <div ref={contentRef} className="flex w-full shrink-0 justify-center" style={scale < 1 ? { transform: `scale(${scale})` } : undefined}>
         {children}
       </div>
     </div>

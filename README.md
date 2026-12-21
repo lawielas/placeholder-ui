@@ -46,7 +46,7 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-88 components across blocks, elements, buttons, cards, forms, navigation,
+93 components across blocks, elements, buttons, cards, forms, navigation,
 feedback, text, charts and backgrounds. Blocks are whole page sections in one
 file that lay out by their own width with container queries: a landing page
 hero, a feature grid, testimonials, a pricing section with a monthly/yearly
@@ -55,7 +55,8 @@ sign-up form with an animated switch and inline errors, an account settings
 panel, and a dashboard overview with
 stats, a chart and an activity feed. Also
 accessible animated charts (bar,
-line/area, donut and sparkline, with keyboard access and data tables), badges, avatars, keyboard keys, status
+line/area, donut and sparkline, with keyboard access and data tables), badges, avatars
+and avatar groups, a timeline, a usage meter, empty states, a details list, keyboard keys, status
 indicators, a sun-to-moon theme toggle, a typing indicator, emoji ratings, a
 coupon card, sparkle text, "thinking" text with a traveling pulse, a ⌘K
 command palette, an accordion, a glassmorphism

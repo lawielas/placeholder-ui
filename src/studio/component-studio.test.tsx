@@ -386,6 +386,45 @@ describe("ComponentStudio preset groups", () => {
   });
 });
 
+describe("ComponentStudio presets take turns", () => {
+  it("goes back to a default preset, and one per row is chosen", async () => {
+    const { usageMeter } = await import("@/registry/components/usage-meter/registry");
+    window.history.replaceState(null, "", "/components/usage-meter");
+    const user = userEvent.setup();
+    render(<ComponentStudio definition={usageMeter} source={componentSources["usage-meter"]} />);
+    const row = screen.getByRole("group", { name: "Examples" });
+    const pressed = () => within(row).getAllByRole("button", { pressed: true }).map((button) => button.textContent);
+
+    expect(pressed()).toEqual(["Storage"]);
+    await user.click(within(row).getByRole("button", { name: "Seats" }));
+    expect(pressed()).toEqual(["Seats"]);
+    await user.click(within(row).getByRole("button", { name: "Almost full" }));
+    // Almost full is storage that's nearly used up, not seats.
+    expect(pressed()).toEqual(["Almost full"]);
+    await user.click(within(row).getByRole("button", { name: "Storage" }));
+    expect(pressed()).toEqual(["Storage"]);
+  });
+
+  it("turns a chosen preset off when clicked again", async () => {
+    const { magneticButton } = await import("@/registry/components/magnetic-button/registry");
+    window.history.replaceState(null, "", "/components/magnetic-button");
+    const user = userEvent.setup();
+    render(<ComponentStudio definition={magneticButton} source={componentSources["magnetic-button"]} />);
+
+    // Color looks and the pull strength are separate rows, so both can be on.
+    const colors = screen.getByRole("group", { name: "Colors" });
+    const style = screen.getByRole("group", { name: "Style" });
+    await user.click(within(colors).getByRole("button", { name: "Lime" }));
+    await user.click(within(style).getByRole("button", { name: "Strong pull" }));
+    expect(within(colors).getByRole("button", { name: "Lime" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(style).getByRole("button", { name: "Strong pull" })).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(within(colors).getByRole("button", { name: "Lime" }));
+    expect(within(colors).getByRole("button", { name: "Lime" })).toHaveAttribute("aria-pressed", "false");
+    expect(within(style).getByRole("button", { name: "Strong pull" })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
 describe("ComponentStudio brand kit", () => {
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
