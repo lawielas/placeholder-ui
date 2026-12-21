@@ -9,7 +9,7 @@
  *
  * Output: src/studio/icons/catalog.generated.json (gitignored).
  */
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 type Attrs = Record<string, string | number>;
@@ -93,5 +93,8 @@ const catalog = Object.entries(nodes)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([name, node]) => ({ n: name, d: toPath(node), t: (tags[name] ?? []).join(" ") }));
 
-await writeFile(path.join(ROOT, "src/studio/icons/catalog.generated.json"), JSON.stringify(catalog));
+// The folder holds only generated files, so a fresh checkout doesn't have it.
+const OUT_DIR = path.join(ROOT, "src/studio/icons");
+await mkdir(OUT_DIR, { recursive: true });
+await writeFile(path.join(OUT_DIR, "catalog.generated.json"), JSON.stringify(catalog));
 console.log(`Icons built: ${catalog.length} from Lucide`);
