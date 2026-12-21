@@ -69,7 +69,6 @@ export const passwordInput: ComponentDefinition<PasswordInputConfig> = {
   brand: { textColor: "text", labelColor: "muted", backgroundColor: "surface", borderColor: "border", accentColor: "primary", borderRadius: "radius" },
 
   presets: [
-    { id: "violet", name: "Violet", values: { accentColor: "#7C3AED" } },
     { id: "minimal", name: "Minimal", values: { showRules: false, borderRadius: 6 } },
     { id: "strict", name: "Strict", values: { minLength: 12 } },
     { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", labelColor: "#44403C", borderColor: "#D6D3D1", weakColor: "#DC2626", fairColor: "#B45309", strongColor: "#15803D", accentColor: "#7C3AED" } },

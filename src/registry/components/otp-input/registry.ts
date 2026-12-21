@@ -57,7 +57,6 @@ export const otpInput: ComponentDefinition<OtpInputConfig> = {
   brand: { textColor: "text", labelColor: "muted", backgroundColor: "surface", borderColor: "border", accentColor: "primary", borderRadius: "radius" },
 
   presets: [
-    { id: "violet", name: "Violet", values: { accentColor: "#7C3AED", successColor: "#15803D" } },
     { id: "pin", name: "4-digit PIN", values: { length: 4, splitInMiddle: false, boxSize: 56 } },
     { id: "round", name: "Round", values: { borderRadius: 24, boxSize: 44 } },
     { group: "Theme", id: "light", name: "Light", values: { backgroundColor: "#FFFFFF", textColor: "#0C0A09", labelColor: "#44403C", borderColor: "#D6D3D1", accentColor: "#7C3AED", successColor: "#15803D" } },

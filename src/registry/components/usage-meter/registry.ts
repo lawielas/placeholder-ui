@@ -1,0 +1,248 @@
+import { z } from "zod";
+
+import { hexColor, requiredText } from "../../shared/schema";
+import type { ComponentDefinition } from "../../types";
+
+import {
+  UsageMeter,
+  usageMeterDefaults,
+  type UsageMeterConfig,
+} from "./component";
+
+export const usageMeter: ComponentDefinition<UsageMeterConfig> = {
+  id: "usage-meter",
+  name: "Usage Meter",
+  description:
+    "How much is used, like storage or seats, with warning levels said in words, not just color.",
+  category: "elements",
+  tags: [
+    "meter",
+    "usage",
+    "quota",
+    "storage",
+    "limit",
+    "capacity",
+    "gauge",
+    "plan",
+    "element",
+  ],
+  version: "1.0.0",
+
+  dependencies: [],
+  styling: "tailwind",
+  clientComponent: true,
+
+  component: UsageMeter,
+  defaults: usageMeterDefaults,
+
+  schema: z
+    .object({
+      label: requiredText(40, "Say what's being measured, like “Storage”."),
+      value: z.number().min(0).max(1_000_000),
+      max: z.number().positive("The limit must be more than 0.").max(1_000_000),
+      unit: z.string().max(12),
+      warnAt: z.number().int().min(1).max(100),
+      dangerAt: z.number().int().min(1).max(100),
+      warnText: z.string().max(60),
+      dangerText: z.string().max(60),
+      showPercent: z.boolean(),
+      animate: z.boolean(),
+      height: z.number().int().min(4).max(24),
+      backgroundColor: hexColor,
+      textColor: hexColor,
+      mutedColor: hexColor,
+      fillColor: hexColor,
+      warnColor: hexColor,
+      dangerColor: hexColor,
+      trackColor: hexColor,
+    })
+    .strict(),
+
+  controls: [
+    { key: "label", label: "Label", type: "text", group: "Content" },
+    {
+      key: "value",
+      label: "Used",
+      type: "number",
+      group: "Content",
+      min: 0,
+      max: 1_000_000,
+      step: 0.1,
+      description: "More than the limit shows as full.",
+    },
+    {
+      key: "max",
+      label: "Limit",
+      type: "number",
+      group: "Content",
+      min: 0.1,
+      max: 1_000_000,
+      step: 1,
+    },
+    {
+      key: "unit",
+      label: "Unit",
+      type: "text",
+      group: "Content",
+      description: "Like GB, seats or credits. Leave empty for plain numbers.",
+    },
+    {
+      key: "showPercent",
+      label: "Show Percent",
+      type: "boolean",
+      group: "Content",
+    },
+    {
+      key: "warnAt",
+      label: "Warn At",
+      type: "slider",
+      group: "Levels",
+      min: 1,
+      max: 100,
+      step: 1,
+      unit: "%",
+    },
+    {
+      key: "warnText",
+      label: "Warning Message",
+      type: "text",
+      group: "Levels",
+    },
+    {
+      key: "dangerAt",
+      label: "Danger At",
+      type: "slider",
+      group: "Levels",
+      min: 1,
+      max: 100,
+      step: 1,
+      unit: "%",
+      description: "Wins over the warning when both apply.",
+    },
+    {
+      key: "dangerText",
+      label: "Danger Message",
+      type: "text",
+      group: "Levels",
+    },
+    {
+      key: "height",
+      label: "Bar Height",
+      type: "slider",
+      group: "Layout & Spacing",
+      min: 4,
+      max: 24,
+      step: 1,
+      unit: "px",
+    },
+    {
+      key: "animate",
+      label: "Fill In on Load",
+      type: "boolean",
+      group: "Motion",
+      description: "Skipped when reduced motion is on.",
+    },
+    {
+      key: "backgroundColor",
+      label: "Background",
+      type: "color",
+      group: "Appearance",
+    },
+    { key: "textColor", label: "Text", type: "color", group: "Appearance" },
+    { key: "mutedColor", label: "Amount", type: "color", group: "Appearance" },
+    { key: "fillColor", label: "Fill", type: "color", group: "Appearance" },
+    { key: "warnColor", label: "Warning", type: "color", group: "Appearance" },
+    { key: "dangerColor", label: "Danger", type: "color", group: "Appearance" },
+    { key: "trackColor", label: "Track", type: "color", group: "Appearance" },
+  ],
+
+  contrastPairs: [
+    { label: "Label", foreground: "textColor", background: "backgroundColor" },
+    {
+      label: "Amount",
+      foreground: "mutedColor",
+      background: "backgroundColor",
+    },
+    {
+      label: "Warning message",
+      foreground: "warnColor",
+      background: "backgroundColor",
+    },
+    {
+      label: "Danger message",
+      foreground: "dangerColor",
+      background: "backgroundColor",
+    },
+    {
+      label: "Fill on track",
+      foreground: "fillColor",
+      background: "trackColor",
+      kind: "graphic",
+    },
+    {
+      label: "Warning on track",
+      foreground: "warnColor",
+      background: "trackColor",
+      kind: "graphic",
+    },
+    {
+      label: "Danger on track",
+      foreground: "dangerColor",
+      background: "trackColor",
+      kind: "graphic",
+    },
+  ],
+  brand: {
+    backgroundColor: "surface",
+    textColor: "text",
+    mutedColor: "muted",
+    fillColor: "primary",
+    trackColor: "border",
+  },
+
+  presets: [
+    { group: "Examples", id: "storage", name: "Storage", values: {} },
+    {
+      group: "Examples",
+      id: "seats",
+      name: "Seats",
+      values: {
+        label: "Team seats",
+        value: 4,
+        max: 10,
+        unit: "seats",
+        warnText: "A few seats left",
+        dangerText: "Out of seats soon",
+      },
+    },
+    { group: "Examples", id: "almost-full", name: "Almost full", values: { value: 9.6 } },
+    {
+      group: "Theme",
+      id: "light",
+      name: "Light",
+      values: {
+        backgroundColor: usageMeterDefaults.backgroundColor,
+        textColor: usageMeterDefaults.textColor,
+        mutedColor: usageMeterDefaults.mutedColor,
+        fillColor: usageMeterDefaults.fillColor,
+        warnColor: usageMeterDefaults.warnColor,
+        dangerColor: usageMeterDefaults.dangerColor,
+        trackColor: usageMeterDefaults.trackColor,
+      },
+    },
+    {
+      group: "Theme",
+      id: "dark",
+      name: "Dark",
+      values: {
+        backgroundColor: "#1C1917",
+        textColor: "#FAFAF9",
+        mutedColor: "#A8A29E",
+        fillColor: "#A78BFA",
+        warnColor: "#FBBF24",
+        dangerColor: "#F87171",
+        trackColor: "#44403C",
+      },
+    },
+  ],
+};

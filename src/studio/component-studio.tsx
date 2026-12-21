@@ -136,12 +136,49 @@ export function ComponentStudio<T extends ComponentConfig>({
   );
   const groups = [...new Set(visibleControls.map((control) => control.group))];
 
-  // A preset is active while every value it sets still matches, so one per
-  // group can be active at a time (e.g. a Data preset and a Theme preset).
-  const isActivePreset = (preset: (typeof definition.presets)[number]) =>
-    Object.entries(preset.values).every(([key, value]) => sameValue(config[key], value));
+  // Presets in a group take turns over the settings the group touches: a
+  // preset is that group's starting values (defaults, or the brand kit's
+  // colors) plus its own. So choosing one clears what another set, a
+  // "default" preset really goes back, and only one per group is active.
+  // Groups are independent (e.g. an Examples preset and a Theme preset).
+  type Preset = (typeof definition.presets)[number];
+  // Color looks (Ocean, Violet...) and settings (Plain, Large...) are two
+  // separate choices, so an ungrouped row that mixes them is split: color
+  // looks join the Theme row (or get a Colors row), settings become Style.
+  const isColorPreset = (preset: Preset) =>
+    Object.keys(preset.values).length > 0 &&
+    Object.keys(preset.values).every((key) => typeof definition.defaults[key] === "string" && /^#[0-9a-f]{6}$/i.test(definition.defaults[key] as string));
+  const ungrouped = definition.presets.filter((preset) => !preset.group);
+  const splitRow = ungrouped.some(isColorPreset) && ungrouped.some((preset) => !isColorPreset(preset));
+  const hasTheme = definition.presets.some((preset) => preset.group === "Theme");
+  const groupOf = (preset: Preset) =>
+    preset.group ?? (!splitRow ? "Presets" : isColorPreset(preset) ? (hasTheme ? "Theme" : "Colors") : "Style");
+  const baseline: Partial<T> =
+    kitEnabled && definition.brand ? { ...definition.defaults, ...(brandValues(definition, kit, canvas) as Partial<T>) } : definition.defaults;
+  const keysOf = (group: string) =>
+    new Set(definition.presets.filter((preset) => groupOf(preset) === group).flatMap((preset) => Object.keys(preset.values)));
+  // Settings only this group sets. A setting another group also sets (say, a
+  // color the Theme row owns) changes only when a preset sets it outright,
+  // so picking an example doesn't undo Dark.
+  const groupKeys = (group: string) => {
+    const others = new Set(definition.presets.filter((preset) => groupOf(preset) !== group).flatMap((preset) => Object.keys(preset.values)));
+    return [...keysOf(group)].filter((key) => !others.has(key));
+  };
+  const presetValues = (preset: Preset) =>
+    ({
+      ...Object.fromEntries(groupKeys(groupOf(preset)).map((key) => [key, baseline[key]])),
+      ...preset.values,
+    }) as Partial<T>;
+  const isActivePreset = (preset: Preset) =>
+    Object.entries(presetValues(preset)).every(([key, value]) => sameValue(config[key], value));
+  /** Choose a preset, or click the chosen one again to go back to the starting values. */
+  function togglePreset(preset: Preset) {
+    if (!isActivePreset(preset)) return applyPreset(presetValues(preset));
+    const keys = new Set([...groupKeys(groupOf(preset)), ...Object.keys(preset.values)]);
+    applyPreset(Object.fromEntries([...keys].map((key) => [key, baseline[key]])) as Partial<T>);
+  }
   // Theme (light/dark colors) always comes last, after the content presets.
-  const presetGroups = [...new Set(definition.presets.map((preset) => preset.group ?? "Presets"))].sort(
+  const presetGroups = [...new Set(definition.presets.map(groupOf))].sort(
     (a, b) => Number(a === "Theme") - Number(b === "Theme"),
   );
 
@@ -316,12 +353,12 @@ export function ComponentStudio<T extends ComponentConfig>({
                 {presetGroup}
               </h3>
               <div className="flex flex-wrap gap-1.5">
-                {definition.presets.filter((preset) => (preset.group ?? "Presets") === presetGroup).map((preset) => (
+                {definition.presets.filter((preset) => groupOf(preset) === presetGroup).map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
                     aria-pressed={isActivePreset(preset)}
-                    onClick={() => applyPreset(preset.values)}
+                    onClick={() => togglePreset(preset)}
                     className="rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-strong"
                   >
                     {preset.name}

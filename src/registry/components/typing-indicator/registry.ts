@@ -58,7 +58,6 @@ export const typingIndicator: ComponentDefinition<TypingIndicatorConfig> = {
   brand: { textColor: "muted" },
 
   presets: [
-    { id: "neutral", name: "Neutral", values: { bubbleColor: "#F5F5F4", dotColor: "#78716C" } },
     { id: "imessage", name: "Blue", values: { bubbleColor: "#DBEAFE", dotColor: "#1D4ED8", textColor: "#1E40AF" } },
     { group: "Theme", id: "light", name: "Light", values: { bubbleColor: "#F5F5F4", dotColor: "#78716C", textColor: "#57534E" } },
     { group: "Theme", id: "dark", name: "Dark", values: { bubbleColor: "#292524", dotColor: "#D6D3D1", textColor: "#57534E" } },
