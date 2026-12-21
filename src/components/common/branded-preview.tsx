@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { registry } from "@/registry/index.generated";
 import type { AnyComponentDefinition, ComponentConfig } from "@/registry/types";
@@ -44,6 +44,36 @@ function BlockThumbnail({ definition, props }: { definition: AnyComponentDefinit
 }
 
 /**
+ * Shrinks a preview that's taller than its tile so none of it is cut off.
+ * Width is left alone: components already fit or truncate their width.
+ */
+function FitToFrame({ children }: { children: ReactNode }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    const content = contentRef.current;
+    if (!frame || !content || typeof ResizeObserver === "undefined") return;
+    // offsetHeight ignores the transform, so this measures the real size.
+    const fit = () => setScale(Math.min(1, frame.clientHeight / Math.max(1, content.offsetHeight)));
+    const observer = new ResizeObserver(fit);
+    observer.observe(frame);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={frameRef} className="flex h-full w-full items-center justify-center">
+      <div ref={contentRef} className="flex max-w-full shrink-0 justify-center" style={scale < 1 ? { transform: `scale(${scale})` } : undefined}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
  * A gallery preview that follows the site-wide brand kit and Light/Dark
  * preview. The server and first render use the plain defaults (the kit is
  * only known in the browser), so the HTML always matches.
@@ -61,11 +91,17 @@ export function BrandedPreview({ slug, className = "" }: { slug: string; classNa
   return (
     <div
       data-mode={mode}
-      className={`flex shrink-0 items-center justify-center overflow-hidden transition-colors ${block ? "p-0" : "p-8"} ${
+      className={`flex shrink-0 items-center justify-center overflow-hidden transition-colors ${block ? "p-0" : "p-6"} ${
         mode === "dark" ? "bg-neutral-950 bg-dots-dark" : "bg-canvas bg-dots"
       } ${className}`}
     >
-      {block ? <BlockThumbnail definition={definition} props={props} /> : <Preview {...props} />}
+      {block ? (
+        <BlockThumbnail definition={definition} props={props} />
+      ) : (
+        <FitToFrame>
+          <Preview {...props} />
+        </FitToFrame>
+      )}
     </div>
   );
 }
