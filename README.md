@@ -29,6 +29,16 @@ runtime to keep updated: the code is yours.
 - **Your logo, not ours.** Blocks with a brand show a sample "Acme" mark until
   you upload your logo (PNG, JPEG, WebP or SVG, up to 64 KB); it goes into the
   copied code with no hosting needed.
+- **Colors with reasons.** The [Colors](https://placeholderui.dev/colors)
+  section has 111 named colors, each with shades, copyable values (HEX, RGB,
+  HSL, OKLCH, CSS, Tailwind), readable text pairings, colors that go with it
+  and what it tends to make people feel, including how meanings change across
+  cultures. 42 brand palettes say how much of each color to use (60-30-10)
+  and why the colors work together, and show it on real components in light
+  and dark. Not sure where to start? A five-question wizard narrows the
+  palettes and explains each pick. Any color or palette becomes your brand
+  kit in one click. It's a curated registry, no AI, and every pairing is
+  tested against WCAG AA.
 - **Know what to keep.** Complex components have a **How it works** button
   with an illustrated walkthrough of what they do for people (focus,
   announcements, inert content, layout), so you know what to preserve when

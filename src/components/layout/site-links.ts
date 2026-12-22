@@ -10,6 +10,7 @@ export type SiteLink = {
 /** Header navigation, shared by the desktop nav and the mobile menu. */
 export const siteLinks: SiteLink[] = [
   { label: "Components", href: "/components" },
+  { label: "Colors", href: "/colors" },
   { label: "Docs", href: "/docs" },
   ...(siteConfig.links.github
     ? [{ label: "GitHub", href: siteConfig.links.github, external: true }]
