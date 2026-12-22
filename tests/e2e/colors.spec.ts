@@ -108,3 +108,20 @@ test("the section dial moves to a section and focuses it", async ({
   );
   expect(page.url()).toContain("#roles");
 });
+
+test("the homepage palette picker switches palettes", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const picker = page.getByRole("group", { name: "Try a palette" });
+  await expect(
+    picker.getByRole("button", { name: "Sunday Kitchen" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await picker.getByRole("button", { name: "Espresso" }).click();
+  await expect(
+    picker.getByRole("button", { name: "Espresso" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page
+    .getByRole("link", { name: "See Espresso on real components" })
+    .click();
+  await expect(page).toHaveURL(/\/colors\/brands\/espresso$/);
+});

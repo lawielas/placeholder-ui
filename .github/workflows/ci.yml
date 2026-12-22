@@ -59,8 +59,30 @@ jobs:
       - name: Build application
         run: pnpm build
 
+      # Browsers are cached per Playwright version, so they're only downloaded
+      # when Playwright is upgraded. The system libraries they need still come
+      # from apt each run (they live outside the cache). Each step has its own
+      # timeout so a stuck download fails fast instead of using the whole job.
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
       - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
         run: pnpm exec playwright install --with-deps chromium firefox webkit
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        timeout-minutes: 10
+        run: pnpm exec playwright install-deps chromium firefox webkit
 
       - name: Run end-to-end and accessibility tests
         run: pnpm test:e2e

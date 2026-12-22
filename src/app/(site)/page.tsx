@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { COLORS } from "@/colors/colors";
+import { PALETTES, getPalette } from "@/colors/palettes";
+import type { Palette } from "@/colors/types";
 import { ComponentCard } from "@/components/common/component-card";
+import { ColorsSpotlight } from "@/components/marketing/colors-spotlight";
 import { HeroDemo } from "@/components/marketing/hero-demo";
 import { siteConfig } from "@/config/site";
 import { gradientButton } from "@/registry/components/gradient-button/registry";
@@ -9,6 +13,17 @@ import { Marquee } from "@/registry/components/marquee/component";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
 
 const componentCount = getComponentSlugs().length;
+
+// A spread of moods for the homepage palette picker.
+const spotlightPalettes = [
+  "sunday-kitchen",
+  "matcha",
+  "modern-money",
+  "espresso",
+].flatMap((slug): Palette[] => {
+  const palette = getPalette(slug);
+  return palette ? [palette] : [];
+});
 
 const steps = [
   {
@@ -83,10 +98,19 @@ export default function Home() {
 
         <div className="relative mx-auto w-full max-w-7xl px-6 pt-20 pb-16 sm:pt-28">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-medium text-ink-soft shadow-xs backdrop-blur">
-              <span className="size-1.5 rounded-full bg-accent" />
-              The open-source component studio
-            </p>
+            <Link
+              href="/colors"
+              className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-medium text-ink-soft shadow-xs backdrop-blur transition-colors hover:border-line-strong hover:text-ink"
+            >
+              Colors: {COLORS.length} colors and {PALETTES.length} brand
+              palettes, with reasons
+              <span
+                aria-hidden="true"
+                className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+              >
+                →
+              </span>
+            </Link>
 
             <h1 className="mt-6 font-display text-5xl leading-[1.02] font-semibold tracking-tight text-balance sm:text-7xl">
               Your imagination.
@@ -192,6 +216,62 @@ export default function Home() {
         </ul>
       </section>
 
+      {/* Colors */}
+      <section
+        aria-labelledby="colors-title"
+        className="border-t border-line bg-surface"
+      >
+        <div className="mx-auto grid w-full max-w-7xl gap-12 px-6 py-20 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
+          <div className="space-y-6">
+            <h2
+              id="colors-title"
+              className="font-display text-3xl font-semibold tracking-tight sm:text-4xl"
+            >
+              Colors,{" "}
+              <span className="font-serif font-normal text-accent italic">
+                with reasons
+              </span>
+            </h2>
+            <p className="text-pretty text-muted">
+              Not sure which colors fit your brand? Answer five questions and
+              get palettes that suit your industry, audience and mood. Each one
+              tells you how much of each color to use, why it works and how it
+              feels, and every one passes WCAG AA in light and dark.
+            </p>
+            <dl className="grid grid-cols-3 gap-4 border-y border-line py-5">
+              {[
+                { value: COLORS.length, label: "named colors" },
+                { value: PALETTES.length, label: "brand palettes" },
+                { value: 5, label: "questions to find yours" },
+              ].map((stat) => (
+                <div key={stat.label} className="flex flex-col-reverse gap-1">
+                  <dt className="text-sm text-muted">{stat.label}</dt>
+                  <dd className="font-display text-3xl font-semibold tracking-tight">
+                    {stat.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/colors/wizard"
+                className="rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ink-soft"
+              >
+                Help me choose
+              </Link>
+              <Link
+                href="/colors/brands"
+                className="rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold transition-colors hover:border-line-strong"
+              >
+                Browse palettes
+              </Link>
+            </div>
+          </div>
+
+          <ColorsSpotlight palettes={spotlightPalettes} />
+        </div>
+      </section>
+
       {/* How it works */}
       <section className="border-y border-line bg-surface">
         <div className="mx-auto w-full max-w-7xl px-6 py-20">
@@ -259,12 +339,20 @@ export default function Home() {
             <p className="mx-auto max-w-lg text-neutral-400">
               Free and open source. No account, no package, no runtime.
             </p>
-            <Link
-              href="/components"
-              className="inline-block rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-neutral-200"
-            >
-              Browse components
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href="/components"
+                className="inline-block rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-neutral-200"
+              >
+                Browse components
+              </Link>
+              <Link
+                href="/colors"
+                className="inline-block rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Find your colors
+              </Link>
+            </div>
           </div>
         </div>
       </section>
