@@ -33,7 +33,7 @@ runtime to keep updated: the code is yours.
   section has 111 named colors, each with shades, copyable values (HEX, RGB,
   HSL, OKLCH, CSS, Tailwind), readable text pairings, colors that go with it
   and what it tends to make people feel, including how meanings change across
-  cultures. 42 brand palettes say how much of each color to use (60-30-10)
+  cultures. 54 brand palettes say how much of each color to use (60-30-10)
   and why the colors work together, and show it on real components in light
   and dark. Not sure where to start? A five-question wizard narrows the
   palettes and explains each pick. The
