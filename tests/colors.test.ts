@@ -3,7 +3,17 @@ import { describe, expect, it } from "vitest";
 import { distance, hexToOklch, oklchToHex, shades } from "@/colors/color-math";
 import { COLORS, getColor } from "@/colors/colors";
 import { FAMILY_INFO } from "@/colors/families";
-import { colorToKit, paletteToKit } from "@/colors/kit";
+import { colorToKit, paletteToKit, rolesToKit } from "@/colors/kit";
+import {
+  checkPicks,
+  colorParam,
+  complete,
+  parseColorParam,
+  picksAround,
+  roleFor,
+  suggest,
+  type Picks,
+} from "@/colors/matching";
 import { PALETTES } from "@/colors/palettes";
 import { AUDIENCES, FAMILIES, FEELINGS, INDUSTRIES } from "@/colors/types";
 import { matchPalettes } from "@/colors/wizard";
@@ -19,7 +29,7 @@ describe("color registry", () => {
     expect(new Set(COLORS.map((c) => c.name)).size).toBe(COLORS.length);
     for (const slug of slugs) expect(slug).toMatch(/^[a-z]+(-[a-z]+)*$/);
     // These are pages under /colors, so no color can use them.
-    for (const reserved of ["brands", "wizard"])
+    for (const reserved of ["brands", "wizard", "playground"])
       expect(slugs).not.toContain(reserved);
   });
 
@@ -181,5 +191,117 @@ describe("wizard", () => {
     });
     expect(matches.length).toBeGreaterThan(0);
     expect(skipped).toEqual(["is designed dark first"]);
+  });
+});
+
+describe("color matching", () => {
+  const picksOf = (slug: string): Picks => {
+    const p = PALETTES.find((x) => x.slug === slug)!;
+    return {
+      base: getColor(p.base)!.hex,
+      support: getColor(p.support)!.hex,
+      accent: getColor(p.accent)!.hex,
+      text: getColor(p.text)!.hex,
+    };
+  };
+
+  it("places colors in the role they suit", () => {
+    expect(roleFor(getColor("snow")!.hex)).toBe("base");
+    expect(roleFor(getColor("ink")!.hex)).toBe("text");
+    expect(roleFor(getColor("cobalt")!.hex)).toBe("accent");
+  });
+
+  it("suggests colors that pass the contrast each role needs, with reasons", () => {
+    const { base, support } = picksOf("trusted-ledger");
+    const texts = suggest("text", { base, support });
+    expect(texts.length).toBeGreaterThan(0);
+    for (const s of texts) {
+      expect(contrastRatio(s.color.hex, base)).toBeGreaterThanOrEqual(4.5);
+      expect(s.reasons.length).toBeGreaterThan(0);
+    }
+    for (const s of suggest("accent", { base }))
+      expect(contrastRatio(s.color.hex, base)).toBeGreaterThanOrEqual(3);
+    // Never suggests a color already used in another role.
+    expect(suggest("support", { base }).map((s) => s.color.hex)).not.toContain(
+      base,
+    );
+  });
+
+  it.each(COLORS.map((c) => [c.slug, c] as const))(
+    "matches readable colors around %s",
+    (_, c) => {
+      const { role, picks } = picksAround(c.hex);
+      expect(picks[role]).toBe(c.hex);
+      const failing = checkPicks(picks)
+        .filter((check) => check.level === "fail")
+        .map((check) => check.id);
+      // Text always reads; anything else that fails comes from the color itself.
+      expect(failing).not.toContain("text-base");
+      expect(failing).not.toContain("text-support");
+      if (role !== "accent") expect(failing).toEqual([]);
+    },
+  );
+
+  it("finds no new failures in the palettes", () => {
+    // Known, and still to be tuned: text on the support color, and one
+    // accent whose best label is a hair under 4.5:1. Their brand kits
+    // already nudge past AA; the playground shows the fix.
+    const known: Record<string, string[]> = {
+      "sunday-kitchen": ["text-support"],
+      harvest: ["text-support"],
+      "market-day": ["button-label"],
+    };
+    for (const p of PALETTES) {
+      const failing = checkPicks(picksOf(p.slug))
+        .filter((check) => check.level === "fail")
+        .map((check) => check.id);
+      expect(failing, p.slug).toEqual(known[p.slug] ?? []);
+    }
+  });
+
+  it("offers fixes that make a failing check pass", () => {
+    const picks: Picks = {
+      base: "#FFFFFF",
+      support: "#F1F5F9",
+      accent: "#FDE047",
+      text: "#A8A29E",
+    };
+    const checks = checkPicks(picks);
+    const failing = checks.filter((check) => check.level === "fail");
+    expect(failing.map((f) => f.id)).toEqual(
+      expect.arrayContaining(["text-base", "accent-base"]),
+    );
+    for (const check of failing) {
+      expect(check.fixes.length, check.id).toBeGreaterThan(0);
+      for (const fix of check.fixes) {
+        const after = checkPicks({ ...picks, [fix.role]: fix.hex }).find(
+          (c) => c.id === check.id,
+        )!;
+        expect(after.level, `${check.id}: ${fix.label}`).toBe("pass");
+      }
+    }
+  });
+
+  it("fills missing roles and makes a passing kit from any picks", () => {
+    const picks = complete({ accent: getColor("cobalt")!.hex });
+    expect(
+      Object.values(picks).every((hex) => /^#[0-9A-F]{6}$/.test(hex)),
+    ).toBe(true);
+    const kit = rolesToKit(picks, "light");
+    expect(brandKitSchema.safeParse(kit).success).toBe(true);
+    expect(kit.light.surface).toBe(picks.base);
+    expect(
+      contrastRatio(kit.light.primary, kit.light.surface),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("reads and writes colors in links", () => {
+    expect(parseColorParam("cobalt")).toBe(getColor("cobalt")!.hex);
+    expect(parseColorParam("1d4ed8")).toBe("#1D4ED8");
+    expect(parseColorParam("#1d4ed8")).toBe("#1D4ED8");
+    expect(parseColorParam("not-a-color")).toBeNull();
+    expect(parseColorParam("12345")).toBeNull();
+    expect(colorParam(getColor("cobalt")!.hex)).toBe("cobalt");
+    expect(colorParam("#123456")).toBe("123456");
   });
 });

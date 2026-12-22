@@ -36,8 +36,13 @@ runtime to keep updated: the code is yours.
   cultures. 42 brand palettes say how much of each color to use (60-30-10)
   and why the colors work together, and show it on real components in light
   and dark. Not sure where to start? A five-question wizard narrows the
-  palettes and explains each pick. Any color or palette becomes your brand
-  kit in one click. It's a curated registry, no AI, and every pairing is
+  palettes and explains each pick. The
+  [playground](https://placeholderui.dev/colors/playground) lets you choose
+  your own base, support, accent and text colors, suggests matches for each
+  role, shows what your choices mean for accessibility with one-click fixes,
+  and previews them on real components before they become your brand kit.
+  Every color page has a **Customize** button that starts the playground
+  from that color. It's a curated registry, no AI, and every pairing is
   tested against WCAG AA.
 - **Know what to keep.** Complex components have a **How it works** button
   with an illustrated walkthrough of what they do for people (focus,

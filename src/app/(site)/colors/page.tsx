@@ -32,7 +32,7 @@ export default function ColorsPage() {
         </p>
       </header>
 
-      <section aria-label="Start here" className="grid gap-4 md:grid-cols-2">
+      <section aria-label="Start here" className="grid gap-4 md:grid-cols-3">
         <Link
           href="/colors/wizard"
           className="group rounded-2xl border border-line bg-surface p-6 transition-shadow hover:shadow-md"
@@ -43,6 +43,18 @@ export default function ColorsPage() {
           <p className="mt-2 text-ink-soft">
             Five quick questions about what you&apos;re building and how it
             should feel. Each answer narrows the palettes.
+          </p>
+        </Link>
+        <Link
+          href="/colors/playground"
+          className="group rounded-2xl border border-line bg-surface p-6 transition-shadow hover:shadow-md"
+        >
+          <h2 className="font-display text-xl font-semibold text-ink group-hover:underline">
+            Playground
+          </h2>
+          <p className="mt-2 text-ink-soft">
+            Choose your base, support, accent and text colors, with matches for
+            each, accessibility checks and one-click fixes.
           </p>
         </Link>
         <Link
