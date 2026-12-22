@@ -1,6 +1,6 @@
 {
   "name": "placeholder-ui",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "scripts": {
     "registry:build": "node --experimental-strip-types --no-warnings scripts/build-registry.mts && node --experimental-strip-types --no-warnings scripts/build-icons.mts",
