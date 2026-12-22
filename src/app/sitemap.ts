@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getComponentSlugs().map((slug) => ({ path: `/components/${slug}`, priority: 0.8 })),
     { path: "/colors", priority: 0.9 },
     { path: "/colors/wizard", priority: 0.8 },
+    { path: "/colors/playground", priority: 0.8 },
     { path: "/colors/brands", priority: 0.8 },
     ...PALETTES.map((palette) => ({ path: `/colors/brands/${palette.slug}`, priority: 0.7 })),
     ...COLORS.map((color) => ({ path: `/colors/${color.slug}`, priority: 0.6 })),

@@ -125,3 +125,67 @@ test("the homepage palette picker switches palettes", async ({ page }) => {
     .click();
   await expect(page).toHaveURL(/\/colors\/brands\/espresso$/);
 });
+
+test("a color page opens the playground with that color chosen", async ({
+  page,
+}) => {
+  await page.goto("/colors/cobalt");
+  await page.getByRole("link", { name: /^Customize/ }).click();
+  await expect(page).toHaveURL(/\/colors\/playground/);
+  await expect(page.getByRole("status").first()).toHaveText(
+    "Cobalt is your accent. We matched the other colors to it.",
+  );
+  await expect(page.getByLabel("Accent color", { exact: true })).toHaveValue(
+    "cobalt",
+  );
+  // The link keeps every pick, so it can be shared.
+  await expect(page).toHaveURL(/accent=cobalt/);
+  await expect(page).toHaveURL(/base=/);
+  // The color page no longer sets the brand kit itself.
+  await page.goto("/colors/cobalt");
+  await expect(
+    page.getByRole("button", { name: "Use as my brand kit" }),
+  ).toHaveCount(0);
+});
+
+test("the playground flags failing pairs and fixes them", async ({ page }) => {
+  await page.goto(
+    "/colors/playground?base=FFFFFF&support=F1F5F9&accent=FDE047&text=A8A29E",
+  );
+  const textCheck = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("heading", { name: "Text on base" }) });
+  await expect(textCheck.getByText("Fails", { exact: true })).toBeVisible();
+  await textCheck.getByRole("button", { name: /^Darken text to/ }).click();
+  await expect(textCheck.getByText("Passes", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Fix everything that fails" }).click();
+  await expect(
+    page.getByText("Every required check passes WCAG AA."),
+  ).toBeVisible();
+
+  // A match fills a role, and the colors become the brand kit.
+  const match = page
+    .getByRole("list", { name: "Matches for base" })
+    .getByRole("button")
+    .first();
+  const name = (await match.textContent())!.match(/^Use (.+?) as/)![1];
+  await match.click();
+  await expect(page.getByRole("status").first()).toHaveText(
+    `Base is now ${name}.`,
+  );
+  await page.getByRole("button", { name: "Use as my brand kit" }).click();
+  await expect(
+    page.getByText("Your palette is your brand kit now."),
+  ).toBeVisible();
+});
+
+test("a hex typed into the playground is used", async ({ page }) => {
+  await page.goto("/colors/playground?palette=trusted-ledger");
+  const hex = page.getByLabel("Accent hex", { exact: true });
+  await hex.fill("#0F766E");
+  await expect(page.getByLabel("Accent color", { exact: true })).toHaveValue(
+    "teal",
+  );
+  await expect(page).toHaveURL(/accent=teal/);
+});
