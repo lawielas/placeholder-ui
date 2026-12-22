@@ -242,20 +242,12 @@ describe("color matching", () => {
     },
   );
 
-  it("finds no new failures in the palettes", () => {
-    // Known, and still to be tuned: text on the support color, and one
-    // accent whose best label is a hair under 4.5:1. Their brand kits
-    // already nudge past AA; the playground shows the fix.
-    const known: Record<string, string[]> = {
-      "sunday-kitchen": ["text-support"],
-      harvest: ["text-support"],
-      "market-day": ["button-label"],
-    };
+  it("passes every palette's own required checks", () => {
     for (const p of PALETTES) {
       const failing = checkPicks(picksOf(p.slug))
         .filter((check) => check.level === "fail")
         .map((check) => check.id);
-      expect(failing, p.slug).toEqual(known[p.slug] ?? []);
+      expect(failing, p.slug).toEqual([]);
     }
   });
 
