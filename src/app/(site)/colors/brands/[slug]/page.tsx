@@ -150,7 +150,15 @@ async function PaletteDetails({
           </div>
 
           <ProportionBar palette={palette} />
-          <UseKitButton kit={kit} name={palette.name} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <UseKitButton kit={kit} name={palette.name} />
+            <Link
+              href={`/colors/playground?palette=${palette.slug}`}
+              className="text-sm font-medium text-accent-strong underline underline-offset-2"
+            >
+              Customize in the playground
+            </Link>
+          </div>
         </header>
 
         <section

@@ -61,6 +61,29 @@ function radiusFor(palette: Palette) {
   return 10;
 }
 
+/** Hex values for a palette's four roles. */
+export interface RoleColors {
+  base: string;
+  support: string;
+  accent: string;
+  text: string;
+}
+
+/**
+ * A kit from four role colors. The mode they were chosen for keeps them
+ * (nudged past AA where needed); the other mode is made from their hues.
+ */
+export function rolesToKit(
+  { base, support, accent, text }: RoleColors,
+  mode: "light" | "dark",
+  radius = 10,
+): BrandKit {
+  const own = finish(base, text, accent);
+  return mode === "light"
+    ? { light: own, dark: darkFrom(support, accent), radius }
+    : { light: lightFrom(base, accent), dark: own, radius };
+}
+
 export function paletteToKit(palette: Palette): BrandKit {
   const [base, support, accent, text] = [
     palette.base,
@@ -68,14 +91,11 @@ export function paletteToKit(palette: Palette): BrandKit {
     palette.accent,
     palette.text,
   ].map((slug) => requireColor(slug).hex);
-  const own = finish(base, text, accent);
-  return palette.mode === "light"
-    ? {
-        light: own,
-        dark: darkFrom(support, accent),
-        radius: radiusFor(palette),
-      }
-    : { light: lightFrom(base, accent), dark: own, radius: radiusFor(palette) };
+  return rolesToKit(
+    { base, support, accent, text },
+    palette.mode,
+    radiusFor(palette),
+  );
 }
 
 /** A kit with one color as the primary, on neutral surfaces tinted by it. */

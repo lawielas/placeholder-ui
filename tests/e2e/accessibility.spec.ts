@@ -38,6 +38,9 @@ const colorPages = [
   "/colors",
   "/colors/brands",
   "/colors/wizard",
+  "/colors/playground",
+  // Failing pairs and fix buttons on show.
+  "/colors/playground?base=FFFFFF&support=F1F5F9&accent=FDE047&text=A8A29E",
   ...COLORS.map((color) => `/colors/${color.slug}`),
   ...PALETTES.map((palette) => `/colors/brands/${palette.slug}`),
 ];

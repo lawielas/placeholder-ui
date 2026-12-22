@@ -13,12 +13,10 @@ import {
 } from "@/colors/color-math";
 import { COLORS, getColor } from "@/colors/colors";
 import { FAMILY_INFO } from "@/colors/families";
-import { colorToKit } from "@/colors/kit";
 import { PALETTES } from "@/colors/palettes";
 import { FAMILIES, FEELINGS } from "@/colors/types";
 import { CopyValue } from "@/colors/ui/copy-value";
 import { ColorCard, PaletteCard } from "@/colors/ui/swatches";
-import { UseKitButton } from "@/colors/ui/use-kit-button";
 import { siteConfig } from "@/config/site";
 import { contrastRatio, formatRatio } from "@/lib/contrast";
 
@@ -131,7 +129,30 @@ async function ColorDetails({
                 </li>
               ))}
             </ul>
-            <UseKitButton kit={colorToKit(color.hex)} name={color.name} />
+            <Link
+              href={`/colors/playground?color=${color.slug}`}
+              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+            >
+              Customize
+              <span className="sr-only">
+                {" "}
+                {color.name} in the color playground
+              </span>
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
+                <path
+                  d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+            <p className="text-sm text-muted">
+              Opens the playground with {color.name} chosen and colors matched
+              to it, to check and make your brand.
+            </p>
           </div>
         </div>
       </header>
