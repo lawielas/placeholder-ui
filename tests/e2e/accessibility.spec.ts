@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { componentSources } from "../../src/registry/sources.generated";
+import { COLORS } from "../../src/colors/colors";
+import { PALETTES } from "../../src/colors/palettes";
 
 const slugs = Object.keys(componentSources);
 
@@ -32,7 +34,15 @@ async function expectNoSeriousViolations(page: Page) {
   expect(serious).toEqual([]);
 }
 
-for (const path of ["/", "/components", "/docs", "/docs/getting-started", "/docs/contributing"]) {
+const colorPages = [
+  "/colors",
+  "/colors/brands",
+  "/colors/wizard",
+  ...COLORS.map((color) => `/colors/${color.slug}`),
+  ...PALETTES.map((palette) => `/colors/brands/${palette.slug}`),
+];
+
+for (const path of ["/", "/components", "/docs", "/docs/getting-started", "/docs/contributing", ...colorPages]) {
   test(`page ${path} has no serious accessibility violations`, async ({ page }) => {
     await page.goto(path);
     await expectNoSeriousViolations(page);

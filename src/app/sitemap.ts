@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { COLORS } from "@/colors/colors";
+import { PALETTES } from "@/colors/palettes";
 import { siteUrl } from "@/config/site-url";
 import { getComponentSlugs } from "@/registry/lookup";
 
@@ -14,6 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/docs/fonts", priority: 0.6 },
     { path: "/docs/contributing", priority: 0.5 },
     ...getComponentSlugs().map((slug) => ({ path: `/components/${slug}`, priority: 0.8 })),
+    { path: "/colors", priority: 0.9 },
+    { path: "/colors/wizard", priority: 0.8 },
+    { path: "/colors/brands", priority: 0.8 },
+    ...PALETTES.map((palette) => ({ path: `/colors/brands/${palette.slug}`, priority: 0.7 })),
+    ...COLORS.map((color) => ({ path: `/colors/${color.slug}`, priority: 0.6 })),
   ];
 
   return pages.map(({ path, priority }) => ({

@@ -66,7 +66,7 @@ export function ProgressBar({
         >
           {showLabel && <span id={labelId}>{label}</span>}
           {showValue && (
-            <span aria-hidden="true" className="ml-auto tabular-nums opacity-70">
+            <span aria-hidden="true" className="ml-auto tabular-nums">
               {Math.round(percent)}%
             </span>
           )}
