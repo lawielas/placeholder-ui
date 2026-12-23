@@ -55,6 +55,13 @@ for (const slug of [
   "shiny-text",
   "grid-pattern",
   "mesh-gradient",
+  "glass-orbs",
+  "glass-tiles",
+  "liquid-blobs",
+  "light-rays",
+  "ripple-rings",
+  "bokeh-lights",
+  "flowing-gradient",
 ]) {
   test(`${slug} animates normally but not with reduced motion`, async ({ page }) => {
     await page.goto(`/preview/${slug}`);
@@ -91,6 +98,75 @@ test("the starfield paints stars on its canvas", async ({ page }) => {
       return lit;
     });
   await expect.poll(litPixels).toBeGreaterThan(100);
+});
+
+test("the particle network draws points and lines, and still draws with reduced motion", async ({ page }) => {
+  const litPixels = () =>
+    page.evaluate(() => {
+      const canvas = document.querySelector("canvas")!;
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      let lit = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 0) lit++;
+      return lit;
+    });
+  await page.goto("/preview/particle-network");
+  await expect.poll(litPixels).toBeGreaterThan(500);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect.poll(litPixels).toBeGreaterThan(500);
+});
+
+test("the mega menu works from the keyboard: Enter opens, Tab walks the panel, Escape closes", async ({ page, browserName }) => {
+  // WebKit, like Safari, reaches links with Option+Tab.
+  const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/preview/mega-menu");
+  const nav = page.getByRole("navigation", { name: "Main", exact: true });
+  const product = nav.getByRole("button", { name: "Product" });
+
+  await product.focus();
+  await page.keyboard.press("Enter");
+  await expect(product).toHaveAttribute("aria-expanded", "true");
+  const panel = page.getByRole("region", { name: "Product" });
+  await expect(panel).toBeVisible();
+
+  await page.keyboard.press(tab);
+  await expect(panel.getByRole("link", { name: "All of Product" })).toBeFocused();
+  await page.keyboard.press(`Shift+${tab}`);
+  await expect(product).toBeFocused();
+
+  // Tabbing off the end of the panel moves on to the next item and closes it.
+  await page.keyboard.press(tab);
+  const links = await panel.getByRole("link").count();
+  for (let i = 1; i < links; i++) await page.keyboard.press(tab);
+  await expect(panel.getByRole("link", { name: "Roadmap" })).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(nav.getByRole("button", { name: "Solutions" })).toBeFocused();
+  await expect(product).toHaveAttribute("aria-expanded", "false");
+
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(nav.getByRole("button", { name: "Solutions" })).toHaveAttribute("aria-expanded", "false");
+  await expect(nav.getByRole("button", { name: "Solutions" })).toBeFocused();
+});
+
+test("the sidebar folds to an icon rail with tooltips, and highlights the picked page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/preview/sidebar");
+  const nav = page.getByRole("navigation", { name: "Main" });
+
+  await nav.getByRole("link", { name: "Documents" }).click();
+  await expect(nav.getByRole("link", { name: "Documents" })).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  const calendar = nav.getByRole("link", { name: "Calendar" });
+  const tooltip = calendar.locator("[aria-hidden='true']", { hasText: "Calendar" });
+  await expect(tooltip).toBeHidden();
+  await calendar.hover();
+  await expect(tooltip).toBeVisible();
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
+  await expect(nav.getByRole("button", { name: "Workspace" })).toBeVisible();
 });
 
 test("star rating changes with the arrow keys", async ({ page }) => {

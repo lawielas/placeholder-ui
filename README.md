@@ -70,7 +70,7 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-93 components across blocks, elements, buttons, cards, forms, navigation,
+104 components across blocks, elements, buttons, cards, forms, navigation,
 feedback, text, charts and backgrounds. Blocks are whole page sections in one
 file that lay out by their own width with container queries: a landing page
 hero, a feature grid, testimonials, a pricing section with a monthly/yearly
@@ -83,12 +83,16 @@ line/area, donut and sparkline, with keyboard access and data tables), badges, a
 and avatar groups, a timeline, a usage meter, empty states, a details list, keyboard keys, status
 indicators, a sun-to-moon theme toggle, a typing indicator, emoji ratings, a
 coupon card, sparkle text, "thinking" text with a traveling pulse, a ⌘K
-command palette, an accordion, a glassmorphism
+command palette, an app sidebar that folds to an icon rail, a mega menu top
+nav with panels of links, an accordion, a glassmorphism
 card, 3D tilt and flip cards, a before/after compare slider, a two-thumb range
 slider, color swatches, a countdown, a notification bell, waves, a magnifying
 dock, confetti, ripple and neon buttons, hold-to-confirm and upload-progress
-buttons, an expanding search bar, toasts, a progress ring, aurora and
-mesh gradients, a starfield, scramble, reveal and typewriter text, a marquee,
+buttons, an expanding search bar, toasts, a progress ring, aurora, mesh and
+flowing gradients, a starfield, glassmorphism backgrounds (frosted glass over
+drifting orbs, and a wall of glass tiles), gooey lava-lamp blobs, light rays,
+an interactive particle network, ripple rings, bokeh lights, repeating SVG
+patterns, scramble, reveal and typewriter text, a marquee,
 multilingual text that animates between translations, an OTP input, a
 password strength meter and accessible tabs.
 
