@@ -177,7 +177,7 @@ export function ColorPlayground() {
       </p>
 
       {/* Colors on the left and their checks beside them on wide screens, so results show while you pick. */}
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] xl:items-start">
+      <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] xl:items-start">
         <section aria-labelledby="pick-title" className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="pick-title" className="font-display text-lg font-semibold">
@@ -196,7 +196,7 @@ export function ColorPlayground() {
 
           <ProportionPreview picks={picks} />
 
-          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {ROLES.map((role) => (
               <li key={role.id}>
                 <RolePicker
@@ -248,7 +248,7 @@ export function ColorPlayground() {
             aria-label="Checks"
             className="-m-1 p-1 xl:max-h-[calc(100vh-23rem)] xl:overflow-y-auto"
           >
-            <ul className="grid gap-2 lg:grid-cols-2 xl:grid-cols-1">
+            <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2 xl:grid-cols-1">
               {checks.map((check) => (
                 <li key={check.id}>
                   <CheckCard check={check} onFix={applyFix} />

@@ -124,7 +124,7 @@ export function PaletteShowcase({
         <Render example={HERO} kit={kit} mode={mode} />
         {/* One band in the support color, holding two everyday pieces. */}
         <div
-          className="grid gap-4 px-5 py-8 sm:px-8 md:grid-cols-2"
+          className="grid grid-cols-1 gap-4 px-5 py-8 sm:px-8 md:grid-cols-2"
           style={{ backgroundColor: band }}
         >
           <div className="min-w-0 [&>*]:h-full [&>*]:w-full [&>*]:max-w-none">

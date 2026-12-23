@@ -154,7 +154,7 @@ export function PaletteWizard() {
             <p className="text-ink-soft">
               Question {step + 1} of {QUESTIONS.length}. {question.help}
             </p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {question.options.map((o) => {
                 const isChecked = selected(question).includes(o.value);
                 const full =
@@ -259,7 +259,7 @@ export function PaletteWizard() {
             {matches.slice(0, 3).map(({ palette, reasons }, index) => (
               <li
                 key={palette.slug}
-                className="grid gap-5 rounded-2xl border border-line bg-surface p-5 lg:grid-cols-[1fr_minmax(0,22rem)]"
+                className="grid grid-cols-1 gap-5 rounded-2xl border border-line bg-surface p-5 lg:grid-cols-[1fr_minmax(0,22rem)]"
               >
                 <div className="space-y-4">
                   <div>

@@ -27,7 +27,7 @@ export default function NotFound() {
         <p className="mt-4 max-w-xl text-lg text-pretty text-muted">
           The link may be old or mistyped. Search the site from the top of the page, or start from one of these.
         </p>
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {places.map((place) => (
             <li key={place.href}>
               <Link

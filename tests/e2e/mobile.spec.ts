@@ -25,6 +25,16 @@ for (const path of ["/", "/components", "/components/tabs", "/colors", "/colors/
   });
 }
 
+test("cards don't keep their old width when the window narrows", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 800 });
+  await page.goto("/fonts");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+    .toBeLessThanOrEqual(0);
+});
+
 test("the mobile menu opens, navigates and closes", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("button", { name: "Menu" });

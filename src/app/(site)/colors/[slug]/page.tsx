@@ -106,7 +106,7 @@ async function ColorDetails({
           </span>
           <span>{familyLabel(color.family)}</span>
         </nav>
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
           <div
             className="flex h-40 items-end rounded-3xl p-5 ring-1 ring-edge md:h-52"
             style={{ backgroundColor: color.hex, color: text.hex }}
@@ -161,7 +161,7 @@ async function ColorDetails({
         <h2 id="copy" className="font-display text-2xl font-semibold">
           Copy {color.name}
         </h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {colorFormats(color.hex, color.slug).map((format) => (
             <CopyValue
               key={format.label}
@@ -220,7 +220,7 @@ async function ColorDetails({
         <h2 id="readable" className="font-display text-2xl font-semibold">
           Is it readable?
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             {
               label: `White text on ${color.name}`,
@@ -285,7 +285,7 @@ async function ColorDetails({
         </div>
       </section>
 
-      <section aria-labelledby="feel" className="grid gap-6 md:grid-cols-2">
+      <section aria-labelledby="feel" className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-3">
           <h2 id="feel" className="font-display text-2xl font-semibold">
             How {color.name} feels
@@ -319,7 +319,7 @@ async function ColorDetails({
             </li>
           ))}
         </ul>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {harmonies(color.hex).map((harmony) => (
             <div
               key={harmony.id}
@@ -367,7 +367,7 @@ async function ColorDetails({
           <h2 id="in-palettes" className="font-display text-2xl font-semibold">
             Palettes with {color.name}
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {palettes.map((palette) => (
               <li key={palette.slug}>
                 <PaletteCard palette={palette} />

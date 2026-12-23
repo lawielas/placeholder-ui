@@ -37,7 +37,7 @@ export function ColorsSpotlight({ palettes }: { palettes: Palette[] }) {
         ))}
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <PaletteMock palette={palette} />
         <div className="flex min-w-0 flex-col gap-4">
           <ProportionBar palette={palette} labelled={false} />

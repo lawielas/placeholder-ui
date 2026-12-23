@@ -81,6 +81,9 @@ for (const path of [
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    // Gallery previews shrink to fit once the page is live. Before that, axe
+    // counts the part their card clips away as covering what's below it.
+    await page.waitForLoadState("networkidle");
     await expectNoSeriousViolations(page);
   });
 }

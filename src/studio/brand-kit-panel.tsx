@@ -293,7 +293,7 @@ function BrandKitDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement 
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Fonts</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {(["heading", "body"] as const).map((role) => (
               <div key={role}>
                 <label htmlFor={`${id}-font-${role}`} className="text-xs text-ink-soft">

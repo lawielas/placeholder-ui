@@ -84,7 +84,7 @@ async function TypefaceDetails({ params }: { params: PageProps<"/fonts/[slug]">[
         </p>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <section aria-labelledby="feel" className={card}>
           <h2 id="feel" className={label}>
             How it feels
@@ -185,7 +185,7 @@ async function TypefaceDetails({ params }: { params: PageProps<"/fonts/[slug]">[
           <h2 id="pairings" className="font-display text-xl font-semibold text-ink">
             Pairings with {typeface.name}
           </h2>
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {pairings.map((pairing) => (
               <li key={pairing.slug}>
                 <PairingCard pairing={pairing} headingLevel="h3" />
@@ -214,7 +214,7 @@ async function TypefaceDetails({ params }: { params: PageProps<"/fonts/[slug]">[
         <h2 id="similar" className="font-display text-xl font-semibold text-ink">
           Similar typefaces
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {similar.map((other) => (
             <li key={other.id}>
               <Link

@@ -211,7 +211,7 @@ export default function Home() {
           </Link>
         </div>
 
-        <ul className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {featured.map(({ slug, definition }) => (
             <li key={slug} className="flex min-w-0">
               <ComponentCard
@@ -313,7 +313,7 @@ export default function Home() {
           Built on a few stubborn principles
         </h2>
 
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {principles.map((principle) => (
             <li
               key={principle.title}

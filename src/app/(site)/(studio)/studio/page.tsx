@@ -28,7 +28,7 @@ export default function StudioPage() {
 
       <ContinueCard names={names} />
 
-      <ol className="grid gap-3 text-sm text-ink-soft sm:grid-cols-3">
+      <ol className="grid grid-cols-1 gap-3 text-sm text-ink-soft sm:grid-cols-3">
         {[
           ["1", "Pick", "Browse by category or filter by name."],
           ["2", "Customize", "Presets, colors, text and motion, with a live contrast check."],
