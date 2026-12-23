@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { COLORS } from "@/colors/colors";
+import { COLORS, requireColor } from "@/colors/colors";
 import { PALETTES, getPalette } from "@/colors/palettes";
 import type { Palette } from "@/colors/types";
 import { ComponentCard } from "@/components/common/component-card";
@@ -99,11 +99,19 @@ export default function Home() {
         <div className="relative mx-auto w-full max-w-7xl px-6 pt-20 pb-16 sm:pt-28">
           <div className="mx-auto max-w-3xl text-center">
             <Link
-              href="/colors"
-              className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-medium text-ink-soft shadow-xs backdrop-blur transition-colors hover:border-line-strong hover:text-ink"
+              href="/colors/wizard"
+              className="group inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 py-1 pr-3 pl-1.5 text-xs font-medium text-ink-soft shadow-xs backdrop-blur transition-colors hover:border-line-strong hover:text-ink"
             >
-              Colors: {COLORS.length} colors and {PALETTES.length} brand
-              palettes, with reasons
+              <span aria-hidden="true" className="flex -space-x-1">
+                {["tomato", "marigold", "emerald", "indigo"].map((slug) => (
+                  <span
+                    key={slug}
+                    className="size-3.5 rounded-full ring-2 ring-surface"
+                    style={{ backgroundColor: requireColor(slug).hex }}
+                  />
+                ))}
+              </span>
+              Not sure about colors? Find yours in 5 questions
               <span
                 aria-hidden="true"
                 className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
