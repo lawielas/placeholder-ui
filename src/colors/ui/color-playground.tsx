@@ -76,8 +76,6 @@ function initial(params: URLSearchParams): Start {
 
 const field =
   "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-accent";
-const smallButton =
-  "rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-line-strong hover:bg-canvas";
 
 export function ColorPlayground() {
   const params = useSearchParams();
@@ -148,83 +146,91 @@ export function ColorPlayground() {
   const warnings = checks.filter((c) => c.level === "warn").length;
 
   return (
-    <div className="space-y-14">
-      <p role="status" className="min-h-6 text-sm font-medium text-ink">
+    <div className="space-y-14 [&>[role=status]+*]:mt-0!">
+      {/* Every change is visible on the page; this tells screen readers about it. */}
+      <p role="status" className="sr-only">
         {announcement}
       </p>
 
-      <section aria-labelledby="pick-title" className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h2 id="pick-title" className="font-display text-2xl font-semibold">
+      {/* Colors on the left and their checks beside them on wide screens, so results show while you pick. */}
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] xl:items-start">
+        <section aria-labelledby="pick-title" className="min-w-0 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="pick-title" className="font-display text-lg font-semibold">
               Choose your colors
             </h2>
-            <p className="text-ink-soft">
-              Pick any color for each role, or try a match. Matches come from
-              hand-picked companions, the palettes that pair them and the
-              contrast each role needs.
-            </p>
+            <StartFrom
+              onPick={(next, name) => {
+                setPicks(next);
+                setAnnouncement(`Started from ${name}.`);
+              }}
+            />
           </div>
-          <StartFrom
-            onPick={(next, name) => {
-              setPicks(next);
-              setAnnouncement(`Started from ${name}.`);
-            }}
-          />
-        </div>
 
-        <ProportionPreview picks={picks} />
+          <ProportionPreview picks={picks} />
 
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {ROLES.map((role) => (
-            <li key={role.id}>
-              <RolePicker
-                role={role.id}
-                picks={picks}
-                highlighted={start.seeded?.role === role.id}
-                onPick={(hex) => set(role.id, hex)}
-                onMatch={() => matchAround(role.id)}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {ROLES.map((role) => (
+              <li key={role.id}>
+                <RolePicker
+                  role={role.id}
+                  picks={picks}
+                  highlighted={start.seeded?.role === role.id}
+                  onPick={(hex) => set(role.id, hex)}
+                  onMatch={() => matchAround(role.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section aria-labelledby="checks-title" className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h2
-              id="checks-title"
-              className="font-display text-2xl font-semibold"
-            >
-              Accessibility
-            </h2>
-            <p className="text-ink-soft">
-              {failing === 0
-                ? "Every required check passes WCAG AA."
-                : `${failing} required check${failing > 1 ? "s" : ""} fail${failing > 1 ? "" : "s"} WCAG AA.`}{" "}
-              {warnings > 0 &&
-                `${warnings} tip${warnings > 1 ? "s" : ""} could make it easier to use.`}
-            </p>
+        <section
+          aria-labelledby="checks-title"
+          className="min-w-0 space-y-3 xl:sticky xl:top-24 xl:rounded-2xl xl:border xl:border-line xl:bg-surface xl:p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2
+                id="checks-title"
+                className="font-display text-lg font-semibold"
+              >
+                Accessibility
+              </h2>
+              <p className="text-sm text-ink-soft">
+                {failing === 0
+                  ? "Every required check passes WCAG AA."
+                  : `${failing} required check${failing > 1 ? "s" : ""} fail${failing > 1 ? "" : "s"} WCAG AA.`}{" "}
+                {warnings > 0 &&
+                  `${warnings} tip${warnings > 1 ? "s" : ""} could make it easier to use.`}
+              </p>
+            </div>
+            {failing > 0 && (
+              <button
+                type="button"
+                onClick={fixAll}
+                className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+              >
+                Fix everything that fails
+              </button>
+            )}
           </div>
-          {failing > 0 && (
-            <button
-              type="button"
-              onClick={fixAll}
-              className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
-            >
-              Fix everything that fails
-            </button>
-          )}
-        </div>
-        <ul className="grid gap-3 lg:grid-cols-2">
-          {checks.map((check) => (
-            <li key={check.id}>
-              <CheckCard check={check} onFix={applyFix} />
-            </li>
-          ))}
-        </ul>
-      </section>
+          {/* On wide screens the panel stays in view; a long list scrolls inside it (and takes keyboard focus to do so). */}
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Checks"
+            className="-m-1 p-1 xl:max-h-[calc(100vh-23rem)] xl:overflow-y-auto"
+          >
+            <ul className="grid gap-2 lg:grid-cols-2 xl:grid-cols-1">
+              {checks.map((check) => (
+                <li key={check.id}>
+                  <CheckCard check={check} onFix={applyFix} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      </div>
 
       <section aria-labelledby="preview-title" className="space-y-4">
         <h2 id="preview-title" className="font-display text-2xl font-semibold">
@@ -265,17 +271,22 @@ function StartFrom({
 }) {
   const id = useId();
   return (
-    <div className="w-full max-w-xs space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium text-ink">
-        Start from a palette
+    <div className="flex items-center gap-2">
+      <label
+        htmlFor={id}
+        className="text-sm font-medium whitespace-nowrap text-ink"
+      >
+        Start from
       </label>
-      <PaletteSelect
-        id={id}
-        onPick={(slug) => {
-          const next = fromPalette(slug);
-          if (next) onPick(next, getPalette(slug)!.name);
-        }}
-      />
+      <div className="w-52">
+        <PaletteSelect
+          id={id}
+          onPick={(slug) => {
+            const next = fromPalette(slug);
+            if (next) onPick(next, getPalette(slug)!.name);
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -310,23 +321,18 @@ function PaletteSelect({
 
 function ProportionPreview({ picks }: { picks: Picks }) {
   return (
-    <div className="space-y-2">
-      <div
-        aria-hidden="true"
-        className="flex h-12 overflow-hidden rounded-xl ring-1 ring-black/10"
-      >
-        {ROLES.filter((role) => role.share).map((role) => (
-          <span
-            key={role.id}
-            className="h-full transition-colors motion-reduce:transition-none"
-            style={{ width: `${role.share}%`, backgroundColor: picks[role.id] }}
-          />
-        ))}
-      </div>
-      <p className="text-sm text-muted">
-        The 60-30-10 idea: base carries the page, support the sections and
-        accent is saved for what you want people to do.
-      </p>
+    <div
+      aria-hidden="true"
+      title="The 60-30-10 idea: base carries the page, support the sections and accent is saved for what you want people to do."
+      className="flex h-6 overflow-hidden rounded-lg ring-1 ring-black/10"
+    >
+      {ROLES.filter((role) => role.share).map((role) => (
+        <span
+          key={role.id}
+          className="h-full transition-colors motion-reduce:transition-none"
+          style={{ width: `${role.share}%`, backgroundColor: picks[role.id] }}
+        />
+      ))}
     </div>
   );
 }
@@ -348,41 +354,46 @@ function RolePicker({
   const info = ROLES.find((r) => r.id === role)!;
   const hex = picks[role];
   const named = namedColor(hex);
-  const matches = useMemo(() => suggest(role, picks, 5), [role, picks]);
+  const matches = suggest(role, picks, 6);
+  const lower = info.label.toLowerCase();
 
   return (
     <div
-      className={`flex h-full flex-col gap-4 rounded-2xl border bg-surface p-4 ${
+      className={`flex h-full flex-col gap-3 rounded-2xl border bg-surface p-3.5 ${
         highlighted ? "border-accent ring-2 ring-accent/30" : "border-line"
       }`}
     >
-      <div>
-        <h3 id={`${id}-title`} className="font-display text-lg font-semibold">
-          {info.label}
-          {info.share ? (
-            <span className="text-sm font-normal text-muted">
-              {" "}
-              · about {info.share}%
-            </span>
-          ) : null}
-        </h3>
-        <p className="text-sm text-muted">{info.hint}</p>
-      </div>
-
-      <div className="overflow-hidden rounded-xl ring-1 ring-black/10">
+      <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="block h-20 transition-colors motion-reduce:transition-none"
+          className="size-11 shrink-0 rounded-lg ring-1 ring-black/10 transition-colors motion-reduce:transition-none"
           style={{ backgroundColor: hex }}
         />
-        <p className="flex items-baseline justify-between gap-2 px-3 py-2 text-sm">
-          <span className="font-medium text-ink">{describeHex(hex)}</span>
-          <code className="font-mono text-xs text-muted">{hex}</code>
-        </p>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-semibold text-ink">
+            {info.label}
+            {info.share ? (
+              <span className="font-normal text-muted"> · {info.share}%</span>
+            ) : null}
+          </h3>
+          <p className="truncate text-xs text-muted">{info.hint}</p>
+          <p className="truncate text-sm">
+            <span className="font-medium text-ink">{describeHex(hex)}</span>{" "}
+            <code className="font-mono text-xs text-muted">{hex}</code>
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onMatch}
+          className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-accent-strong transition-colors hover:bg-accent-soft"
+        >
+          Match others
+          <span className="sr-only"> to this {lower}</span>
+        </button>
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor={`${id}-named`} className="text-sm font-medium text-ink">
+      <div className="flex gap-2">
+        <label htmlFor={`${id}-named`} className="sr-only">
           {info.label} color
         </label>
         <select
@@ -392,7 +403,7 @@ function RolePicker({
             const color = COLORS.find((c) => c.slug === event.target.value);
             if (color) onPick(color.hex);
           }}
-          className={field}
+          className={`${field} min-w-0 flex-1 py-1.5`}
         >
           {!named && <option value="custom">Custom ({hex})</option>}
           {FAMILIES.map((family) => (
@@ -405,63 +416,41 @@ function RolePicker({
             </optgroup>
           ))}
         </select>
+        <HexField label={`${info.label} hex`} hex={hex} onPick={onPick} />
       </div>
 
-      <HexField label={`${info.label} hex`} hex={hex} onPick={onPick} />
-
-      <div className="space-y-2">
-        <p id={`${id}-matches`} className="text-sm font-medium text-ink">
-          Matches for {info.label.toLowerCase()}
+      <div className="flex items-center gap-2.5">
+        <p id={`${id}-matches`} className="text-xs font-medium text-muted">
+          Matches<span className="sr-only"> for {lower}</span>
         </p>
-        <ul aria-labelledby={`${id}-matches`} className="space-y-1.5">
+        <ul
+          aria-labelledby={`${id}-matches`}
+          className="flex flex-wrap gap-1.5"
+        >
           {matches.map(({ color, reasons }) => (
             <li key={color.slug}>
               <button
                 type="button"
                 onClick={() => onPick(color.hex)}
-                className="flex w-full items-center gap-2.5 rounded-lg border border-line px-2.5 py-1.5 text-left transition-colors hover:border-line-strong hover:bg-canvas"
+                title={[color.name, ...reasons.slice(0, 1)].join(": ")}
+                className="block size-7 rounded-md ring-1 ring-black/15 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                style={{ backgroundColor: color.hex }}
               >
-                <span
-                  aria-hidden="true"
-                  className="size-6 shrink-0 rounded-md ring-1 ring-black/15"
-                  style={{ backgroundColor: color.hex }}
-                />
-                <span className="min-w-0">
-                  {/* "Use Snow as base", read with the visible name so voice control matches it. */}
-                  <span className="block text-sm font-medium text-ink">
-                    <span className="sr-only">Use </span>
-                    {color.name}
-                    <span className="sr-only">
-                      {" "}
-                      as {info.label.toLowerCase()}.
-                    </span>
-                  </span>
-                  {reasons[0] && (
-                    <span
-                      title={reasons.join(". ")}
-                      className="block truncate text-xs text-muted"
-                    >
-                      {reasons[0]}
-                    </span>
-                  )}
+                {/* "Use Snow as base", and why it was suggested. */}
+                <span className="sr-only">
+                  Use {color.name} as {lower}.
+                  {reasons[0] ? ` ${reasons[0]}.` : ""}
                 </span>
               </button>
             </li>
           ))}
         </ul>
       </div>
-
-      <button
-        type="button"
-        onClick={onMatch}
-        className={`${smallButton} mt-auto`}
-      >
-        Match the others to this {info.label.toLowerCase()}
-      </button>
     </div>
   );
 }
 
+/** A hex text field and the browser's color picker, kept in step. */
 /** A hex text field and the browser's color picker, kept in step. */
 function HexField({
   label,
@@ -479,11 +468,11 @@ function HexField({
   const valid = /^#?[0-9a-f]{6}$/i.test(shown.trim());
 
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="text-sm font-medium text-ink">
+    <div className="shrink-0">
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         <input
           id={id}
           value={shown}
@@ -502,18 +491,18 @@ function HexField({
             const clean = value.trim().replace(/^#?/, "#");
             if (/^#[0-9a-f]{6}$/i.test(clean)) onPick(clean);
           }}
-          className={`${field} font-mono`}
+          className={`${field} w-24 py-1.5 font-mono`}
         />
         <input
           type="color"
           aria-label={`${label}, color picker`}
           value={hex.toLowerCase()}
           onChange={(event) => onPick(event.target.value)}
-          className="h-[38px] w-12 shrink-0 cursor-pointer rounded-lg border border-line bg-surface p-1"
+          className="h-[34px] w-10 shrink-0 cursor-pointer rounded-lg border border-line bg-surface p-1"
         />
       </div>
       {!valid && (
-        <p id={`${id}-error`} className="text-xs text-red-700">
+        <p id={`${id}-error`} className="mt-1 text-xs text-red-700">
           Use six hex digits, like #1D4ED8.
         </p>
       )}
@@ -537,7 +526,7 @@ function CheckCard({
   const level = LEVEL[check.level];
   return (
     <div
-      className={`flex h-full gap-4 rounded-xl border bg-surface p-4 ${
+      className={`flex gap-3 rounded-xl border bg-surface p-2.5 ${
         check.level === "fail" ? "border-red-300" : "border-line"
       }`}
     >
@@ -545,7 +534,7 @@ function CheckCard({
       <svg
         aria-hidden="true"
         viewBox="0 0 56 56"
-        className="size-14 shrink-0 rounded-lg ring-1 ring-black/10"
+        className="size-9 shrink-0 rounded-md ring-1 ring-black/10"
       >
         <rect width="56" height="56" rx="8" fill={check.background} />
         {check.id === "support-base" ? (
@@ -560,9 +549,9 @@ function CheckCard({
         ) : (
           <text
             x="28"
-            y="36"
+            y="37"
             textAnchor="middle"
-            fontSize="20"
+            fontSize="22"
             fontWeight="600"
             fill={check.foreground}
           >
@@ -570,33 +559,41 @@ function CheckCard({
           </text>
         )}
       </svg>
-      <div className="min-w-0 flex-1 space-y-2">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className="font-medium text-ink">{check.title}</h3>
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <h3 className="text-sm font-medium text-ink">{check.title}</h3>
           <span
-            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${level.className}`}
+            className={`rounded-full px-1.5 py-px text-xs font-semibold ${level.className}`}
           >
             {level.label}
           </span>
           {check.needed > 0 && (
-            <span className="text-sm text-muted">
+            <span className="ml-auto text-xs text-muted tabular-nums">
               {formatRatio(check.ratio)}, needs {check.needed}:1
             </span>
           )}
         </div>
-        <p className="text-sm text-ink-soft">{check.meaning}</p>
+        {/* The reason is one click away, so every check fits on the screen. */}
+        {check.level !== "pass" && (
+          <details className="group text-xs text-ink-soft">
+            <summary className="cursor-pointer font-medium text-accent-strong">
+              Why?<span className="sr-only"> {check.title}</span>
+            </summary>
+            <p className="mt-1">{check.meaning}</p>
+          </details>
+        )}
         {check.fixes.length > 0 && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {check.fixes.map((fix) => (
               <button
                 key={`${fix.role}-${fix.hex}`}
                 type="button"
                 onClick={() => onFix(fix)}
-                className={`${smallButton} inline-flex items-center gap-2`}
+                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium text-ink transition-colors hover:border-line-strong hover:bg-canvas"
               >
                 <span
                   aria-hidden="true"
-                  className="size-3.5 rounded-sm ring-1 ring-black/15"
+                  className="size-3 rounded-sm ring-1 ring-black/15"
                   style={{ backgroundColor: fix.hex }}
                 />
                 {fix.label}
