@@ -7,6 +7,7 @@ export const categories = [
   { id: "forms", label: "Forms" },
   { id: "navigation", label: "Navigation" },
   { id: "feedback", label: "Feedback" },
+  { id: "overlays", label: "Overlays" },
   { id: "text", label: "Text & Motion" },
   { id: "charts", label: "Charts" },
   { id: "backgrounds", label: "Backgrounds" },
