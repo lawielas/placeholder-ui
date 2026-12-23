@@ -51,3 +51,9 @@ body {
 :focus-visible {
   outline-color: var(--color-accent);
 }
+
+/* Font pairings: a wrapper with data-heading-font sets --pui-heading-font
+   (src/fonts/faces.ts pairStyle), and its headings use it. */
+[data-heading-font] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--pui-heading-font);
+}

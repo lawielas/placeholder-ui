@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { FONT_SETUPS, fontInstallCode, getFont, type FontSetup } from "@/config/fonts";
+import { FONT_SETUPS, fontInstallCode, getFont, pairInstallCode, type FontSetup } from "@/config/fonts";
 import type { ComponentConfig, ComponentSource } from "@/registry/types";
 
 import {
@@ -21,6 +21,8 @@ interface CodePanelProps {
   clientComponent: boolean;
   /** The font picked in the preview, for the Font tab. */
   font?: string | null;
+  /** The brand kit's heading font, if it has one. */
+  headingFont?: string | null;
 }
 
 const NO_FONT = `/*
@@ -32,23 +34,34 @@ const NO_FONT = `/*
  */
 `;
 
-export function CodePanel({ source, config, clientComponent, font: fontId = null }: CodePanelProps) {
+export function CodePanel({
+  source,
+  config,
+  clientComponent,
+  font: fontId = null,
+  headingFont: headingFontId = null,
+}: CodePanelProps) {
   const [view, setView] = useState<CodeView>("component");
   const [language, setLanguage] = useState<ExportLanguage>("tsx");
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
   const [setup, setSetup] = useState<FontSetup>("next");
   const font = getFont(fontId);
+  const headingFont = getFont(headingFontId);
+  const hasFont = Boolean(font || headingFont);
 
   const code = useMemo(() => {
-    if (view === "font") return font ? fontInstallCode(font, setup) : NO_FONT;
+    if (view === "font") {
+      if (headingFont) return pairInstallCode(headingFont, font, setup);
+      return font ? fontInstallCode(font, setup) : NO_FONT;
+    }
     return view === "component"
       ? generateComponentCode(source[language], config, { clientComponent })
       : generateUsageCode(source);
-  }, [view, language, source, config, clientComponent, font, setup]);
+  }, [view, language, source, config, clientComponent, font, headingFont, setup]);
 
   const fileName =
     view === "font"
-      ? font
+      ? hasFont
         ? (FONT_SETUPS.find((item) => item.id === setup)?.file ?? "font")
         : "fonts"
       : view === "component"
@@ -98,7 +111,7 @@ export function CodePanel({ source, config, clientComponent, font: fontId = null
             ]}
           />
           {view === "font" ? (
-            font && (
+            hasFont && (
               <Segmented
                 tone="dark"
                 label="Project type"

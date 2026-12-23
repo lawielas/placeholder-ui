@@ -91,6 +91,8 @@ test("the section dial moves to a section and focuses it", async ({
   await page.waitForLoadState("networkidle");
   const dial = page.getByRole("navigation", { name: "On this page" });
   // The drum rolls: each click brings the next rows to the front.
+  await dial.getByRole("link", { name: "Fonts" }).click();
+  await expect(dial.getByRole("link", { name: "Fonts" })).toHaveAttribute("aria-current", "location");
   await dial.getByRole("link", { name: "Live examples" }).click();
   await expect(
     dial.getByRole("link", { name: "Live examples" }),

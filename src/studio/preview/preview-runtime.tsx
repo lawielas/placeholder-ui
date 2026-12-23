@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { fontStack, getFont, googleFontsUrl } from "@/config/fonts";
+import { fontFallback, getFont } from "@/config/fonts";
+import { faceFamily } from "@/fonts/faces";
 import { registry } from "@/registry/index.generated";
 import type { ComponentConfig } from "@/registry/types";
 
@@ -32,6 +33,7 @@ export function PreviewRuntime({ slug }: PreviewRuntimeProps) {
   const [replay, setReplay] = useState(0);
   // Only ids from the font list are accepted; the URL is built here.
   const [fontId, setFontId] = useState<string | null>(null);
+  const [headingFontId, setHeadingFontId] = useState<string | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,6 +65,7 @@ export function PreviewRuntime({ slug }: PreviewRuntimeProps) {
       setCanvas(event.data.canvas);
       setReplay(event.data.replay);
       setFontId(getFont(event.data.font)?.id ?? null);
+      setHeadingFontId(getFont(event.data.headingFont)?.id ?? null);
     }
 
     window.addEventListener("message", onMessage);
@@ -89,20 +92,15 @@ export function PreviewRuntime({ slug }: PreviewRuntimeProps) {
     return () => observer.disconnect();
   }, [slug]);
 
-  // Load the chosen font from Google Fonts, once per font.
-  useEffect(() => {
-    const font = getFont(fontId);
-    if (!font || document.querySelector(`link[data-font="${font.id}"]`)) return;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = googleFontsUrl(font);
-    link.dataset.font = font.id;
-    document.head.appendChild(link);
-  }, [fontId]);
-
   if (!definition || !config) return null;
 
+  // Self-hosted (src/fonts/faces.ts): the browser downloads a font only once text uses it.
   const font = getFont(fontId);
+  const stack = font ? `${faceFamily(font.id)}, ${fontFallback(font.category)}` : undefined;
+  const headingFont = getFont(headingFontId);
+  const headingStack = headingFont
+    ? `${faceFamily(headingFont.id)}, ${fontFallback(headingFont.category)}`
+    : undefined;
 
   const Component = definition.component;
 
@@ -110,16 +108,18 @@ export function PreviewRuntime({ slug }: PreviewRuntimeProps) {
     <main
       data-canvas={canvas}
       data-font={font?.id}
+      data-heading-font={headingFont?.id}
       style={
-        font
-          ? // A monospace pick also becomes the code font (Tailwind's font-mono),
+        {
+          ...(stack && {
+            fontFamily: stack,
+            // A monospace pick also becomes the code font (Tailwind's font-mono),
             // so code-styled text such as the Copy Button snippet follows it too.
             // This site's theme inlines font-mono as var(--font-geist-mono).
-            ({
-              fontFamily: fontStack(font),
-              ...(font.category === "mono" && { "--font-mono": fontStack(font), "--font-geist-mono": `"${font.name}"` }),
-            } as CSSProperties)
-          : undefined
+            ...(font?.category === "mono" && { "--font-mono": stack, "--font-geist-mono": faceFamily(font.id) }),
+          }),
+          ...(headingStack && { "--pui-heading-font": headingStack }),
+        } as CSSProperties
       }
       className={`min-h-screen ${canvas === "dark" ? "bg-neutral-950 bg-dots-dark" : "bg-canvas bg-dots"}`}
     >

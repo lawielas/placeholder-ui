@@ -17,8 +17,8 @@ runtime to keep updated: the code is yours.
 - **Accessible by default.** Semantic HTML, keyboard support, visible focus,
   reduced-motion handling and a live WCAG contrast checker.
 - **Your brand on every component.** Set a brand kit once (light and dark
-  colors plus a corner radius) and every component, in the gallery and the
-  studio, uses it. It lives in your browser, shares by link, and exports as
+  colors, a corner radius, and heading and body fonts) and every component,
+  in the gallery and the studio, uses it. It lives in your browser, shares by link, and exports as
   CSS variables or a `.json` file. Failing contrast is fixed in one click,
   keeping your hue.
 - **Edit content like content.** Lists (tabs, FAQ questions, pricing plans,
@@ -44,6 +44,15 @@ runtime to keep updated: the code is yours.
   Every color page has a **Customize** button that starts the playground
   from that color. It's a curated registry, no AI, and every pairing is
   tested against WCAG AA.
+- **Fonts with reasons.** The [Fonts](https://placeholderui.dev/fonts) section
+  describes 48 free typefaces: how each one feels, the jobs it does well
+  (headings, body text, code), how it reads at small sizes and where to avoid
+  it, with a specimen and install steps for Next.js, Vite or a plain link.
+  24 [pairings](https://placeholderui.dev/fonts/pairings) say why a heading
+  and a body font work together. Fonts are matched to colors by feeling:
+  every palette page suggests two pairings and sets its live samples in the
+  one you choose, and the playground suggests fonts for the colors you pick.
+  Every font is self-hosted, so visitors never contact Google.
 - **Know what to keep.** Complex components have a **How it works** button
   with an illustrated walkthrough of what they do for people (focus,
   announcements, inert content, layout), so you know what to preserve when

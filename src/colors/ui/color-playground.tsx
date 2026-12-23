@@ -1,10 +1,14 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState, type CSSProperties } from "react";
 
+import { getFont } from "@/config/fonts";
+import { faceStack } from "@/fonts/faces";
+import { matchPairings } from "@/fonts/matching";
+import { PlaygroundFonts } from "@/fonts/ui/playground-fonts";
 import { formatRatio } from "@/lib/contrast";
-import { kitCss } from "@/studio/brand-kit";
+import { kitCss, type BrandFonts } from "@/studio/brand-kit";
 
 import { COLORS } from "../colors";
 import { rolesToKit } from "../kit";
@@ -35,14 +39,14 @@ import { UseKitButton } from "./use-kit-button";
  * The playground: choose a base, support, accent and text color, with
  * matches for each from the registry, see what the choices mean for
  * accessibility (and fix them in one click), see them on real components
- * and make them your brand kit. The picks live in the URL, so a link
- * shares them. ?color=<slug> starts from one color, ?palette=<slug> from a
+ * and make them your brand kit, with fonts matched to the colors' feeling.
+ * The picks live in the URL, so a link shares them. ?color=<slug> starts from one color, ?palette=<slug> from a
  * palette.
  */
 
 const START = "trusted-ledger";
 
-type Start = { picks: Picks; seeded?: { role: Role; name: string } };
+type Start = { picks: Picks; fonts: BrandFonts; seeded?: { role: Role; name: string } };
 
 function fromPalette(slug: string): Picks | null {
   const palette = getPalette(slug);
@@ -56,7 +60,7 @@ function fromPalette(slug: string): Picks | null {
   };
 }
 
-function initial(params: URLSearchParams): Start {
+function initialPicks(params: URLSearchParams): Omit<Start, "fonts"> {
   const given: Partial<Picks> = {};
   for (const { id } of ROLES) {
     const hex = parseColorParam(params.get(id));
@@ -74,6 +78,16 @@ function initial(params: URLSearchParams): Start {
   return { picks: fromPalette(START)! };
 }
 
+/** Fonts from the link (only ids on the list), or the best match for the colors. */
+function initial(params: URLSearchParams): Start {
+  const start = initialPicks(params);
+  const heading = getFont(params.get("heading"))?.id ?? null;
+  const body = getFont(params.get("body"))?.id ?? null;
+  if (heading || body) return { ...start, fonts: { heading, body } };
+  const [best] = matchPairings(start.picks, 1);
+  return { ...start, fonts: { heading: best.pairing.heading, body: best.pairing.body } };
+}
+
 const field =
   "w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-accent";
 
@@ -81,6 +95,7 @@ export function ColorPlayground() {
   const params = useSearchParams();
   const [start] = useState(() => initial(new URLSearchParams(params)));
   const [picks, setPicks] = useState<Picks>(start.picks);
+  const [fonts, setFonts] = useState<BrandFonts>(start.fonts);
   const [announcement, setAnnouncement] = useState(
     start.seeded
       ? `${start.seeded.name} is your ${start.seeded.role}. We matched the other colors to it.`
@@ -92,15 +107,24 @@ export function ColorPlayground() {
     const query = new URLSearchParams(
       ROLES.map(({ id }) => [id, colorParam(picks[id])]),
     );
+    if (fonts.heading) query.set("heading", fonts.heading);
+    if (fonts.body) query.set("body", fonts.body);
     window.history.replaceState(
       window.history.state,
       "",
       `${window.location.pathname}?${query}`,
     );
-  }, [picks]);
+  }, [picks, fonts]);
 
   const mode = modeOf(picks.base);
-  const kit = useMemo(() => rolesToKit(picks, mode), [picks, mode]);
+  const kit = useMemo(() => ({ ...rolesToKit(picks, mode), fonts }), [picks, mode, fonts]);
+  const headingFont = getFont(fonts.heading);
+  const bodyFont = getFont(fonts.body);
+  // The live examples in the chosen fonts: body on the wrapper, headings by the data-heading-font rule.
+  const fontStyle = {
+    ...(bodyFont && { fontFamily: faceStack(bodyFont) }),
+    ...(headingFont && { "--pui-heading-font": faceStack(headingFont) }),
+  } as CSSProperties;
   const checks = useMemo(() => checkPicks(picks), [picks]);
 
   const set = (role: Role, hex: string, note?: string) => {
@@ -162,7 +186,10 @@ export function ColorPlayground() {
             <StartFrom
               onPick={(next, name) => {
                 setPicks(next);
-                setAnnouncement(`Started from ${name}.`);
+                // A palette brings the fonts that match it best (its own pairing, if it has one).
+                const [best] = matchPairings(next, 1);
+                setFonts({ heading: best.pairing.heading, body: best.pairing.body });
+                setAnnouncement(`Started from ${name}, with ${best.pairing.name} fonts.`);
               }}
             />
           </div>
@@ -232,16 +259,27 @@ export function ColorPlayground() {
         </section>
       </div>
 
+      <PlaygroundFonts
+        picks={picks}
+        fonts={fonts}
+        onChange={(next, note) => {
+          setFonts(next);
+          setAnnouncement(note);
+        }}
+      />
+
       <section aria-labelledby="preview-title" className="space-y-4">
         <h2 id="preview-title" className="font-display text-2xl font-semibold">
           See it on real components
         </h2>
-        <PaletteShowcase
-          key={mode}
-          kit={kit}
-          support={picks.support}
-          defaultMode={mode}
-        />
+        <div style={fontStyle} data-heading-font={headingFont?.id}>
+          <PaletteShowcase
+            key={mode}
+            kit={kit}
+            support={picks.support}
+            defaultMode={mode}
+          />
+        </div>
       </section>
 
       <section aria-labelledby="brand-title" className="space-y-4">
@@ -250,9 +288,9 @@ export function ColorPlayground() {
             Make it your brand
           </h2>
           <p className="text-ink-soft">
-            Your colors become a brand kit for every component, in light and
-            dark. Anything still short of AA is nudged past it, the least it can
-            be, so the kit always passes.
+            Your colors and fonts become a brand kit for every component, in
+            light and dark. Anything still short of AA is nudged past it, the
+            least it can be, so the kit always passes.
           </p>
         </div>
         <UseKitButton kit={kit} name="Your palette" />

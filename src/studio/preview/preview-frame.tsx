@@ -36,6 +36,8 @@ interface PreviewFrameProps {
   viewport: Viewport;
   /** Font id to preview, or null for the app's own font. */
   font?: string | null;
+  /** Font id for headings (from the brand kit), or null. */
+  headingFont?: string | null;
 }
 
 /**
@@ -52,6 +54,7 @@ export function PreviewFrame({
   replay,
   viewport,
   font = null,
+  headingFont = null,
 }: PreviewFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -92,10 +95,10 @@ export function PreviewFrame({
     const target = iframeRef.current?.contentWindow;
     if (!handshakes || !target) return;
 
-    const message: RenderMessage = { type: "pui:render", slug, config, canvas, replay, font };
+    const message: RenderMessage = { type: "pui:render", slug, config, canvas, replay, font, headingFont };
     target.postMessage(message, window.location.origin);
     setRejected(false);
-  }, [handshakes, slug, config, canvas, replay, font]);
+  }, [handshakes, slug, config, canvas, replay, font, headingFont]);
 
   // Track the available width to scale fixed viewports that don't fit.
   useEffect(() => {

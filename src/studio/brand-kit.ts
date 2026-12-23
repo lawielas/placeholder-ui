@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { getFont } from "@/config/fonts";
 import type { AnyComponentDefinition, BrandToken } from "@/registry/types";
 
 /**
@@ -15,11 +16,22 @@ const colorsSchema = z
   .object({ primary: hex, onPrimary: hex, surface: hex, text: hex, muted: hex, border: hex })
   .strict();
 
+// Only fonts on the list (src/config/fonts.ts); null means "your app's font".
+const fontId = z.string().max(40).refine((id) => getFont(id) !== null);
+const fontsSchema = z.object({ heading: fontId.nullable(), body: fontId.nullable() }).strict();
+
 export const brandKitSchema = z
-  .object({ light: colorsSchema, dark: colorsSchema, radius: z.number().int().min(0).max(32) })
+  .object({
+    light: colorsSchema,
+    dark: colorsSchema,
+    radius: z.number().int().min(0).max(32),
+    // Optional, so kits saved or shared before fonts existed still load.
+    fonts: fontsSchema.optional(),
+  })
   .strict();
 
 export type BrandColors = z.infer<typeof colorsSchema>;
+export type BrandFonts = z.infer<typeof fontsSchema>;
 export type BrandKit = z.infer<typeof brandKitSchema>;
 export type BrandMode = "light" | "dark";
 export type ColorToken = Exclude<BrandToken, "radius">;
@@ -38,6 +50,11 @@ export const DEFAULT_KIT: BrandKit = {
   dark: { primary: "#A78BFA", onPrimary: "#1C1917", surface: "#1C1917", text: "#FAFAF9", muted: "#A8A29E", border: "#44403C" },
   radius: 12,
 };
+
+/** The kit's heading and body fonts (null: your app's font). */
+export function kitFonts(kit: BrandKit): BrandFonts {
+  return { heading: kit.fonts?.heading ?? null, body: kit.fonts?.body ?? null };
+}
 
 /** The settings a component should take from the kit, in one mode. */
 export function brandValues(definition: AnyComponentDefinition, kit: BrandKit, mode: BrandMode) {
@@ -91,8 +108,13 @@ const VARIABLES: Record<ColorToken, string> = {
 export function kitCss(kit: BrandKit) {
   const block = (colors: BrandColors, indent = "  ") =>
     COLOR_TOKENS.map(({ token }) => `${indent}${VARIABLES[token]}: ${colors[token]};`).join("\n");
+  const { heading, body } = kitFonts(kit);
+  const names = [...new Set([heading, body].filter((id): id is string => id !== null))].map((id) => getFont(id)!.name);
+  const fontNote = names.length
+    ? `/* Fonts: ${names.join(" and ")}. Install them with the Font tab next to the code in the studio. */\n`
+    : "";
   return `/* PlaceholderUI brand kit: paste into your global stylesheet. */
-:root {
+${fontNote}:root {
 ${block(kit.light)}
   --pui-radius: ${kit.radius}px;
 }

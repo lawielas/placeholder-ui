@@ -11,6 +11,7 @@ export type SiteLink = {
 export const siteLinks: SiteLink[] = [
   { label: "Components", href: "/components" },
   { label: "Colors", href: "/colors" },
+  { label: "Fonts", href: "/fonts" },
   { label: "Docs", href: "/docs" },
   ...(siteConfig.links.github
     ? [{ label: "GitHub", href: siteConfig.links.github, external: true }]

@@ -17,6 +17,8 @@ export interface RenderMessage {
   replay: number;
   /** Font id to preview (from src/config/fonts.ts), or null for the app font. */
   font?: string | null;
+  /** Font id for headings (the brand kit's heading font), or null. */
+  headingFont?: string | null;
 }
 
 /**
@@ -91,7 +93,10 @@ export function isRenderMessage(data: unknown): data is RenderMessage {
     (data.canvas === "light" || data.canvas === "dark") &&
     typeof data.replay === "number" &&
     Number.isFinite(data.replay) &&
-    (data.font === undefined || data.font === null || (typeof data.font === "string" && data.font.length <= 40))
+    (data.font === undefined || data.font === null || (typeof data.font === "string" && data.font.length <= 40)) &&
+    (data.headingFont === undefined ||
+      data.headingFont === null ||
+      (typeof data.headingFont === "string" && data.headingFont.length <= 40))
   );
 }
 
