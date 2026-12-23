@@ -171,6 +171,12 @@ export interface ComponentDefinition<
    * preview is unchanged.
    */
   card?: "wide";
+  /**
+   * "overlay" for things that open on top (menus, popovers): the studio
+   * preview is taller with the trigger near the top, so what opens has room,
+   * and gallery cards put the trigger near the top too.
+   */
+  stage?: "overlay";
   /** "How it works": a short, illustrated walkthrough of what the component does for people. */
   explainer?: Explainer;
 

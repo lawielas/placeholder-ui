@@ -76,7 +76,7 @@ function WideThumbnail({ children }: { children: ReactNode }) {
  * Shrinks a preview that's taller than its tile so none of it is cut off.
  * Width is left alone: components already fit or truncate their width.
  */
-function FitToFrame({ children }: { children: ReactNode }) {
+function FitToFrame({ children, top = false }: { children: ReactNode; top?: boolean }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -94,8 +94,12 @@ function FitToFrame({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={frameRef} className="flex h-full w-full items-center justify-center">
-      <div ref={contentRef} className="flex w-full shrink-0 justify-center" style={scale < 1 ? { transform: `scale(${scale})` } : undefined}>
+    <div ref={frameRef} className={`flex h-full w-full justify-center ${top ? "items-start" : "items-center"}`}>
+      <div
+        ref={contentRef}
+        className={`flex w-full shrink-0 justify-center ${top ? "origin-top" : ""}`}
+        style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
+      >
         {children}
       </div>
     </div>
@@ -116,11 +120,16 @@ export function BrandedPreview({ slug, className = "" }: { slug: string; classNa
   const Preview = definition.component;
   const props = enabled ? { ...definition.defaults, ...brandValues(definition, kit, mode) } : definition.defaults;
   const block = definition.layout === "block";
+  // Overlays stay live: the trigger sits near the top and what it opens may
+  // spill past the card (the card lets it), like a real menu would.
+  const overlay = definition.stage === "overlay";
 
   return (
     <div
       data-mode={mode}
-      className={`flex shrink-0 items-center justify-center overflow-hidden transition-colors ${block ? "p-0" : "p-6"} ${
+      className={`flex shrink-0 items-center justify-center transition-colors ${block ? "p-0" : "p-6"} ${
+        overlay ? "overflow-visible rounded-t-2xl" : "overflow-hidden"
+      } ${
         mode === "dark" ? "bg-neutral-950 bg-dots-dark" : "bg-canvas bg-dots"
       } ${className}`}
     >
@@ -131,7 +140,7 @@ export function BrandedPreview({ slug, className = "" }: { slug: string; classNa
           <Preview {...props} />
         </WideThumbnail>
       ) : (
-        <FitToFrame>
+        <FitToFrame top={overlay}>
           <Preview {...props} />
         </FitToFrame>
       )}
