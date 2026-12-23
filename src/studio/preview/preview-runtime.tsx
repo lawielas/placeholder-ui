@@ -128,12 +128,18 @@ export function PreviewRuntime({ slug }: PreviewRuntimeProps) {
         className={
           definition.layout === "block"
             ? "flex min-h-[26rem] w-full items-stretch"
-            : "flex min-h-[26rem] items-center justify-center p-10"
+            : definition.stage === "overlay"
+              ? "flex min-h-[30rem] items-start justify-center px-10 pt-16 pb-10"
+              : "flex min-h-[26rem] items-center justify-center p-10"
         }
       >
         {/* Remount on change so uncontrolled state and entry animations
-            always reflect the current configuration. */}
-        <Component key={`${JSON.stringify(config)}:${replay}`} {...config} />
+            always reflect the current configuration. Overlays are the
+            exception: one you've opened stays open while you edit it. */}
+        <Component
+          key={definition.stage === "overlay" ? `${replay}` : `${JSON.stringify(config)}:${replay}`}
+          {...config}
+        />
       </div>
     </main>
   );

@@ -29,7 +29,10 @@ export function ComponentCard({
 }: ComponentCardProps) {
   return (
     <article
-      className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-shadow hover:shadow-md has-[a:focus-visible]:shadow-md ${className}`}
+      className={`group flex min-w-0 flex-col rounded-2xl border border-line bg-surface shadow-xs transition-shadow hover:shadow-md has-[a:focus-visible]:shadow-md ${
+        // An open menu may spill past an overlay's card; the card in use sits on top.
+        definition.stage === "overlay" ? "relative focus-within:z-30 hover:z-30" : "overflow-hidden"
+      } ${className}`}
     >
       {/* Live preview, following the site-wide brand kit. */}
       <BrandedPreview slug={slug} className={canvasClassName} />

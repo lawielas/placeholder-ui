@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const categoryOrder = categories.map((category) => category.id as string);
 
 /** Categories whose previews need more room than a quarter row. */
-const MEDIUM: string[] = ["cards", "backgrounds"];
+const MEDIUM: string[] = ["cards", "backgrounds", "overlays"];
 
 const CANVAS: Record<CardSize, string> = {
   small: "h-52",
