@@ -6,7 +6,7 @@ import { FONT_CATEGORIES, FONTS, getFont } from "@/config/fonts";
 import { sameValue } from "@/lib/config-value";
 import { saveLastStudio } from "@/lib/last-studio";
 
-import { brandValues, decodeKit, encodeKit } from "./brand-kit";
+import { brandValues, decodeKit, encodeKit, kitFonts } from "./brand-kit";
 import { BrandKitCard } from "./brand-kit-panel";
 import { setBrandKit, useBrandKit } from "./brand-kit-store";
 
@@ -121,6 +121,17 @@ export function ComponentStudio<T extends ComponentConfig>({
     // applyPreset is recreated each render; the inputs above decide when to apply.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kit, kitEnabled, kitLoaded, canvas, definition]);
+
+  // The kit's fonts apply when the Font menu is left on the default; a
+  // font picked in the menu replaces the body font for this preview.
+  const brandFonts = kitEnabled ? kitFonts(kit) : { heading: null, body: null };
+  const previewFont = font ?? brandFonts.body;
+  const kitFontNames = [brandFonts.heading, brandFonts.body]
+    .map((id) => getFont(id)?.name)
+    .filter((name): name is string => Boolean(name));
+  const defaultFontLabel = kitFontNames.length
+    ? `Font: brand kit (${[...new Set(kitFontNames)].join(" + ")})`
+    : "Font: your app's";
 
   function chooseFont(id: string | null) {
     setFont(id);
@@ -242,7 +253,7 @@ export function ComponentStudio<T extends ComponentConfig>({
                 onChange={(event) => chooseFont(event.target.value || null)}
                 className="max-w-40 rounded-lg border border-line bg-surface px-2 py-1 text-xs font-medium text-ink-soft transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
               >
-                <option value="">Font: your app&apos;s</option>
+                <option value="">{defaultFontLabel}</option>
                 {FONT_CATEGORIES.map((category) => (
                   <optgroup key={category.id} label={category.label}>
                     {FONTS.filter((item) => item.category === category.id).map((item) => (
@@ -289,7 +300,8 @@ export function ComponentStudio<T extends ComponentConfig>({
               canvas={canvas}
               replay={replayCount}
               viewport={viewport}
-              font={font}
+              font={previewFont}
+              headingFont={brandFonts.heading}
             />
           </div>
 
@@ -309,7 +321,8 @@ export function ComponentStudio<T extends ComponentConfig>({
           source={source}
           config={config}
           clientComponent={definition.clientComponent}
-          font={font}
+          font={previewFont}
+          headingFont={brandFonts.heading}
         />
       </div>
 

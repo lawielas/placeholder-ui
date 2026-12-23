@@ -57,7 +57,7 @@ describe("PreviewFrame", () => {
     expect(frame).toHaveAttribute("data-ready", "true");
 
     expect(send).toHaveBeenCalledWith(
-      { type: "pui:render", slug: "alert", config: { title: "Hi" }, canvas: "light", replay: 0, font: null },
+      { type: "pui:render", slug: "alert", config: { title: "Hi" }, canvas: "light", replay: 0, font: null, headingFont: null },
       window.location.origin,
     );
   });

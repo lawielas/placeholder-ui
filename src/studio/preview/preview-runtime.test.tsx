@@ -116,20 +116,27 @@ describe("PreviewRuntime", () => {
 });
 
 describe("preview fonts", () => {
-  afterEach(() => document.head.querySelectorAll("link[data-font]").forEach((link) => link.remove()));
-
-  it("applies a listed font and loads it from Google Fonts once", async () => {
+  it("applies a listed font from our own site, never Google", async () => {
     const { progressBar } = await import("@/registry/components/progress-bar/registry");
     const { container } = render(<PreviewRuntime slug="progress-bar" />);
     send(renderMessage(progressBar.defaults, { font: "fraunces" }));
-    send(renderMessage(progressBar.defaults, { font: "fraunces", replay: 1 }));
 
     const main = container.querySelector("main")!;
     expect(main).toHaveAttribute("data-font", "fraunces");
     expect(main.style.fontFamily).toContain("Fraunces");
-    const links = document.head.querySelectorAll("link[data-font]");
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAttribute("href", expect.stringMatching(/^https:\/\/fonts\.googleapis\.com\/css2\?family=Fraunces/));
+    expect(main.style.fontFamily).toContain("serif");
+    expect(document.head.querySelector('link[href*="googleapis"]')).toBeNull();
+  });
+
+  it("puts the brand kit's heading font on headings", async () => {
+    const { progressBar } = await import("@/registry/components/progress-bar/registry");
+    const { container } = render(<PreviewRuntime slug="progress-bar" />);
+    send(renderMessage(progressBar.defaults, { font: "work-sans", headingFont: "playfair-display" }));
+
+    const main = container.querySelector("main")!;
+    expect(main).toHaveAttribute("data-heading-font", "playfair-display");
+    expect(main.style.getPropertyValue("--pui-heading-font")).toContain("Playfair Display");
+    expect(main.style.fontFamily).toContain("Work Sans");
   });
 
   it("makes a monospace pick the code font too", async () => {
@@ -148,7 +155,6 @@ describe("preview fonts", () => {
     const { container } = render(<PreviewRuntime slug="progress-bar" />);
     send(renderMessage(progressBar.defaults, { font: "evil" }));
     expect(container.querySelector("main")).not.toHaveAttribute("data-font");
-    expect(document.head.querySelector("link[data-font]")).toBeNull();
   });
 });
 

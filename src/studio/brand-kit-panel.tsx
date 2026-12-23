@@ -1,10 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useRef, useState, type ChangeEvent, type RefObject } from "react";
 
+import { FONT_CATEGORIES, FONTS } from "@/config/fonts";
 import { checkContrast, formatRatio, suggestForeground } from "@/lib/contrast";
 
-import { COLOR_TOKENS, DEFAULT_KIT, kitCss, parseKit, type BrandKit, type BrandMode, type ColorToken } from "./brand-kit";
+import {
+  COLOR_TOKENS,
+  DEFAULT_KIT,
+  kitCss,
+  kitFonts,
+  parseKit,
+  type BrandFonts,
+  type BrandKit,
+  type BrandMode,
+  type ColorToken,
+} from "./brand-kit";
 import { setBrandKit, setPreviewMode, useBrandKit, usePreviewMode } from "./brand-kit-store";
 import { Segmented } from "./toolbar/segmented";
 
@@ -278,6 +290,45 @@ function BrandKitDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement 
             className="mt-2 w-full cursor-pointer accent-accent"
           />
         </div>
+
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">Fonts</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(["heading", "body"] as const).map((role) => (
+              <div key={role}>
+                <label htmlFor={`${id}-font-${role}`} className="text-xs text-ink-soft">
+                  {role === "heading" ? "Headings" : "Body text"}
+                </label>
+                <select
+                  id={`${id}-font-${role}`}
+                  value={kitFonts(kit)[role] ?? ""}
+                  onChange={(event) => {
+                    const fonts: BrandFonts = { ...kitFonts(kit), [role]: event.target.value || null };
+                    update({ ...kit, fonts });
+                  }}
+                  className="mt-1 w-full rounded-lg border border-line bg-surface px-2 py-1.5 text-sm"
+                >
+                  <option value="">Your app&apos;s font</option>
+                  {FONT_CATEGORIES.map((category) => (
+                    <optgroup key={category.id} label={category.label}>
+                      {FONTS.filter((font) => font.category === category.id).map((font) => (
+                        <option key={font.id} value={font.id}>
+                          {font.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted">
+            <Link href="/fonts/pairings" className="font-medium text-accent-strong underline underline-offset-2 hover:no-underline">
+              Browse font pairings
+            </Link>{" "}
+            for combinations that work.
+          </p>
+        </fieldset>
 
         <div role="group" aria-labelledby={`${id}-contrast`} className="space-y-2">
           <div className="flex items-center justify-between gap-3">
