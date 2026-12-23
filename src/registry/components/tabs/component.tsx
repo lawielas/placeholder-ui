@@ -128,7 +128,7 @@ export function Tabs({
         role="tablist"
         aria-orientation="horizontal"
         onKeyDown={onKeyDown}
-        className={`relative flex ${isUnderline ? "gap-1 border-b" : "gap-1 p-1"}`}
+        className={`relative flex overflow-x-auto [scrollbar-width:none] ${isUnderline ? "gap-1 border-b" : "gap-1 p-1"}`}
         style={{
           borderColor: isUnderline ? `color-mix(in srgb, ${mutedColor} 25%, transparent)` : undefined,
           backgroundColor: isSegmented ? trackColor : undefined,
@@ -140,7 +140,7 @@ export function Tabs({
           aria-hidden="true"
           className={`pointer-events-none absolute left-0 opacity-0 ${
             animate ? "transition-[transform,width] duration-300 ease-out motion-reduce:transition-none" : ""
-          } ${isUnderline ? "-bottom-px h-0.5" : "top-1 bottom-1 shadow-sm"}`}
+          } ${isUnderline ? "bottom-0 h-0.5" : "top-1 bottom-1 shadow-sm"}`}
           style={{
             backgroundColor: isSegmented ? "#FFFFFF" : accentColor,
             borderRadius: isUnderline ? 2 : borderRadius,
@@ -162,7 +162,7 @@ export function Tabs({
               aria-controls={`${baseId}-panel-${index}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => select(index)}
-              className={`relative z-10 cursor-pointer font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              className={`relative z-10 shrink-0 cursor-pointer font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${
                 isUnderline ? "px-3 pt-2 pb-3" : "px-3.5 py-1.5"
               }`}
               style={{

@@ -50,6 +50,11 @@ describe.each(entries)("%s", (slug, definition) => {
     expect(source.exportName).toBe(definition.component.name);
   });
 
+  it("starts with \"use client\" exactly when it's marked as a client component", () => {
+    // Only the Next.js build would notice otherwise.
+    expect(componentSources[slug].tsx.startsWith('"use client"')).toBe(definition.clientComponent);
+  });
+
   it("defaults pass the schema", () => {
     expect(definition.schema.safeParse(definition.defaults).success).toBe(true);
   });

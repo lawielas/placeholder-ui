@@ -73,7 +73,16 @@ export function generateComponentCode(
 
   const indent = lines[start].match(/^\s*/)?.[0] ?? "";
 
-  const defaults = Object.entries(config).map(
+  // Settings keep the order the component lists them in, whatever order the
+  // config was built in, so the same settings always give the same file.
+  const listed = lines.slice(start + 1, end).flatMap((line) => line.match(/^(\s*)([\w$]+):/)?.slice(1, 3).join("") ?? []);
+  const place = (key: string) => {
+    const index = listed.indexOf(indent + key);
+    return index === -1 ? listed.length : index;
+  };
+  const entries = Object.entries(config).sort(([a], [b]) => place(a) - place(b));
+
+  const defaults = entries.map(
     ([key, value]) => `${indent}${toPropertyKey(key)}: ${toLiteral(value, indent)},`,
   );
 

@@ -53,6 +53,10 @@ runtime to keep updated: the code is yours.
   every palette page suggests two pairings and sets its live samples in the
   one you choose, and the playground suggests fonts for the colors you pick.
   Every font is self-hosted, so visitors never contact Google.
+- **Find anything.** ⌘K or Ctrl+K searches components, colors (by name, feeling
+  or hex), palettes, fonts, pairings and docs.
+- **Light and dark.** The site follows your system's theme, or the one you
+  choose. Component previews keep a canvas of their own.
 - **Know what to keep.** Complex components have a **How it works** button
   with an illustrated walkthrough of what they do for people (focus,
   announcements, inert content, layout), so you know what to preserve when
@@ -64,13 +68,22 @@ runtime to keep updated: the code is yours.
 2. Copy the code (TSX or JSX) or download the file.
 3. Paste it into your project, for example `components/ui/gradient-button.tsx`.
 
+Using the shadcn CLI? The **Install** tab next to the code gives you one command
+that adds the file with the settings you chose:
+
+```bash
+npx shadcn@latest add "https://placeholderui.dev/r/gradient-button.json?label=Buy+now"
+```
+
+[Docs: command line](https://placeholderui.dev/docs/cli)
+
 Requirements: React 18 or newer and Tailwind CSS v4. Components that use
 hooks or event handlers start with `"use client"` for the Next.js App Router.
 Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-110 components across blocks, elements, buttons, cards, forms, navigation,
+118 components across blocks, elements, buttons, cards, forms, navigation,
 feedback, overlays, text, charts and backgrounds. Blocks are whole page sections in one
 file that lay out by their own width with container queries: a landing page
 hero, a feature grid, testimonials, a pricing section with a monthly/yearly
@@ -99,7 +112,15 @@ drifting orbs, and a wall of glass tiles), gooey lava-lamp blobs, light rays,
 an interactive particle network, ripple rings, bokeh lights, repeating SVG
 patterns, scramble, reveal and typewriter text, a marquee,
 multilingual text that animates between translations, an OTP input, a
-password strength meter and accessible tabs.
+password strength meter, accessible tabs, a searchable select, a date picker
+with a calendar, a sortable and searchable data table, a carousel, pagination,
+a file dropzone, radio cards and an auto-growing textarea.
+
+## For tools
+
+- `/r/<slug>.json`: a component in the shadcn registry format; settings go in the
+  query. `/r/registry.json` lists them all.
+- `/llms.txt`: a plain-text guide to the site for AI assistants.
 
 ## Development
 
