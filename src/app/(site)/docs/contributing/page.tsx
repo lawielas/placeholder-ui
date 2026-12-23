@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function ContributingPage() {
   return (
     <Prose>
-      <h1 className="font-display text-4xl font-semibold tracking-tight text-ink">
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
         Contributing
       </h1>
       <p className="text-lg text-muted">

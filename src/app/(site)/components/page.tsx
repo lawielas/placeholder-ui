@@ -9,6 +9,7 @@ import { ComponentCard } from "@/components/common/component-card";
 import { categories, categoryLabel } from "@/config/categories";
 import { BrandKitBar } from "@/studio/brand-kit-panel";
 import { getComponent, getComponentSlugs } from "@/registry/lookup";
+import { PageHeader } from "@/components/layout/page-header";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/components" },
@@ -67,16 +68,11 @@ export default function ComponentsPage() {
     });
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-10 px-6 py-14">
-      <header className="max-w-2xl space-y-3">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-          Components
-        </h1>
-        <p className="text-lg text-muted">
-          Pick one, tune it in the studio, then copy clean TSX or JSX into your
-          app. No package to install.
-        </p>
-      </header>
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
+      <PageHeader
+        title="Components"
+        description="Pick one, tune it in the studio and copy the code. No package to install."
+      />
 
       <ComponentBrowser
         items={items}

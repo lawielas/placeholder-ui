@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PALETTES } from "@/colors/palettes";
 import { INDUSTRIES } from "@/colors/types";
 import { PaletteCard } from "@/colors/ui/swatches";
+import { PageHeader } from "@/components/layout/page-header";
 
 export const metadata: Metadata = {
   title: "Brand palettes",
@@ -13,33 +14,25 @@ export const metadata: Metadata = {
 
 export default function BrandsPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-10 px-6 py-10">
-      <header className="max-w-3xl space-y-3">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
-          <Link href="/colors" className="hover:text-ink hover:underline">
-            Colors
-          </Link>
-          <span aria-hidden="true" className="mx-2">
-            /
-          </span>
-          <span>Brand palettes</span>
-        </nav>
-        <h1 className="font-display text-4xl font-semibold tracking-tight">
-          Brand palettes
-        </h1>
-        <p className="text-lg text-ink-soft">
-          Each palette has four roles: a base for most of the page, a support
-          color for sections, an accent for actions and a text color. The bar
-          shows how much of each to use. Not sure where to start?{" "}
-          <Link
-            href="/colors/wizard"
-            className="font-medium text-accent-strong underline underline-offset-2"
-          >
-            Answer five questions
-          </Link>
-          .
-        </p>
-      </header>
+    <main className="mx-auto w-full max-w-7xl space-y-8 px-6 py-8">
+      <PageHeader
+        title="Brand palettes"
+        breadcrumb={[
+          { label: "Colors", href: "/colors" },
+          { label: "Brand palettes" },
+        ]}
+        description={
+          <>
+            A base, support, accent and text color, and how much of each to use.{" "}
+            <Link
+              href="/colors/wizard"
+              className="font-medium text-accent-strong underline underline-offset-2"
+            >
+              Help me choose
+            </Link>
+          </>
+        }
+      />
 
       {INDUSTRIES.map((industry) => {
         const list = PALETTES.filter((p) => p.industries[0] === industry.id);

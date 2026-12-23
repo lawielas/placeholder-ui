@@ -15,7 +15,7 @@ export default function FontsPage() {
 
   return (
     <Prose>
-      <h1 className="font-display text-4xl font-semibold tracking-tight text-ink">Fonts</h1>
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">Fonts</h1>
       <p className="text-lg text-muted">
         Components use your app&apos;s font. Install one font once, and every component you copy picks it up.
       </p>

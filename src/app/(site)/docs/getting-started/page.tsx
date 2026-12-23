@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function GettingStartedPage() {
   return (
     <Prose>
-      <h1 className="font-display text-4xl font-semibold tracking-tight text-ink">
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
         Getting started
       </h1>
       <p className="text-lg text-muted">
