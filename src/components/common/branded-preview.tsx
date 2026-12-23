@@ -43,6 +43,35 @@ function BlockThumbnail({ definition, props }: { definition: AnyComponentDefinit
   );
 }
 
+/** The width wide bars (card: "wide") are drawn at before being scaled. */
+const WIDE_WIDTH = 860;
+
+/**
+ * A wide bar (a navbar, say), drawn at desktop width and scaled into the
+ * card, so it shows its desktop layout rather than its phone menu. Inert,
+ * like a block thumbnail.
+ */
+function WideThumbnail({ children }: { children: ReactNode }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setScale(Math.min(1, entry.contentRect.width / WIDE_WIDTH)));
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={frameRef} inert className="flex h-full w-full items-center justify-center overflow-hidden">
+      <div className="flex shrink-0 justify-center" style={{ width: WIDE_WIDTH, transform: `scale(${scale})` }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 /**
  * Shrinks a preview that's taller than its tile so none of it is cut off.
  * Width is left alone: components already fit or truncate their width.
@@ -97,6 +126,10 @@ export function BrandedPreview({ slug, className = "" }: { slug: string; classNa
     >
       {block ? (
         <BlockThumbnail definition={definition} props={props} />
+      ) : definition.card === "wide" ? (
+        <WideThumbnail>
+          <Preview {...props} />
+        </WideThumbnail>
       ) : (
         <FitToFrame>
           <Preview {...props} />

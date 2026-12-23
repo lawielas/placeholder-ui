@@ -27,9 +27,14 @@ test("settings don't leak between components when switching in the sidebar", asy
 test("the filter narrows the list and the sidebar collapses (remembered)", async ({ page }) => {
   await page.goto("/studio");
   const sidebar = page.getByRole("complementary", { name: "Components" });
-  await sidebar.getByRole("searchbox", { name: "Filter components" }).fill("button");
+  const filter = sidebar.getByRole("searchbox", { name: "Filter components" });
+  // Typing before the page has hydrated can be lost on a slow machine, so
+  // type again until the list responds.
+  await expect(async () => {
+    await filter.fill("button");
+    await expect(sidebar.getByRole("link", { name: "Glass Card" })).toHaveCount(0, { timeout: 1000 });
+  }).toPass();
   await expect(sidebar.getByRole("link", { name: "Hold Button" })).toBeVisible();
-  await expect(sidebar.getByRole("link", { name: "Glass Card" })).toHaveCount(0);
 
   await sidebar.getByRole("button", { name: "Hide components" }).click();
   await expect(sidebar.getByRole("button", { name: "Show components" })).toHaveAttribute("aria-expanded", "false");

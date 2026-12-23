@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // iPhone 16 size (393 x 852 CSS px).
 test.use({ viewport: { width: 393, height: 852 }, hasTouch: true });
 
-for (const path of ["/", "/components", "/docs", "/components/dock"]) {
+for (const path of ["/", "/components", "/docs", "/components/dock", "/components/sidebar", "/components/mega-menu"]) {
   test(`${path} doesn't scroll sideways on a phone`, async ({ page }) => {
     await page.goto(path);
     const { scrollWidth, clientWidth } = await page.evaluate(() => ({
