@@ -35,8 +35,8 @@ export default function FontsPage() {
         <strong>Font</strong> tab next to the code shows how to install it in your project.
       </p>
       <p>
-        The studio loads a font from Google Fonts only when you pick one; the default (your app&apos;s font)
-        makes no request.
+        Every font is served from this site, never from Google, and your browser downloads one only when you
+        pick it.
       </p>
 
       <h2>Install a font</h2>
@@ -57,6 +57,13 @@ export default function FontsPage() {
         court found breaches the GDPR in 2022. Use it for prototypes, or self-host for production.
       </p>
       <CodeBlock title="index.html">{fontInstallCode(example, "html")}</CodeBlock>
+
+      <h2>Choosing a font</h2>
+      <p>
+        <Link href="/fonts">Fonts</Link> describes each typeface: how it feels, the jobs it does well and where
+        to avoid it. <Link href="/fonts/pairings">Pairings</Link> suggests heading and body fonts that work
+        together, and either can go in your brand kit so every component previews it.
+      </p>
 
       <h2>Fonts in the studio</h2>
       <p>Any Google Font works with the setups above; these are the ones you can preview:</p>
