@@ -7,11 +7,11 @@ import { paletteToKit } from "@/colors/kit";
 import { getPalette, PALETTES } from "@/colors/palettes";
 import { AUDIENCES, FEELINGS, INDUSTRIES } from "@/colors/types";
 import { CopyValue } from "@/colors/ui/copy-value";
-import { PaletteShowcase } from "@/colors/ui/palette-showcase";
 import { SectionDial, type DialSection } from "@/colors/ui/section-dial";
 import { PaletteCard, paletteRoles, ProportionBar } from "@/colors/ui/swatches";
 import { UseKitButton } from "@/colors/ui/use-kit-button";
 import { siteConfig } from "@/config/site";
+import { PaletteFontsAndExamples } from "@/fonts/ui/palette-fonts";
 import type { BrandColors } from "@/studio/brand-kit";
 
 export function generateStaticParams() {
@@ -89,6 +89,7 @@ async function PaletteDetails({
   const sections: DialSection[] = [
     { id: "overview", label: "Overview" },
     { id: "why", label: "Why these colors" },
+    { id: "fonts", label: "Fonts" },
     { id: "examples", label: "Live examples" },
     { id: "roles", label: "Color roles" },
     { id: "css", label: "CSS variables" },
@@ -207,23 +208,13 @@ async function PaletteDetails({
           </dl>
         </section>
 
-        <section
-          id="examples"
-          aria-labelledby="examples-title"
-          className={section}
-        >
-          <h2
-            id="examples-title"
-            className="font-display text-2xl font-semibold"
-          >
-            See it on real components
-          </h2>
-          <PaletteShowcase
-            kit={kit}
-            support={support.hex}
-            defaultMode={palette.mode}
-          />
-        </section>
+        <PaletteFontsAndExamples
+          picks={{ base: base.hex, support: support.hex, accent: accent.hex, text: text.hex }}
+          kit={kit}
+          support={support.hex}
+          mode={palette.mode}
+          sectionClassName={section}
+        />
 
         <section id="roles" aria-labelledby="roles-title" className={section}>
           <div className="space-y-1">

@@ -4,6 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { componentSources } from "../../src/registry/sources.generated";
 import { COLORS } from "../../src/colors/colors";
 import { PALETTES } from "../../src/colors/palettes";
+import { PAIRINGS } from "../../src/fonts/pairings";
+import { TYPEFACE_INFO_IDS } from "../../src/fonts/typefaces";
 
 const slugs = Object.keys(componentSources);
 
@@ -43,6 +45,10 @@ const colorPages = [
   "/colors/playground?base=FFFFFF&support=F1F5F9&accent=FDE047&text=A8A29E",
   ...COLORS.map((color) => `/colors/${color.slug}`),
   ...PALETTES.map((palette) => `/colors/brands/${palette.slug}`),
+  "/fonts",
+  "/fonts/pairings",
+  ...PAIRINGS.map((pairing) => `/fonts/pairings/${pairing.slug}`),
+  ...TYPEFACE_INFO_IDS.map((id) => `/fonts/${id}`),
 ];
 
 for (const path of ["/", "/components", "/docs", "/docs/getting-started", "/docs/contributing", ...colorPages]) {
