@@ -147,7 +147,7 @@ export function PreviewFrame({
       </div>
 
       {rejected && (
-        <p role="status" className="mt-2 text-center text-xs text-red-600">
+        <p role="status" className="mt-2 text-center text-xs text-danger">
           The preview rejected this configuration.
         </p>
       )}

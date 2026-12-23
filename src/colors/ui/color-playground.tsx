@@ -196,7 +196,7 @@ export function ColorPlayground() {
 
           <ProportionPreview picks={picks} />
 
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
             {ROLES.map((role) => (
               <li key={role.id}>
                 <RolePicker
@@ -235,7 +235,7 @@ export function ColorPlayground() {
               <button
                 type="button"
                 onClick={fixAll}
-                className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+                className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-on-ink transition-colors hover:bg-ink-soft"
               >
                 Fix everything that fails
               </button>
@@ -362,7 +362,7 @@ function ProportionPreview({ picks }: { picks: Picks }) {
     <div
       aria-hidden="true"
       title="The 60-30-10 idea: base carries the page, support the sections and accent is saved for what you want people to do."
-      className="flex h-6 overflow-hidden rounded-lg ring-1 ring-black/10"
+      className="flex h-6 overflow-hidden rounded-lg ring-1 ring-edge"
     >
       {ROLES.filter((role) => role.share).map((role) => (
         <span
@@ -404,7 +404,7 @@ function RolePicker({
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="size-11 shrink-0 rounded-lg ring-1 ring-black/10 transition-colors motion-reduce:transition-none"
+          className="size-11 shrink-0 rounded-lg ring-1 ring-edge transition-colors motion-reduce:transition-none"
           style={{ backgroundColor: hex }}
         />
         <div className="min-w-0 flex-1">
@@ -430,7 +430,7 @@ function RolePicker({
         </button>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <label htmlFor={`${id}-named`} className="sr-only">
           {info.label} color
         </label>
@@ -441,7 +441,7 @@ function RolePicker({
             const color = COLORS.find((c) => c.slug === event.target.value);
             if (color) onPick(color.hex);
           }}
-          className={`${field} min-w-0 flex-1 py-1.5`}
+          className={`${field} min-w-24 flex-1 py-1.5`}
         >
           {!named && <option value="custom">Custom ({hex})</option>}
           {FAMILIES.map((family) => (
@@ -471,7 +471,7 @@ function RolePicker({
                 type="button"
                 onClick={() => onPick(color.hex)}
                 title={[color.name, ...reasons.slice(0, 1)].join(": ")}
-                className="block size-7 rounded-md ring-1 ring-black/15 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                className="block size-7 rounded-md ring-1 ring-edge transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
                 style={{ backgroundColor: color.hex }}
               >
                 {/* "Use Snow as base", and why it was suggested. */}
@@ -488,7 +488,6 @@ function RolePicker({
   );
 }
 
-/** A hex text field and the browser's color picker, kept in step. */
 /** A hex text field and the browser's color picker, kept in step. */
 function HexField({
   label,
@@ -540,7 +539,7 @@ function HexField({
         />
       </div>
       {!valid && (
-        <p id={`${id}-error`} className="mt-1 text-xs text-red-700">
+        <p id={`${id}-error`} className="mt-1 text-xs text-danger">
           Use six hex digits, like #1D4ED8.
         </p>
       )}
@@ -549,9 +548,9 @@ function HexField({
 }
 
 const LEVEL = {
-  pass: { label: "Passes", className: "bg-emerald-50 text-emerald-800" },
-  warn: { label: "Tip", className: "bg-amber-50 text-amber-900" },
-  fail: { label: "Fails", className: "bg-red-50 text-red-700" },
+  pass: { label: "Passes", className: "bg-success-soft text-success" },
+  warn: { label: "Tip", className: "bg-warn-soft text-warn" },
+  fail: { label: "Fails", className: "bg-danger-soft text-danger" },
 } as const;
 
 function CheckCard({
@@ -565,14 +564,14 @@ function CheckCard({
   return (
     <div
       className={`flex gap-3 rounded-xl border bg-surface p-2.5 ${
-        check.level === "fail" ? "border-red-300" : "border-line"
+        check.level === "fail" ? "border-danger-line" : "border-line"
       }`}
     >
       {/* Drawn, not text: failing pairs are shown on purpose. The ratio is written beside them. */}
       <svg
         aria-hidden="true"
         viewBox="0 0 56 56"
-        className="size-9 shrink-0 rounded-md ring-1 ring-black/10"
+        className="size-9 shrink-0 rounded-md ring-1 ring-edge"
       >
         <rect width="56" height="56" rx="8" fill={check.background} />
         {check.id === "support-base" ? (
@@ -631,7 +630,7 @@ function CheckCard({
               >
                 <span
                   aria-hidden="true"
-                  className="size-3 rounded-sm ring-1 ring-black/15"
+                  className="size-3 rounded-sm ring-1 ring-edge"
                   style={{ backgroundColor: fix.hex }}
                 />
                 {fix.label}

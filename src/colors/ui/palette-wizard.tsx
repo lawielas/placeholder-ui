@@ -208,7 +208,7 @@ export function PaletteWizard() {
             )}
             <button
               type="submit"
-              className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-soft"
+              className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-on-ink hover:bg-ink-soft"
             >
               {step === QUESTIONS.length - 1 ? "See my palettes" : "Next"}
             </button>

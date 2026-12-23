@@ -29,7 +29,7 @@ export function ColorsSpotlight({ palettes }: { palettes: Palette[] }) {
             type="button"
             aria-pressed={i === index}
             onClick={() => setIndex(i)}
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3.5 pl-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3.5 pl-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-on-ink"
           >
             <Dots palette={option} />
             {option.name}

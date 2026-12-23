@@ -41,7 +41,7 @@ export function ProportionBar({
     <div className="space-y-2">
       <div
         aria-hidden="true"
-        className="flex h-14 overflow-hidden rounded-xl ring-1 ring-black/10"
+        className="flex h-14 overflow-hidden rounded-xl ring-1 ring-edge"
       >
         {roles.slice(0, 3).map((role) => (
           <span
@@ -57,7 +57,7 @@ export function ProportionBar({
             <li key={role.id} className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="size-3 shrink-0 rounded-full ring-1 ring-black/15"
+                className="size-3 shrink-0 rounded-full ring-1 ring-edge"
                 style={{ backgroundColor: role.color.hex }}
               />
               <span className="text-ink-soft">
@@ -125,7 +125,7 @@ export function PaletteMock({ palette }: { palette: Palette }) {
   const onSupport = bestText(support).hex;
   return (
     <figure
-      className="overflow-hidden rounded-2xl ring-1 ring-black/10"
+      className="overflow-hidden rounded-2xl ring-1 ring-edge"
       style={{ backgroundColor: base, color: text }}
     >
       <figcaption className="sr-only">

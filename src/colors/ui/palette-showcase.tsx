@@ -108,7 +108,7 @@ export function PaletteShowcase({
               type="button"
               aria-pressed={mode === value}
               onClick={() => setMode(value)}
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-soft aria-pressed:bg-ink aria-pressed:text-white"
+              className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-soft aria-pressed:bg-ink aria-pressed:text-on-ink"
             >
               {value === "light" ? "Light" : "Dark"}
             </button>
@@ -118,7 +118,7 @@ export function PaletteShowcase({
 
       <div
         data-mode={mode}
-        className="overflow-hidden rounded-3xl ring-1 ring-black/10"
+        className="overflow-hidden rounded-3xl ring-1 ring-edge"
         style={{ backgroundColor: colors.surface, color: colors.text }}
       >
         <Render example={HERO} kit={kit} mode={mode} />

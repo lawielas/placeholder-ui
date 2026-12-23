@@ -66,7 +66,7 @@ export function KitSwatches({ kit, mode = "light", size = 18 }: { kit: BrandKit;
       {(["primary", "surface", "text", "muted", "border"] as const).map((token) => (
         <span
           key={token}
-          className="rounded-full border-2 border-white shadow-sm ring-1 ring-black/10"
+          className="rounded-full border-2 border-white shadow-sm ring-1 ring-edge"
           style={{ width: size, height: size, backgroundColor: kit[mode][token] }}
         />
       ))}
@@ -339,7 +339,7 @@ function BrandKitDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement 
               <button
                 type="button"
                 onClick={fixEverything}
-                className="rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-white hover:bg-accent-strong"
+                className="rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent hover:bg-accent-strong"
               >
                 Fix all {failing.length}
               </button>
@@ -359,7 +359,7 @@ function BrandKitDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement 
                     {check.graphic ? "●" : "A"}
                   </span>
                   <span className="min-w-0 flex-1">{check.label}</span>
-                  <span className={`font-mono ${result.aa ? "text-emerald-700" : "text-red-700"}`}>
+                  <span className={`font-mono ${result.aa ? "text-success" : "text-danger"}`}>
                     {formatRatio(result.ratio)} {result.aa ? "✓" : "✗"}
                     <span className="sr-only">{result.aa ? " passes" : ` fails, needs ${target(check)}:1`}</span>
                   </span>
@@ -369,7 +369,7 @@ function BrandKitDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement 
                       onClick={() => fixOne(check)}
                       className="inline-flex items-center gap-1.5 rounded-md border border-line px-2 py-0.5 font-medium text-ink hover:border-accent hover:text-accent"
                     >
-                      <span aria-hidden="true" className="size-3 rounded-sm ring-1 ring-black/15" style={{ backgroundColor: fix }} />
+                      <span aria-hidden="true" className="size-3 rounded-sm ring-1 ring-edge" style={{ backgroundColor: fix }} />
                       Fix{" "}
                       <span className="sr-only">{`${check.label}: change ${COLOR_LABEL[check.foreground]} to ${fix}`}</span>
                     </button>
@@ -390,7 +390,7 @@ function BrandKitDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement 
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3.5">
-        <button type="button" onClick={copyCss} className="rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink-soft">
+        <button type="button" onClick={copyCss} className="rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink hover:bg-ink-soft">
           Copy CSS variables
         </button>
         <button type="button" onClick={download} className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink-soft hover:text-ink">

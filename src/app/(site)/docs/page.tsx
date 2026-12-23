@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Prose } from "@/components/docs/prose";
+import { docsPages } from "@/config/docs";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -70,10 +71,11 @@ export default function DocsPage() {
           <Link href="/docs/getting-started">Getting started</Link>: requirements
           and adding your first component.
         </li>
-        <li>
-          <Link href="/docs/contributing">Contributing</Link>: build a component
-          for the library.
-        </li>
+        {docsPages.slice(2).map((page) => (
+          <li key={page.href}>
+            <Link href={page.href}>{page.label}</Link>: {page.description}
+          </li>
+        ))}
       </ul>
     </Prose>
   );

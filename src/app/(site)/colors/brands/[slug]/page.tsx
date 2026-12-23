@@ -124,7 +124,7 @@ async function PaletteDetails({
 
           {/* Drawn in the palette itself: base background, text color, accent rule. */}
           <div
-            className="overflow-hidden rounded-3xl ring-1 ring-black/10"
+            className="overflow-hidden rounded-3xl ring-1 ring-edge"
             style={{ backgroundColor: base.hex, color: text.hex }}
           >
             <div className="space-y-3 p-6 sm:p-8">
@@ -273,7 +273,7 @@ async function PaletteDetails({
               the least it could.
             </p>
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
             <CopyValue
               block
               label="Light CSS"

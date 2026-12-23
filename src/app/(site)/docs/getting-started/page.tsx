@@ -42,7 +42,9 @@ export default function GettingStartedPage() {
       <h2>2. Copy the code</h2>
       <p>
         Choose <strong>TSX</strong> or <strong>JSX</strong>, then{" "}
-        <strong>Copy code</strong> or <strong>Download</strong>. Save it in your
+        <strong>Copy code</strong> or <strong>Download</strong>. (Using the
+        shadcn CLI? The <strong>Install</strong> tab gives you{" "}
+        <Link href="/docs/cli">one command</Link> instead.) Save it in your
         project, for example:
       </p>
       <CodeBlock title="Project">{`src/
@@ -70,8 +72,10 @@ export default function Page() {
       </p>
       <h3>Lists and real data</h3>
       <p>
-        In the studio, lists like tabs or navbar links are comma-separated text.
-        In your app, pass real data through props such as <code>items</code>:
+        In the studio, lists like tabs or navbar links are rows you add, remove
+        and reorder. They&apos;re exported as the component&apos;s defaults. In
+        your app, pass real data through the same props, such as{" "}
+        <code>items</code>:
       </p>
       <CodeBlock>{`<Navbar
   items={[

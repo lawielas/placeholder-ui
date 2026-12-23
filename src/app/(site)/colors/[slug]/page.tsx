@@ -108,7 +108,7 @@ async function ColorDetails({
         </nav>
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
           <div
-            className="flex h-40 items-end rounded-3xl p-5 ring-1 ring-black/10 md:h-52"
+            className="flex h-40 items-end rounded-3xl p-5 ring-1 ring-edge md:h-52"
             style={{ backgroundColor: color.hex, color: text.hex }}
           >
             {/* Large text: some mid colors reach 3:1 but not 4.5:1 with either black or white. */}
@@ -131,7 +131,7 @@ async function ColorDetails({
             </ul>
             <Link
               href={`/colors/playground?color=${color.slug}`}
-              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-on-ink transition-colors hover:bg-ink-soft"
             >
               Customize
               <span className="sr-only">
@@ -255,7 +255,7 @@ async function ColorDetails({
               <svg
                 aria-hidden="true"
                 viewBox="0 0 56 56"
-                className="size-14 shrink-0 rounded-lg ring-1 ring-black/10"
+                className="size-14 shrink-0 rounded-lg ring-1 ring-edge"
               >
                 <rect width="56" height="56" rx="8" fill={pair.bg} />
                 <text
@@ -331,7 +331,7 @@ async function ColorDetails({
               </div>
               <div
                 aria-hidden="true"
-                className="flex h-10 overflow-hidden rounded-lg ring-1 ring-black/10"
+                className="flex h-10 overflow-hidden rounded-lg ring-1 ring-edge"
               >
                 {[color.hex, ...harmony.colors].map((hex, index) => (
                   <span

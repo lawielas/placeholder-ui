@@ -43,7 +43,7 @@ function useDraft(committed: string) {
 
 function FieldError({ id, error }: { id: string; error: string | null }) {
   return (
-    <p id={id} aria-live="polite" className="text-xs text-red-600 empty:hidden">
+    <p id={id} aria-live="polite" className="text-xs text-danger empty:hidden">
       {error ?? ""}
     </p>
   );

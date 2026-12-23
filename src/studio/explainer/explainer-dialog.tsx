@@ -69,7 +69,7 @@ export function ExplainerButton({ name, explainer }: { name: string; explainer: 
                 </h3>
                 <p className="text-sm leading-relaxed text-ink-soft">{step.body}</p>
                 {step.code && (
-                  <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-ink px-3 py-2 font-mono text-xs leading-relaxed text-white">
+                  <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-neutral-950 px-3 py-2 font-mono text-xs leading-relaxed text-neutral-100">
                     <code>{step.code}</code>
                   </pre>
                 )}
