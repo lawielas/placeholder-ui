@@ -46,7 +46,7 @@ export async function generateMetadata({
 
 export default function ColorPage({ params }: PageProps<"/colors/[slug]">) {
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-12 px-6 py-10">
+    <main className="mx-auto w-full max-w-6xl space-y-12 px-6 py-8">
       <Suspense
         fallback={
           <div
@@ -96,7 +96,7 @@ async function ColorDetails({
 
   return (
     <>
-      <header className="space-y-6">
+      <header className="space-y-3">
         <nav aria-label="Breadcrumb" className="text-sm text-muted">
           <Link href="/colors" className="hover:text-ink hover:underline">
             Colors
@@ -108,17 +108,17 @@ async function ColorDetails({
         </nav>
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
           <div
-            className="flex h-56 items-end rounded-3xl p-6 ring-1 ring-black/10 md:h-72"
+            className="flex h-40 items-end rounded-3xl p-5 ring-1 ring-black/10 md:h-52"
             style={{ backgroundColor: color.hex, color: text.hex }}
           >
             {/* Large text: some mid colors reach 3:1 but not 4.5:1 with either black or white. */}
             <p className="font-mono text-2xl font-semibold">{color.hex}</p>
           </div>
-          <div className="space-y-4">
-            <h1 className="font-display text-5xl font-semibold tracking-tight">
+          <div className="space-y-3">
+            <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
               {color.name}
             </h1>
-            <p className="text-lg text-ink-soft">{color.description}</p>
+            <p className="text-ink-soft">{color.description}</p>
             <ul aria-label="Feels" className="flex flex-wrap gap-1.5">
               {color.feelings.map((f) => (
                 <li

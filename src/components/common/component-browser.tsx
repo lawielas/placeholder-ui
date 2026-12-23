@@ -134,7 +134,7 @@ export function ComponentBrowser({
     "text-xs text-muted tabular-nums [[aria-pressed=true]_&]:text-white/75";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {/* Stays in reach while you scroll (on larger screens, where there's room). */}
       <div className="-mx-2 space-y-3 rounded-2xl border border-line bg-surface/90 p-3 shadow-sm backdrop-blur-md md:sticky md:top-16 md:z-20">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -236,7 +236,7 @@ export function ComponentBrowser({
         </div>
       </div>
 
-      <div ref={resultsRef} className="scroll-mt-48 space-y-8">
+      <div ref={resultsRef} className="scroll-mt-48 space-y-8 [&>p+*]:mt-3!">
         <p aria-live="polite" className="text-sm text-muted">
           {filtered
             ? `${results.length} of ${items.length} components`

@@ -5,6 +5,7 @@ import { COLORS } from "@/colors/colors";
 import { getPalette, PALETTES } from "@/colors/palettes";
 import { ColorBrowser } from "@/colors/ui/color-browser";
 import { PaletteCard } from "@/colors/ui/swatches";
+import { PageHeader } from "@/components/layout/page-header";
 
 export const metadata: Metadata = {
   title: "Colors",
@@ -19,18 +20,11 @@ const FEATURED = ["sunday-kitchen", "launch-day", "evergreen", "gilded"].map(
 
 export default function ColorsPage() {
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-12 px-6 py-10">
-      <header className="max-w-3xl space-y-4">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-          Colors for your brand
-        </h1>
-        <p className="text-lg text-ink-soft">
-          Every color here has a name, shades, colors that go with it and what
-          it tends to make people feel. Build a palette from them, or answer a
-          few questions and we&apos;ll suggest one, with the reasons. Any of
-          them can become your brand kit and restyle every component.
-        </p>
-      </header>
+    <main className="mx-auto w-full max-w-7xl space-y-10 px-6 py-8">
+      <PageHeader
+        title="Colors for your brand"
+        description="Named colors with shades, companions and the feelings they carry. Build a palette, or let five questions suggest one."
+      />
 
       <section aria-label="Start here" className="grid gap-4 md:grid-cols-3">
         <Link

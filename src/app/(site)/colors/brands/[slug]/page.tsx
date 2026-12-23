@@ -41,7 +41,7 @@ export default function PalettePage({
   params,
 }: PageProps<"/colors/brands/[slug]">) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-10">
+    <main className="mx-auto w-full max-w-7xl px-6 py-8">
       <Suspense
         fallback={
           <div
@@ -105,7 +105,7 @@ async function PaletteDetails({
       </aside>
 
       <div className="min-w-0 space-y-14">
-        <header id="overview" className="scroll-mt-24 space-y-6">
+        <header id="overview" className="scroll-mt-24 space-y-4">
           <nav aria-label="Breadcrumb" className="text-sm text-muted">
             <Link href="/colors" className="hover:text-ink hover:underline">
               Colors
@@ -126,16 +126,16 @@ async function PaletteDetails({
             className="overflow-hidden rounded-3xl ring-1 ring-black/10"
             style={{ backgroundColor: base.hex, color: text.hex }}
           >
-            <div className="space-y-4 p-8 sm:p-10">
+            <div className="space-y-3 p-6 sm:p-8">
               <span
                 aria-hidden="true"
                 className="block h-1.5 w-16 rounded-full"
                 style={{ backgroundColor: accent.hex }}
               />
-              <h1 className="font-display text-5xl font-semibold tracking-tight sm:text-6xl">
+              <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
                 {palette.name}
               </h1>
-              <p className="max-w-xl text-lg">{palette.description}</p>
+              <p className="max-w-xl">{palette.description}</p>
               <ul aria-label="Feels" className="flex flex-wrap gap-2">
                 {palette.feelings.map((f) => (
                   <li
