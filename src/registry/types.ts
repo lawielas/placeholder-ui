@@ -165,6 +165,12 @@ export interface ComponentDefinition<
    * thumbnail of the whole section.
    */
   layout?: "block";
+  /**
+   * "wide" for full-width bars (navbars): the gallery card spans two columns
+   * and draws the preview at desktop width, scaled to fit. The studio
+   * preview is unchanged.
+   */
+  card?: "wide";
   /** "How it works": a short, illustrated walkthrough of what the component does for people. */
   explainer?: Explainer;
 

@@ -16,6 +16,8 @@ export const navbar: ComponentDefinition<NavbarConfig> = {
   tags: ["navbar", "header", "navigation", "menu", "responsive"],
   version: "1.0.0",
 
+  card: "wide",
+
   dependencies: [],
   styling: "tailwind",
   clientComponent: true,

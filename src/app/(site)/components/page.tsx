@@ -42,7 +42,7 @@ export default function ComponentsPage() {
     )
     .map(({ slug, definition }) => {
       const size: CardSize =
-        definition.layout === "block"
+        definition.layout === "block" || definition.card === "wide"
           ? "wide"
           : MEDIUM.includes(definition.category)
             ? "medium"
