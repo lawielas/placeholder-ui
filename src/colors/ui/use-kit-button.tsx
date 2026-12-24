@@ -21,7 +21,7 @@ export function UseKitButton({ kit, name }: { kit: BrandKit; name: string }) {
           setBrandKit({ kit, enabled: true });
           setApplied(true);
         }}
-        className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+        className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-on-ink transition-colors hover:bg-ink-soft"
       >
         Use as my brand kit
       </button>

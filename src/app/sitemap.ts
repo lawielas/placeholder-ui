@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { COLORS } from "@/colors/colors";
 import { PALETTES } from "@/colors/palettes";
+import { docsPages } from "@/config/docs";
 import { siteUrl } from "@/config/site-url";
 import { PAIRINGS } from "@/fonts/pairings";
 import { TYPEFACES } from "@/fonts/typefaces";
@@ -13,10 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/", priority: 1 },
     { path: "/components", priority: 0.9 },
     { path: "/studio", priority: 0.8 },
-    { path: "/docs", priority: 0.6 },
-    { path: "/docs/getting-started", priority: 0.7 },
-    { path: "/docs/fonts", priority: 0.6 },
-    { path: "/docs/contributing", priority: 0.5 },
+    ...docsPages.map((page) => ({ path: page.href, priority: 0.6 })),
     ...getComponentSlugs().map((slug) => ({ path: `/components/${slug}`, priority: 0.8 })),
     { path: "/colors", priority: 0.9 },
     { path: "/colors/wizard", priority: 0.8 },

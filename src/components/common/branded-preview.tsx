@@ -130,7 +130,7 @@ export function BrandedPreview({ slug, className = "" }: { slug: string; classNa
       className={`flex shrink-0 items-center justify-center transition-colors ${block ? "p-0" : "p-6"} ${
         overlay ? "overflow-visible rounded-t-2xl" : "overflow-hidden"
       } ${
-        mode === "dark" ? "bg-neutral-950 bg-dots-dark" : "bg-canvas bg-dots"
+        mode === "dark" ? "bg-neutral-950 bg-dots-dark" : "theme-light bg-canvas bg-dots"
       } ${className}`}
     >
       {block ? (

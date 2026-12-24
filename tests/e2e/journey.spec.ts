@@ -77,5 +77,5 @@ test("the contrast checker fixes a failing color", async ({ page }) => {
 
 test("unknown components show the not-found page", async ({ page }) => {
   await page.goto("/components/does-not-exist");
-  await expect(page.getByText("This page could not be found")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "There's nothing at this address" })).toBeVisible();
 });

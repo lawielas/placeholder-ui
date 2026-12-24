@@ -129,9 +129,9 @@ export function ComponentBrowser({
   }
 
   const chip =
-    "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white";
+    "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-sm font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-on-ink";
   const count =
-    "text-xs text-muted tabular-nums [[aria-pressed=true]_&]:text-white/75";
+    "text-xs text-muted tabular-nums [[aria-pressed=true]_&]:text-on-ink/75";
 
   return (
     <div className="space-y-5">
@@ -288,7 +288,7 @@ export function ComponentBrowser({
                 aria-labelledby={`${headingId}-${item.id}`}
                 className="space-y-5 pt-2"
               >
-                <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-3">
                   <h2
                     id={`${headingId}-${item.id}`}
                     className="font-display text-2xl font-semibold tracking-tight"

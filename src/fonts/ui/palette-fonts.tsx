@@ -49,7 +49,7 @@ export function PaletteFontsAndExamples({
           </h2>
           <p className="text-ink-soft">Two pairings with the same feeling. Choose one to see the samples below in it.</p>
         </div>
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {options.map(({ pairing, reason }) => {
             const fonts = pairingFonts(pairing);
             const active = pairing.slug === current.pairing.slug;

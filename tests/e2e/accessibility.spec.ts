@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { componentSources } from "../../src/registry/sources.generated";
 import { COLORS } from "../../src/colors/colors";
 import { PALETTES } from "../../src/colors/palettes";
+import { docsPages } from "../../src/config/docs";
 import { PAIRINGS } from "../../src/fonts/pairings";
 import { TYPEFACE_INFO_IDS } from "../../src/fonts/typefaces";
 
@@ -51,12 +52,48 @@ const colorPages = [
   ...TYPEFACE_INFO_IDS.map((id) => `/fonts/${id}`),
 ];
 
-for (const path of ["/", "/components", "/docs", "/docs/getting-started", "/docs/contributing", ...colorPages]) {
+for (const path of ["/", "/components", ...docsPages.map((page) => page.href), "/nope", ...colorPages]) {
   test(`page ${path} has no serious accessibility violations`, async ({ page }) => {
     await page.goto(path);
     await expectNoSeriousViolations(page);
   });
 }
+
+// One page of each kind on the dark theme: they share the same color tokens.
+for (const path of [
+  "/",
+  "/components",
+  "/components/tabs",
+  "/colors",
+  "/colors/cobalt",
+  "/colors/brands",
+  "/colors/brands/gilded",
+  "/colors/wizard",
+  "/colors/playground?base=FFFFFF&support=F1F5F9&accent=FDE047&text=A8A29E",
+  "/fonts",
+  "/fonts/inter",
+  "/fonts/pairings",
+  "/fonts/pairings/quiet-product",
+  "/nope",
+]) {
+  test(`page ${path} has no serious accessibility violations in the dark theme`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    // Gallery previews shrink to fit once the page is live. Before that, axe
+    // counts the part their card clips away as covering what's below it.
+    await page.waitForLoadState("networkidle");
+    await expectNoSeriousViolations(page);
+  });
+}
+
+test("the open site search has no serious accessibility violations", async ({ page }) => {
+  await page.goto("/docs");
+  await page.getByRole("button", { name: /^Search/ }).click();
+  await page.getByRole("combobox").fill("calm");
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await expectNoSeriousViolations(page);
+});
 
 for (const slug of slugs) {
   test(`studio for ${slug} has no serious accessibility violations`, async ({ page }) => {

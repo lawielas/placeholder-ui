@@ -100,7 +100,7 @@ async function PaletteDetails({
   const section = "scroll-mt-24 space-y-4";
 
   return (
-    <div className="grid gap-10 xl:grid-cols-[11rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-10 xl:grid-cols-[11rem_minmax(0,1fr)]">
       <aside className="hidden xl:block">
         <SectionDial sections={sections} />
       </aside>
@@ -124,7 +124,7 @@ async function PaletteDetails({
 
           {/* Drawn in the palette itself: base background, text color, accent rule. */}
           <div
-            className="overflow-hidden rounded-3xl ring-1 ring-black/10"
+            className="overflow-hidden rounded-3xl ring-1 ring-edge"
             style={{ backgroundColor: base.hex, color: text.hex }}
           >
             <div className="space-y-3 p-6 sm:p-8">
@@ -229,7 +229,7 @@ async function PaletteDetails({
               one is saved for what you want people to do.
             </p>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {roles.map((role) => (
               <li key={role.id}>
                 <Link
@@ -273,7 +273,7 @@ async function PaletteDetails({
               the least it could.
             </p>
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <CopyValue
               block
               label="Light CSS"
@@ -299,7 +299,7 @@ async function PaletteDetails({
             >
               Similar palettes
             </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((p) => (
                 <li key={p.slug}>
                   <PaletteCard palette={p} />

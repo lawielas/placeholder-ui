@@ -93,7 +93,7 @@ function StudioSkeleton() {
           <div className={`h-8 w-56 ${block}`} />
           <div className={`h-5 w-full max-w-md ${block}`} />
         </div>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className={`h-[34rem] rounded-2xl ${block}`} />
           <div className={`h-[34rem] rounded-2xl ${block}`} />
         </div>

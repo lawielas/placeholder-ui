@@ -203,7 +203,7 @@ export function ComponentStudio<T extends ComponentConfig>({
   ];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-6">
         <section
           aria-label="Preview"
@@ -279,7 +279,7 @@ export function ComponentStudio<T extends ComponentConfig>({
           {ignoredParams.length > 0 && (
             <p
               role="status"
-              className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900"
+              className="border-b border-warn-line bg-warn-soft px-4 py-2 text-xs text-warn"
             >
               Some settings in this link were invalid and were ignored:{" "}
               <span className="font-mono">{ignoredParams.join(", ")}</span>

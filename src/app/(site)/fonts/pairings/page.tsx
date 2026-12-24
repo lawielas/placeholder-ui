@@ -18,7 +18,7 @@ export default function PairingsPage() {
         title="Font pairings"
         description="A heading font and a body font that work together, each shown in a palette that suits it."
       />
-      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {PAIRINGS.map((pairing) => (
           <li key={pairing.slug}>
             <PairingCard pairing={pairing} />

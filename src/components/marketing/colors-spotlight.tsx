@@ -29,7 +29,7 @@ export function ColorsSpotlight({ palettes }: { palettes: Palette[] }) {
             type="button"
             aria-pressed={i === index}
             onClick={() => setIndex(i)}
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3.5 pl-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pr-3.5 pl-2 text-sm font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-on-ink"
           >
             <Dots palette={option} />
             {option.name}
@@ -37,7 +37,7 @@ export function ColorsSpotlight({ palettes }: { palettes: Palette[] }) {
         ))}
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <PaletteMock palette={palette} />
         <div className="flex min-w-0 flex-col gap-4">
           <ProportionBar palette={palette} labelled={false} />

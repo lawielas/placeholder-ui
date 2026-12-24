@@ -42,7 +42,7 @@ export function TypefaceBrowser() {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <label htmlFor={`${id}-text`} className="text-xs font-medium text-muted">
             Preview text
@@ -136,9 +136,9 @@ export function TypefaceBrowser() {
           No typeface matches all three. Try clearing one filter.
         </p>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {results.map((typeface) => (
-            <li key={typeface.id} className="[contain-intrinsic-size:auto_15rem] [content-visibility:auto]">
+            <li key={typeface.id} className="[contain-intrinsic-height:auto_15rem] [content-visibility:auto]">
               <Link
                 href={`/fonts/${typeface.id}`}
                 className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-surface p-5 transition-shadow hover:shadow-md"

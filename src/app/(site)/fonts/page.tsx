@@ -36,7 +36,7 @@ export default function FontsPage() {
             All {PAIRINGS.length} pairings
           </Link>
         </div>
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {FEATURED.map((pairing) => (
             <li key={pairing.slug}>
               <PairingCard pairing={pairing} headingLevel="h3" />

@@ -49,7 +49,13 @@ describe("generateComponentCode", () => {
 
   it("serializes booleans and numbers", () => {
     const code = generateComponentCode(source, { on: false, size: -1.5 });
-    expect(code).toContain("  on: false,\n  size: -1.5,");
+    expect(code).toContain("  on: false,");
+    expect(code).toContain("  size: -1.5,");
+  });
+
+  it("keeps the component's own order of settings, whatever order the config has", () => {
+    const code = generateComponentCode(source, { size: 20, label: "Bye" });
+    expect(code).toContain(`  label: "Bye",\n  size: 20,\n};`);
   });
 
   it("quotes keys that are not valid identifiers", () => {

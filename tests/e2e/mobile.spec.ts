@@ -14,6 +14,27 @@ for (const path of ["/", "/components", "/docs", "/components/dock", "/component
   });
 }
 
+// WCAG 1.4.10: 320px is a 1280px window at 400% zoom.
+for (const path of ["/", "/components", "/components/tabs", "/colors", "/colors/cobalt", "/colors/brands/gilded", "/colors/playground", "/fonts", "/fonts/inter", "/fonts/pairings", "/docs/brand-kit", "/nope"]) {
+  test(`${path} fits a 320px screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(path);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+      .toBeLessThanOrEqual(0);
+  });
+}
+
+test("cards don't keep their old width when the window narrows", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 800 });
+  await page.goto("/fonts");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+    .toBeLessThanOrEqual(0);
+});
+
 test("the mobile menu opens, navigates and closes", async ({ page }) => {
   await page.goto("/");
   const menu = page.getByRole("button", { name: "Menu" });

@@ -6,7 +6,7 @@ import { FONT_CATEGORIES, FONTS, fontInstallCode, getFont } from "@/config/fonts
 
 export const metadata: Metadata = {
   alternates: { canonical: "/docs/fonts" },
-  title: "Fonts",
+  title: "Install a font",
   description: "Preview fonts in the studio, then install one font for every component: Next.js, Vite or a plain link.",
 };
 

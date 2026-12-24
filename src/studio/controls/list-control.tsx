@@ -227,7 +227,7 @@ export function ListControl(props: ListControlProps) {
                 aria-label={`Remove ${name}`}
                 disabled={draft.length <= min}
                 onClick={() => remove(index)}
-                className={`${iconButton} hover:text-red-700`}
+                className={`${iconButton} hover:text-danger`}
               >
                 <Glyph d={REMOVE} />
               </button>
@@ -272,7 +272,7 @@ export function ListControl(props: ListControlProps) {
                   {actions}
                 </div>
                 {problem && (
-                  <p id={`${inputId}-error`} className="text-xs text-red-600">
+                  <p id={`${inputId}-error`} className="text-xs text-danger">
                     {problem.message}
                   </p>
                 )}
@@ -338,7 +338,7 @@ export function ListControl(props: ListControlProps) {
         {announcement}
       </p>
       {listProblem && (
-        <p className="text-xs text-red-600">{listProblem.message}</p>
+        <p className="text-xs text-danger">{listProblem.message}</p>
       )}
     </div>
   );
@@ -384,7 +384,7 @@ function RowField({
         </p>
       )}
       {problem && (
-        <p id={errorId} className="text-xs text-red-600">
+        <p id={errorId} className="text-xs text-danger">
           {problem}
         </p>
       )}
@@ -608,7 +608,7 @@ function StringsField({
                 type="button"
                 aria-label={`Remove ${rowName} ${name.toLowerCase()}`}
                 onClick={() => onChange(value.filter((_, i) => i !== index))}
-                className={`${iconButton} hover:text-red-700`}
+                className={`${iconButton} hover:text-danger`}
               >
                 <Glyph d={REMOVE} />
               </button>
@@ -629,7 +629,7 @@ function StringsField({
         Add {field.itemLabel.toLowerCase()}{" "}
         <span className="sr-only">to {rowName}</span>
       </button>
-      {problem && <p className="text-xs text-red-600">{problem}</p>}
+      {problem && <p className="text-xs text-danger">{problem}</p>}
     </div>
   );
 }
@@ -693,7 +693,7 @@ function LinksField({
                 type="button"
                 aria-label={`Remove ${name}`}
                 onClick={() => onChange(value.filter((_, i) => i !== index))}
-                className={`${iconButton} shrink-0 hover:text-red-700`}
+                className={`${iconButton} shrink-0 hover:text-danger`}
               >
                 <Glyph d={REMOVE} />
               </button>
@@ -717,7 +717,7 @@ function LinksField({
         <Glyph d={PLUS} />
         Add link <span className="sr-only">to {rowName}</span>
       </button>
-      {problem && <p className="text-xs text-red-600">{problem}</p>}
+      {problem && <p className="text-xs text-danger">{problem}</p>}
     </div>
   );
 }

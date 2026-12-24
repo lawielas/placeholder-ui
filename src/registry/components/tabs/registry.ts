@@ -11,7 +11,7 @@ export const tabs: ComponentDefinition<TabsConfig> = {
   description: "Keyboard-accessible tabs with a sliding indicator and three styles.",
   category: "navigation",
   tags: ["tabs", "navigation", "tablist", "segmented control"],
-  version: "1.0.0",
+  version: "1.0.1",
 
   dependencies: [],
   styling: "tailwind",

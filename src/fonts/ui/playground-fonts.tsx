@@ -46,10 +46,10 @@ export function PlaygroundFonts({
         </p>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-2">
           <h3 className="text-sm font-semibold text-ink">Matching pairings</h3>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {pairings.map(({ pairing, reason }) => {
               const { heading, body } = pairingFonts(pairing);
               const active = fonts.heading === heading.id && fonts.body === body.id;
@@ -83,7 +83,7 @@ export function PlaygroundFonts({
           </ul>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(["heading", "body"] as const).map((role) => (
             <FontPicker
               key={role}
