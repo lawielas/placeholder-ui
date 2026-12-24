@@ -26,7 +26,7 @@ export default function ColorsPage() {
         description="Named colors with shades, companions and the feelings they carry. Build a palette, or let five questions suggest one."
       />
 
-      <section aria-label="Start here" className="grid gap-4 md:grid-cols-3">
+      <section aria-label="Start here" className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Link
           href="/colors/wizard"
           className="group rounded-2xl border border-line bg-surface p-6 transition-shadow hover:shadow-md"
@@ -77,7 +77,7 @@ export default function ColorsPage() {
             See all {PALETTES.length} palettes
           </Link>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURED.map((palette) => (
             <li key={palette.slug}>
               <PaletteCard palette={palette} />

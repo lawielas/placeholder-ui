@@ -69,7 +69,7 @@ export function ContrastPanel<T extends ComponentConfig>({
         </h3>
         <span
           className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-            failing.length ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800"
+            failing.length ? "bg-danger-soft text-danger" : "bg-success-soft text-success"
           }`}
         >
           {failing.length ? `${failing.length} below AA` : "All pass AA"}
@@ -83,7 +83,7 @@ export function ContrastPanel<T extends ComponentConfig>({
               type="button"
               aria-describedby={hintId}
               className={`flex cursor-help items-center gap-1.5 rounded-lg border py-1 pr-2 pl-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
-                aa ? "border-line bg-surface hover:border-line-strong" : "border-red-200 bg-red-50/60 hover:border-red-300"
+                aa ? "border-line bg-surface hover:border-line-strong" : "border-danger-line bg-danger-soft/60 hover:border-danger-line"
               }`}
             >
               <span
@@ -98,7 +98,7 @@ export function ContrastPanel<T extends ComponentConfig>({
                 {kind === "graphic" ? "●" : "A"}
               </span>
               <span className="font-mono text-ink-soft">{formatRatio(ratio)}</span>
-              <span aria-hidden="true" className={aa ? "text-emerald-700" : "text-red-700"}>
+              <span aria-hidden="true" className={aa ? "text-success" : "text-danger"}>
                 {aa ? "✓" : "✗"}
               </span>
               <span className="sr-only">

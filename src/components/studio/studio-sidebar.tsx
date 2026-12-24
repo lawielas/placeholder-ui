@@ -127,7 +127,7 @@ function ComponentNav({ groups, onNavigate }: { groups: SidebarGroup[]; onNaviga
                           aria-current={active ? "page" : undefined}
                           onClick={onNavigate}
                           className={`block rounded-md py-1.5 pr-2 pl-7 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
-                            active ? "bg-ink font-medium text-white" : "text-ink-soft hover:bg-line/60 hover:text-ink"
+                            active ? "bg-ink font-medium text-on-ink" : "text-ink-soft hover:bg-line/60 hover:text-ink"
                           }`}
                         >
                           {item.name}

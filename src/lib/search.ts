@@ -16,10 +16,14 @@ export function normalize(text: string) {
     .trim();
 }
 
-function score(item: SearchableComponent, terms: string[]) {
+/** How well normalized terms match: 0 when any of them matches nowhere, higher for the name. */
+export function matchScore(
+  item: { name: string; tags: string[]; group: string; description: string },
+  terms: string[],
+) {
   const name = normalize(item.name);
   const tags = item.tags.map(normalize);
-  const category = normalize(`${item.category} ${item.categoryLabel}`);
+  const category = normalize(item.group);
   const description = normalize(item.description);
 
   let total = 0;
@@ -60,7 +64,7 @@ export function filterComponents<T extends SearchableComponent>(
   if (terms.length === 0) return inCategory;
 
   return inCategory
-    .map((item, index) => ({ item, index, score: score(item, terms) }))
+    .map((item, index) => ({ item, index, score: matchScore({ ...item, group: `${item.category} ${item.categoryLabel}` }, terms) }))
     .filter((result) => result.score > 0)
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .map((result) => result.item);

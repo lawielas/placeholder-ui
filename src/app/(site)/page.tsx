@@ -93,7 +93,7 @@ export default function Home() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-[-12rem] left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-violet-300/30 blur-3xl"
+          className="pointer-events-none absolute top-[-12rem] left-1/2 h-[28rem] w-[56rem] -translate-x-1/2 rounded-full bg-violet-300/30 blur-3xl site-dark:bg-accent/20"
         />
 
         <div className="relative mx-auto w-full max-w-7xl px-6 pt-20 pb-16 sm:pt-28">
@@ -136,7 +136,7 @@ export default function Home() {
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/components"
-                className="rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ink-soft"
+                className="rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-on-ink shadow-sm transition-colors hover:bg-ink-soft"
               >
                 Explore components
               </Link>
@@ -185,8 +185,8 @@ export default function Home() {
           fontSize={20}
           speed={35}
           gap={24}
-          textColor="#44403C"
-          separatorColor="#7C3AED"
+          textColor="var(--color-ink-soft)"
+          separatorColor="var(--color-accent)"
           className="mx-auto max-w-7xl px-6"
         />
       </section>
@@ -211,7 +211,7 @@ export default function Home() {
           </Link>
         </div>
 
-        <ul className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {featured.map(({ slug, definition }) => (
             <li key={slug} className="flex min-w-0">
               <ComponentCard
@@ -263,7 +263,7 @@ export default function Home() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/colors/wizard"
-                className="rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ink-soft"
+                className="rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-on-ink shadow-sm transition-colors hover:bg-ink-soft"
               >
                 Help me choose
               </Link>
@@ -313,7 +313,7 @@ export default function Home() {
           Built on a few stubborn principles
         </h2>
 
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {principles.map((principle) => (
             <li
               key={principle.title}
@@ -328,7 +328,7 @@ export default function Home() {
 
       {/* CTA */}
       <section className="mx-auto w-full max-w-7xl px-6">
-        <div className="relative overflow-hidden rounded-3xl bg-ink px-8 py-16 text-center text-white sm:px-16">
+        <div className="relative overflow-hidden rounded-3xl bg-neutral-950 px-8 py-16 text-center text-white sm:px-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-dots-dark opacity-60"
@@ -350,7 +350,7 @@ export default function Home() {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/components"
-                className="inline-block rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-neutral-200"
+                className="inline-block rounded-xl bg-white px-5 py-3 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200"
               >
                 Browse components
               </Link>

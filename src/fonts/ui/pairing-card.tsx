@@ -26,7 +26,7 @@ export function PairingCard({ pairing, headingLevel = "h2" }: { pairing: Pairing
   return (
     <Link
       href={`/fonts/pairings/${pairing.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-shadow [contain-intrinsic-size:auto_18rem] [content-visibility:auto] hover:shadow-md"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-shadow [contain-intrinsic-height:auto_18rem] [content-visibility:auto] hover:shadow-md"
     >
       <div
         {...pairStyle(heading, body)}

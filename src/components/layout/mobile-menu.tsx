@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { NavLink } from "./nav-link";
 import type { SiteLink } from "./site-links";
 
 /** Navigation for small screens: a menu button that opens a panel of links. */
@@ -33,7 +33,7 @@ export function MobileMenu({ links }: { links: SiteLink[] }) {
   }, [open]);
 
   return (
-    <div className="sm:hidden">
+    <div className="ml-1 lg:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -70,8 +70,8 @@ export function MobileMenu({ links }: { links: SiteLink[] }) {
         <ul className="flex flex-col gap-1">
           {links.map((link) => {
             const className = link.primary
-              ? "mt-2 block rounded-lg bg-ink px-3.5 py-3 text-center font-medium text-white"
-              : "block rounded-lg px-3 py-3 font-medium text-ink-soft hover:bg-line/60 hover:text-ink";
+              ? "mt-2 block rounded-lg bg-ink px-3.5 py-3 text-center font-medium text-on-ink"
+              : "block rounded-lg px-3 py-3 font-medium text-ink-soft hover:bg-line/60 hover:text-ink aria-[current]:bg-line/60 aria-[current]:text-ink";
             return (
               <li key={link.href}>
                 {link.external ? (
@@ -85,13 +85,13 @@ export function MobileMenu({ links }: { links: SiteLink[] }) {
                     {link.label}
                   </a>
                 ) : (
-                  <Link
+                  <NavLink
                     href={link.href}
                     className={className}
                     onClick={() => setOpen(false)}
                   >
                     {link.label}
-                  </Link>
+                  </NavLink>
                 )}
               </li>
             );

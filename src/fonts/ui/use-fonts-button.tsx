@@ -34,7 +34,7 @@ export function UseFontsButton({
             setBrandKit({ kit: { ...kit, fonts }, enabled: true });
             setApplied(`${name} fonts are in your brand kit, with your colors.`);
           }}
-          className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+          className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-on-ink transition-colors hover:bg-ink-soft"
         >
           Use these fonts in my brand kit
         </button>

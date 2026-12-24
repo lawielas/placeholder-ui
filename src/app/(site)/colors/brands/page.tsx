@@ -49,7 +49,7 @@ export default function BrandsPage() {
             >
               {industry.label}
             </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {list.map((palette) => (
                 <li key={palette.slug}>
                   <PaletteCard palette={palette} />

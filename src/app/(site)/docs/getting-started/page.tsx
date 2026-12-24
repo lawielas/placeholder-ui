@@ -70,8 +70,10 @@ export default function Page() {
       </p>
       <h3>Lists and real data</h3>
       <p>
-        In the studio, lists like tabs or navbar links are comma-separated text.
-        In your app, pass real data through props such as <code>items</code>:
+        In the studio, lists like tabs or navbar links are rows you add, remove
+        and reorder. They&apos;re exported as the component&apos;s defaults. In
+        your app, pass real data through the same props, such as{" "}
+        <code>items</code>:
       </p>
       <CodeBlock>{`<Navbar
   items={[

@@ -106,9 +106,9 @@ async function ColorDetails({
           </span>
           <span>{familyLabel(color.family)}</span>
         </nav>
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
           <div
-            className="flex h-40 items-end rounded-3xl p-5 ring-1 ring-black/10 md:h-52"
+            className="flex h-40 items-end rounded-3xl p-5 ring-1 ring-edge md:h-52"
             style={{ backgroundColor: color.hex, color: text.hex }}
           >
             {/* Large text: some mid colors reach 3:1 but not 4.5:1 with either black or white. */}
@@ -131,7 +131,7 @@ async function ColorDetails({
             </ul>
             <Link
               href={`/colors/playground?color=${color.slug}`}
-              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-on-ink transition-colors hover:bg-ink-soft"
             >
               Customize
               <span className="sr-only">
@@ -161,7 +161,7 @@ async function ColorDetails({
         <h2 id="copy" className="font-display text-2xl font-semibold">
           Copy {color.name}
         </h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {colorFormats(color.hex, color.slug).map((format) => (
             <CopyValue
               key={format.label}
@@ -220,7 +220,7 @@ async function ColorDetails({
         <h2 id="readable" className="font-display text-2xl font-semibold">
           Is it readable?
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             {
               label: `White text on ${color.name}`,
@@ -255,7 +255,7 @@ async function ColorDetails({
               <svg
                 aria-hidden="true"
                 viewBox="0 0 56 56"
-                className="size-14 shrink-0 rounded-lg ring-1 ring-black/10"
+                className="size-14 shrink-0 rounded-lg ring-1 ring-edge"
               >
                 <rect width="56" height="56" rx="8" fill={pair.bg} />
                 <text
@@ -285,7 +285,7 @@ async function ColorDetails({
         </div>
       </section>
 
-      <section aria-labelledby="feel" className="grid gap-6 md:grid-cols-2">
+      <section aria-labelledby="feel" className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-3">
           <h2 id="feel" className="font-display text-2xl font-semibold">
             How {color.name} feels
@@ -319,7 +319,7 @@ async function ColorDetails({
             </li>
           ))}
         </ul>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {harmonies(color.hex).map((harmony) => (
             <div
               key={harmony.id}
@@ -331,7 +331,7 @@ async function ColorDetails({
               </div>
               <div
                 aria-hidden="true"
-                className="flex h-10 overflow-hidden rounded-lg ring-1 ring-black/10"
+                className="flex h-10 overflow-hidden rounded-lg ring-1 ring-edge"
               >
                 {[color.hex, ...harmony.colors].map((hex, index) => (
                   <span
@@ -367,7 +367,7 @@ async function ColorDetails({
           <h2 id="in-palettes" className="font-display text-2xl font-semibold">
             Palettes with {color.name}
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {palettes.map((palette) => (
               <li key={palette.slug}>
                 <PaletteCard palette={palette} />

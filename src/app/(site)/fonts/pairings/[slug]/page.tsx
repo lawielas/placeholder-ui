@@ -128,7 +128,7 @@ async function PairingDetails({ params }: { params: PageProps<"/fonts/pairings/[
         </p>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <section aria-labelledby="mood" className="space-y-2 rounded-2xl border border-line bg-surface p-5">
           <h2 id="mood" className="text-xs font-semibold tracking-wider text-muted uppercase">
             Feels
@@ -195,7 +195,7 @@ async function PairingDetails({ params }: { params: PageProps<"/fonts/pairings/[
           <h2 id="more" className="font-display text-xl font-semibold text-ink">
             Similar pairings
           </h2>
-          <ul className="grid gap-4 md:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {others.map((other) => (
               <li key={other.slug}>
                 <PairingCard pairing={other} headingLevel="h3" />

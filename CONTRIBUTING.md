@@ -21,8 +21,8 @@ Node.js 22.18+ and pnpm are required.
 pnpm component:create pricing-card --category cards
 ```
 
-Categories: `buttons`, `cards`, `forms`, `navigation`, `feedback`, `text`,
-`backgrounds`. The scaffold already passes every check, so you can open
+Categories: `blocks`, `elements`, `buttons`, `cards`, `forms`, `navigation`,
+`feedback`, `overlays`, `text`, `charts`, `backgrounds`. The scaffold already passes every check, so you can open
 `/components/pricing-card` right away and build from there.
 
 Each component is two files:

@@ -55,7 +55,7 @@ export function ExplainerButton({ name, explainer }: { name: string; explainer: 
 
         <ol className="divide-y divide-line">
           {explainer.steps.map((step, index) => (
-            <li key={step.title} className="grid gap-4 px-6 py-5 sm:grid-cols-[13rem_1fr] sm:items-start">
+            <li key={step.title} className="grid grid-cols-1 gap-4 px-6 py-5 sm:grid-cols-[13rem_1fr] sm:items-start">
               <figure className="m-0 rounded-xl border border-line bg-canvas p-2">
                 <Diagram kind={step.diagram} />
               </figure>
@@ -69,7 +69,7 @@ export function ExplainerButton({ name, explainer }: { name: string; explainer: 
                 </h3>
                 <p className="text-sm leading-relaxed text-ink-soft">{step.body}</p>
                 {step.code && (
-                  <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-ink px-3 py-2 font-mono text-xs leading-relaxed text-white">
+                  <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-neutral-950 px-3 py-2 font-mono text-xs leading-relaxed text-neutral-100">
                     <code>{step.code}</code>
                   </pre>
                 )}

@@ -22,7 +22,7 @@ export function UseTypefaceButtons({ id, name, body }: { id: string; name: strin
         <button
           type="button"
           onClick={() => use("heading")}
-          className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft"
+          className="rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-on-ink transition-colors hover:bg-ink-soft"
         >
           Use for headings
         </button>

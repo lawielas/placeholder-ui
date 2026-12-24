@@ -123,7 +123,7 @@ export function ImageUpload({
       <p
         id={errorId}
         role="alert"
-        className="text-xs font-medium text-red-700 empty:hidden"
+        className="text-xs font-medium text-danger empty:hidden"
       >
         {error}
       </p>

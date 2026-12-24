@@ -7,17 +7,19 @@ interface OgCardProps {
   title: string;
   description: string;
   footer: string;
+  /** Colors drawn as a tall strip on the right, sized by share. */
+  swatches?: { hex: string; share: number }[];
 }
 
 /**
  * Social preview card, rendered to PNG by next/og (Satori) at build time.
  * Satori supports a subset of CSS: every multi-child element needs flex.
  */
-export function OgCard({ eyebrow, title, description, footer }: OgCardProps) {
-  return (
+export function OgCard({ eyebrow, title, description, footer, swatches }: OgCardProps) {
+  const card = (
     <div
       style={{
-        width: "100%",
+        width: swatches ? 840 : "100%",
         height: "100%",
         display: "flex",
         flexDirection: "column",
@@ -65,13 +67,25 @@ export function OgCard({ eyebrow, title, description, footer }: OgCardProps) {
         >
           {eyebrow}
         </div>
-        <div style={{ fontFamily: "Bricolage Grotesque", fontSize: 88, fontWeight: 700, letterSpacing: -3, lineHeight: 1.02 }}>
+        <div style={{ fontFamily: "Bricolage Grotesque", fontSize: swatches ? 76 : 88, fontWeight: 700, letterSpacing: -3, lineHeight: 1.02 }}>
           {title}
         </div>
         <div style={{ fontSize: 34, color: "#57534E", lineHeight: 1.3, maxWidth: 940 }}>{description}</div>
       </div>
 
       <div style={{ display: "flex", fontSize: 26, color: "#6B6866" }}>{footer}</div>
+    </div>
+  );
+  if (!swatches) return card;
+
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex" }}>
+      {card}
+      <div style={{ width: 360, height: "100%", display: "flex", flexDirection: "column" }}>
+        {swatches.map(({ hex, share }, index) => (
+          <div key={index} style={{ width: "100%", flexGrow: share, flexShrink: 0, flexBasis: 0, backgroundColor: hex }} />
+        ))}
+      </div>
     </div>
   );
 }
