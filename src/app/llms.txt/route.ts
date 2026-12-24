@@ -12,11 +12,7 @@ export function GET() {
   const text = [
     `# ${siteConfig.name}`,
     `> ${siteConfig.description} Components need React 18+ and Tailwind CSS v4, and nothing else.`,
-    [
-      `Each component is one file you own. Its source is at ${siteUrl}/r/<slug>.json, in the shadcn registry format`,
-      `(files[0].content). Every setting is a prop, and can be set in the query, e.g. ${siteUrl}/r/tabs.json?borderRadius=4.`,
-      `Install with: npx shadcn@latest add "${siteUrl}/r/<slug>.json"`,
-    ].join("\n"),
+    "Each component is one file you own: customize it on its page, copy the code and paste it into your project. Every setting is a prop.",
     `## Docs\n\n${docsPages.map((page) => link(page.label, page.href, page.description)).join("\n")}`,
     ...categories.flatMap((category) => {
       const items = components.filter((component) => component.category === category.id);

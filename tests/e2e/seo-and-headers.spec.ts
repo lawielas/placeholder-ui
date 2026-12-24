@@ -70,17 +70,6 @@ test("every kind of page has its own social image", async ({ page, request }) =>
   }
 });
 
-test("components install from a shadcn registry address, settings included", async ({ request }) => {
-  const response = await request.get("/r/gradient-button.json?label=Buy+now&borderRadius=oops");
-  const item = await response.json();
-  expect(item.type).toBe("registry:ui");
-  expect(item.files[0].content).toContain('label: "Buy now"');
-  expect(item.docs).toContain("borderRadius");
-
-  const index = await (await request.get("/r/registry.json")).json();
-  expect(index.items).toHaveLength(Object.keys(componentSources).length);
-});
-
 test("llms.txt lists every component", async ({ request }) => {
   const text = await (await request.get("/llms.txt")).text();
   for (const slug of Object.keys(componentSources)) expect(text).toContain(`/components/${slug})`);
@@ -96,7 +85,6 @@ test("unknown pages return a real 404 (checked before streaming starts)", async 
     "/colors/brands/nope",
     "/fonts/nope",
     "/fonts/pairings/nope",
-    "/r/nope.json",
   ]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }

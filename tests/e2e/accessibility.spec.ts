@@ -64,7 +64,6 @@ for (const path of [
   "/",
   "/components",
   "/components/tabs",
-  "/docs/cli",
   "/colors",
   "/colors/cobalt",
   "/colors/brands",

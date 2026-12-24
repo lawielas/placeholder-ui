@@ -68,15 +68,6 @@ runtime to keep updated: the code is yours.
 2. Copy the code (TSX or JSX) or download the file.
 3. Paste it into your project, for example `components/ui/gradient-button.tsx`.
 
-Using the shadcn CLI? The **Install** tab next to the code gives you one command
-that adds the file with the settings you chose:
-
-```bash
-npx shadcn@latest add "https://placeholderui.dev/r/gradient-button.json?label=Buy+now"
-```
-
-[Docs: command line](https://placeholderui.dev/docs/cli)
-
 Requirements: React 18 or newer and Tailwind CSS v4. Components that use
 hooks or event handlers start with `"use client"` for the Next.js App Router.
 Studio links are shareable: the URL keeps your customizations.
@@ -116,11 +107,7 @@ password strength meter, accessible tabs, a searchable select, a date picker
 with a calendar, a sortable and searchable data table, a carousel, pagination,
 a file dropzone, radio cards and an auto-growing textarea.
 
-## For tools
-
-- `/r/<slug>.json`: a component in the shadcn registry format; settings go in the
-  query. `/r/registry.json` lists them all.
-- `/llms.txt`: a plain-text guide to the site for AI assistants.
+For AI assistants, `/llms.txt` is a plain-text guide to the site.
 
 ## Development
 

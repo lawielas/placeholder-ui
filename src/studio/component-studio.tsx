@@ -319,7 +319,6 @@ export function ComponentStudio<T extends ComponentConfig>({
 
         <CodePanel
           source={source}
-          defaults={definition.defaults}
           config={config}
           clientComponent={definition.clientComponent}
           font={previewFont}

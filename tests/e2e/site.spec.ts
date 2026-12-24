@@ -69,21 +69,11 @@ test("the skip link is first and leads to the content", async ({ page, browserNa
 });
 
 test("navigation says where you are", async ({ page }) => {
-  await page.goto("/docs/cli");
+  await page.goto("/docs/brand-kit");
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Docs" })).toHaveAttribute("aria-current", "true");
   const docs = page.getByRole("navigation", { name: "Documentation" });
-  await expect(docs.getByRole("link", { name: "Command line" })).toHaveAttribute("aria-current", "page");
+  await expect(docs.getByRole("link", { name: "Brand kit" })).toHaveAttribute("aria-current", "page");
   await expect(docs.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current", /.+/);
-});
-
-test("the install command carries the settings and serves that component", async ({ page, request }) => {
-  await page.goto("/components/gradient-button?label=Hi+%22there%22+%26+more");
-  await expect(page.locator("iframe[data-ready]")).toBeAttached();
-  await page.getByRole("group", { name: "Code view" }).getByRole("button", { name: "Install" }).click();
-  const command = (await page.getByLabel("terminal source").textContent())!;
-  expect(command).toMatch(/^npx shadcn@latest add "[^"]+"$/);
-  const item = await (await request.get(command.match(/"(.+)"/)![1])).json();
-  expect(item.files[0].content).toContain(String.raw`label: "Hi \"there\" & more"`);
 });
 
 test("an unknown address offers a way back", async ({ page }) => {

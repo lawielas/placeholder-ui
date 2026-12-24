@@ -42,9 +42,7 @@ export default function GettingStartedPage() {
       <h2>2. Copy the code</h2>
       <p>
         Choose <strong>TSX</strong> or <strong>JSX</strong>, then{" "}
-        <strong>Copy code</strong> or <strong>Download</strong>. (Using the
-        shadcn CLI? The <strong>Install</strong> tab gives you{" "}
-        <Link href="/docs/cli">one command</Link> instead.) Save it in your
+        <strong>Copy code</strong> or <strong>Download</strong>. Save it in your
         project, for example:
       </p>
       <CodeBlock title="Project">{`src/

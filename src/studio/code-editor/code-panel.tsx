@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { FONT_SETUPS, fontInstallCode, getFont, pairInstallCode, type FontSetup } from "@/config/fonts";
-import { installCommand, PACKAGE_RUNNERS, type PackageRunner } from "@/lib/install-command";
-import { encodeConfig } from "@/lib/url-state";
 import type { ComponentConfig, ComponentSource } from "@/registry/types";
 
 import {
@@ -15,13 +12,11 @@ import {
 } from "../code-generator/generate-code";
 import { Segmented } from "../toolbar/segmented";
 
-type CodeView = "component" | "usage" | "install" | "font";
+type CodeView = "component" | "usage" | "font";
 type CopyStatus = "idle" | "copied" | "failed";
 
 interface CodePanelProps {
   source: ComponentSource;
-  /** The component's own defaults: an install command only carries what differs. */
-  defaults: ComponentConfig;
   config: ComponentConfig;
   clientComponent: boolean;
   /** The font picked in the preview, for the Font tab. */
@@ -41,7 +36,6 @@ const NO_FONT = `/*
 
 export function CodePanel({
   source,
-  defaults,
   config,
   clientComponent,
   font: fontId = null,
@@ -51,35 +45,28 @@ export function CodePanel({
   const [language, setLanguage] = useState<ExportLanguage>("tsx");
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
   const [setup, setSetup] = useState<FontSetup>("next");
-  const [runner, setRunner] = useState<PackageRunner>("npm");
   const font = getFont(fontId);
   const headingFont = getFont(headingFontId);
   const hasFont = Boolean(font || headingFont);
-  const hasUpload = Object.values(config).some((value) => typeof value === "string" && value.startsWith("data:"));
 
   const code = useMemo(() => {
     if (view === "font") {
       if (headingFont) return pairInstallCode(headingFont, font, setup);
       return font ? fontInstallCode(font, setup) : NO_FONT;
     }
-    if (view === "install") {
-      return installCommand(window.location.origin, source.fileName, encodeConfig(defaults, config), runner);
-    }
     return view === "component"
       ? generateComponentCode(source[language], config, { clientComponent })
       : generateUsageCode(source);
-  }, [view, language, source, defaults, config, clientComponent, font, headingFont, setup, runner]);
+  }, [view, language, source, config, clientComponent, font, headingFont, setup]);
 
   const fileName =
     view === "font"
       ? hasFont
         ? (FONT_SETUPS.find((item) => item.id === setup)?.file ?? "font")
         : "fonts"
-      : view === "install"
-        ? "terminal"
-        : view === "component"
-          ? `${source.fileName}.${language}`
-          : `example.${language}`;
+      : view === "component"
+        ? `${source.fileName}.${language}`
+        : `example.${language}`;
 
   useEffect(() => {
     if (copyStatus === "idle") return;
@@ -119,20 +106,11 @@ export function CodePanel({
             onChange={setView}
             options={[
               { value: "component", label: "Component" },
-              { value: "install", label: "Install" },
               { value: "usage", label: "Usage" },
               { value: "font", label: "Font" },
             ]}
           />
-          {view === "install" ? (
-            <Segmented
-              tone="dark"
-              label="Package manager"
-              value={runner}
-              onChange={setRunner}
-              options={PACKAGE_RUNNERS.map((item) => ({ value: item.id, label: item.id }))}
-            />
-          ) : view === "font" ? (
+          {view === "font" ? (
             hasFont && (
               <Segmented
                 tone="dark"
@@ -160,15 +138,13 @@ export function CodePanel({
           <span className="hidden font-mono text-xs text-neutral-400 sm:inline">
             {fileName}
           </span>
-          {view !== "install" && (
-            <button
-              type="button"
-              onClick={download}
-              className="rounded-lg px-2.5 py-1 text-xs font-medium text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-100"
-            >
-              Download
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={download}
+            className="rounded-lg px-2.5 py-1 text-xs font-medium text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-100"
+          >
+            Download
+          </button>
           <button
             type="button"
             onClick={copy}
@@ -178,9 +154,7 @@ export function CodePanel({
               ? "Copied!"
               : copyStatus === "failed"
                 ? "Copy failed"
-                : view === "install"
-                  ? "Copy command"
-                  : "Copy code"}
+                : "Copy code"}
           </button>
         </div>
       </div>
@@ -189,24 +163,14 @@ export function CodePanel({
       <pre
         tabIndex={0}
         aria-label={`${fileName} source`}
-        className={`max-h-[32rem] overflow-auto p-5 font-mono text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-400 ${view === "install" ? "break-all whitespace-pre-wrap" : ""}`}
+        className="max-h-[32rem] overflow-auto p-5 font-mono text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-400"
       >
         <code>{code}</code>
       </pre>
 
-      {view === "install" && (
-        <p className="border-t border-neutral-800 px-5 py-3 text-sm text-neutral-400">
-          Run it in a project set up with the shadcn CLI. The file arrives with the settings you see here.
-          {hasUpload && " Uploaded images don't fit in a command: copy the component's code to keep yours."}{" "}
-          <Link href="/docs/cli" className="font-medium text-violet-300 underline-offset-4 hover:underline">
-            How it works
-          </Link>
-        </p>
-      )}
-
       <p aria-live="polite" className="sr-only">
         {copyStatus === "copied"
-          ? `${view === "install" ? "Command" : "Code"} copied to clipboard`
+          ? "Code copied to clipboard"
           : copyStatus === "failed"
             ? "Could not copy code"
             : ""}
