@@ -7,7 +7,7 @@ import { TreeView } from "./component";
 beforeAll(() => vi.stubGlobal("CSS", { escape: (text: string) => text }));
 
 const paths = ["b.txt", "src/app/page.tsx", "src/lib.ts", "a.txt"];
-const names = () => screen.getAllByRole("treeitem").map((item) => item.getAttribute("aria-label"));
+const names = () => screen.getAllByRole("treeitem").map((item) => item.textContent);
 const key = (name: string) => fireEvent.keyDown(document.activeElement!, { key: name });
 
 describe("TreeView", () => {
@@ -15,6 +15,8 @@ describe("TreeView", () => {
     render(<TreeView paths={paths} openLevels={1} />);
     expect(names()).toEqual(["src", "app", "lib.ts", "a.txt", "b.txt"]);
     expect(screen.getByRole("treeitem", { name: "src" })).toHaveAttribute("aria-expanded", "true");
+    const lib = screen.getByRole("treeitem", { name: "lib.ts" });
+    expect(["level", "posinset", "setsize"].map((name) => lib.getAttribute(`aria-${name}`))).toEqual(["2", "2", "2"]);
     expect(screen.getByRole("treeitem", { name: "a.txt" })).not.toHaveAttribute("aria-expanded");
   });
 

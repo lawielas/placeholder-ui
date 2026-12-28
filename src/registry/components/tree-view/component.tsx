@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type KeyboardEvent } from "react";
 
 import { Icon } from "../../shared/parts/icon";
 
@@ -115,13 +115,13 @@ export function TreeView({
 
   const tree = build(paths);
   const isOpen = (node: Node) => toggled[node.path] ?? node.path.split("/").length <= openLevels;
-  const visible: { node: Node; parent: Node | null }[] = [];
-  const walk = (nodes: Node[], parent: Node | null) =>
-    nodes.forEach((node) => {
-      visible.push({ node, parent });
-      if (node.children.length && isOpen(node)) walk(node.children, node);
+  const visible: { node: Node; parent: Node | null; depth: number; place: number; of: number }[] = [];
+  const walk = (nodes: Node[], parent: Node | null, depth: number) =>
+    nodes.forEach((node, index) => {
+      visible.push({ node, parent, depth, place: index + 1, of: nodes.length });
+      if (node.children.length && isOpen(node)) walk(node.children, node, depth + 1);
     });
-  walk(tree, null);
+  walk(tree, null, 0);
   // The one Tab stop: where people were, or the first item if that's gone.
   const stop = visible.some((item) => item.node.path === focused) ? focused : (visible[0]?.node.path ?? null);
 
@@ -166,71 +166,66 @@ export function TreeView({
     event.preventDefault();
   }
 
-  const render = (nodes: Node[], depth: number) =>
-    nodes.map((node) => {
-      const folder = node.children.length > 0;
-      const open = folder && isOpen(node);
-      const chosen = selected === node.path;
-      return (
-        <li
-          key={node.path}
-          role="treeitem"
-          data-path={node.path}
-          aria-label={node.name}
-          aria-expanded={folder ? open : undefined}
-          aria-selected={chosen}
-          tabIndex={node.path === stop ? 0 : -1}
-          onFocus={(event) => {
-            // However it got focus (a screen reader can do it too), the keys start from here.
-            event.stopPropagation();
-            setFocused(node.path);
+  // One flat list: a row holds only its own words, and its level, place and count say where it belongs.
+  const rows = visible.map(({ node, depth, place, of }) => {
+    const folder = node.children.length > 0;
+    const open = folder && isOpen(node);
+    const chosen = selected === node.path;
+    return (
+      <li
+        key={node.path}
+        role="treeitem"
+        data-path={node.path}
+        aria-level={depth + 1}
+        aria-posinset={place}
+        aria-setsize={of}
+        aria-expanded={folder ? open : undefined}
+        aria-selected={chosen}
+        tabIndex={node.path === stop ? 0 : -1}
+        onFocus={() => {
+          // However it got focus (a screen reader can do it too), the keys start from here.
+          setFocused(node.path);
+        }}
+        onClick={() => {
+          setFocused(node.path);
+          choose(node);
+        }}
+        className="outline-none focus-visible:[&>div]:outline-2 focus-visible:[&>div]:-outline-offset-2 focus-visible:[&>div]:outline-[var(--tv-accent)]"
+      >
+        <div
+          className="relative flex min-h-8 cursor-pointer items-center gap-2 pr-2 text-sm hover:bg-[var(--tv-soft)]"
+          style={{
+            paddingLeft: 6 + depth * indent,
+            borderRadius: Math.min(borderRadius, 8),
+            backgroundColor: chosen ? "var(--tv-soft)" : undefined,
+            fontWeight: chosen ? 600 : undefined,
           }}
-          onClick={(event: MouseEvent) => {
-            event.stopPropagation();
-            setFocused(node.path);
-            choose(node);
-          }}
-          className="outline-none focus-visible:[&>div]:outline-2 focus-visible:[&>div]:-outline-offset-2 focus-visible:[&>div]:outline-[var(--tv-accent)]"
         >
-          <div
-            className="relative flex min-h-8 cursor-pointer items-center gap-2 pr-2 text-sm hover:bg-[var(--tv-soft)]"
-            style={{
-              paddingLeft: 6 + depth * indent,
-              borderRadius: Math.min(borderRadius, 8),
-              backgroundColor: chosen ? "var(--tv-soft)" : undefined,
-              fontWeight: chosen ? 600 : undefined,
-            }}
+          {showLines &&
+            Array.from({ length: depth }, (_, level) => (
+              <span
+                key={level}
+                aria-hidden="true"
+                className="absolute inset-y-0 w-px"
+                style={{ left: 13 + level * indent, backgroundColor: borderColor }}
+              />
+            ))}
+          <span
+            className={`shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-90" : ""} ${folder ? "" : "invisible"}`}
+            style={{ color: mutedColor }}
           >
-            {showLines &&
-              Array.from({ length: depth }, (_, level) => (
-                <span
-                  key={level}
-                  aria-hidden="true"
-                  className="absolute inset-y-0 w-px"
-                  style={{ left: 13 + level * indent, backgroundColor: borderColor }}
-                />
-              ))}
-            <span
-              className={`shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-90" : ""} ${folder ? "" : "invisible"}`}
-              style={{ color: mutedColor }}
-            >
-              <Icon d="m9 18 6-6-6-6" className="size-3.5" />
+            <Icon d="m9 18 6-6-6-6" className="size-3.5" />
+          </span>
+          {showIcons && (
+            <span className="shrink-0" style={{ color: folder ? accentColor : mutedColor }}>
+              <Icon d={folder ? FOLDER : FILE} className="size-4" />
             </span>
-            {showIcons && (
-              <span className="shrink-0" style={{ color: folder ? accentColor : mutedColor }}>
-                <Icon d={folder ? FOLDER : FILE} className="size-4" />
-              </span>
-            )}
-            <span className="truncate">{node.name}</span>
-          </div>
-          {open && (
-            <ul role="group" className="m-0 list-none p-0">
-              {render(node.children, depth + 1)}
-            </ul>
           )}
-        </li>
-      );
-    });
+          <span className="truncate">{node.name}</span>
+        </div>
+      </li>
+    );
+  });
 
   return (
     <div
@@ -250,7 +245,7 @@ export function TreeView({
       }
     >
       <ul ref={treeRef} role="tree" aria-label={label} onKeyDown={onKeyDown} className="m-0 list-none p-0">
-        {render(tree, 0)}
+        {rows}
       </ul>
     </div>
   );
