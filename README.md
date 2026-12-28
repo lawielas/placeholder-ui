@@ -74,16 +74,17 @@ Studio links are shareable: the URL keeps your customizations.
 
 ## Components
 
-118 components across blocks, elements, buttons, cards, forms, navigation,
+145 components across blocks, elements, buttons, cards, forms, navigation,
 feedback, overlays, text, charts and backgrounds. Blocks are whole page sections in one
 file that lay out by their own width with container queries: a landing page
 hero, a feature grid, testimonials, a pricing section with a monthly/yearly
 switch, an FAQ on native details elements, a site footer, a sign-in and
 sign-up form with an animated switch and inline errors, an account settings
-panel, and a dashboard overview with
-stats, a chart and an activity feed. Also
-accessible animated charts (bar,
-line/area, donut and sparkline, with keyboard access and data tables), badges, avatars
+panel, a dashboard overview with stats, a chart and an activity feed, a
+contact form, a newsletter sign-up, a call-to-action banner, a logo cloud, a
+team section, a blog list, a cart with totals and a not-found page. Also
+accessible animated charts (bar, line/area, donut, sparkline, ranked bars,
+radar, gauge, heatmap and funnel, with their data in text), badges, avatars
 and avatar groups, a timeline, a usage meter, empty states, a details list, keyboard keys, status
 indicators, a sun-to-moon theme toggle, a typing indicator, emoji ratings, a
 coupon card, sparkle text, "thinking" text with a traveling pulse, a ⌘K
@@ -105,7 +106,10 @@ patterns, scramble, reveal and typewriter text, a marquee,
 multilingual text that animates between translations, an OTP input, a
 password strength meter, accessible tabs, a searchable select, a date picker
 with a calendar, a sortable and searchable data table, a carousel, pagination,
-a file dropzone, radio cards and an auto-growing textarea.
+a file dropzone, radio cards, an auto-growing textarea, a multi-step form,
+date range, color, phone number and multi-select fields, a number stepper,
+product, post, profile and pricing cards, a tree view, a kanban board, an
+event calendar and a chat thread.
 
 For AI assistants, `/llms.txt` is a plain-text guide to the site.
 
