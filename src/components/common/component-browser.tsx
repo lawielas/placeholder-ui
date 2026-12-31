@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { filterComponents, type SearchableComponent } from "@/lib/search";
+import { useEarlyText } from "@/lib/use-early-text";
 
 export interface BrowserItem extends SearchableComponent {
   /** The pre-rendered card (rendered on the server, filtered here). */
@@ -68,6 +69,7 @@ export function ComponentBrowser({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  useEarlyText(inputRef, setQuery);
   const resultsRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusHeading = useRef(false);

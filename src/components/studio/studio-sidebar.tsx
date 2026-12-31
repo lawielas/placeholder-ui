@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 
+import { useEarlyText } from "@/lib/use-early-text";
+
 export type SidebarGroup = {
   id: string;
   label: string;
@@ -53,6 +55,8 @@ function ComponentNav({ groups, onNavigate }: { groups: SidebarGroup[]; onNaviga
   const filterId = useId();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
+  const filterRef = useRef<HTMLInputElement>(null);
+  useEarlyText(filterRef, setQuery);
   const activeSlug = pathname.startsWith("/components/") ? pathname.split("/")[2] : null;
 
   const needle = query.trim().toLowerCase();
@@ -71,6 +75,7 @@ function ComponentNav({ groups, onNavigate }: { groups: SidebarGroup[]; onNaviga
           Filter components
         </label>
         <input
+          ref={filterRef}
           id={filterId}
           type="search"
           value={query}
