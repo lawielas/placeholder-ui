@@ -114,6 +114,9 @@ export function ScrambleText({
     };
   }, [text, characters, duration, startOnView]);
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
     <Tag
       {...props}
@@ -122,8 +125,8 @@ export function ScrambleText({
         onPointerEnter?.(event);
         if (scrambleOnHover) runRef.current();
       }}
-      className={`font-semibold tracking-tight ${font === "mono" ? "font-mono" : ""} ${className}`}
-      style={{ color: textColor, fontSize, lineHeight: 1.2, ...style }}
+      className={`font-semibold tracking-tight [overflow-wrap:anywhere] ${font === "mono" ? "font-mono" : ""} ${className}`}
+      style={{ color: textColor, fontSize: textSize, lineHeight: 1.2, ...style }}
     >
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">

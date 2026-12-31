@@ -71,11 +71,14 @@ export function WordRotate({
   const active = index % Math.max(1, words.length);
   const previous = (active - 1 + words.length) % Math.max(1, words.length);
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
     <Tag
       {...props}
-      className={`font-semibold tracking-tight ${className}`}
-      style={{ color: textColor, fontSize, lineHeight: 1.15, ...style }}
+      className={`font-semibold tracking-tight [overflow-wrap:anywhere] ${className}`}
+      style={{ color: textColor, fontSize: textSize, lineHeight: 1.15, ...style }}
     >
       <span className="sr-only">
         {[prefix, words.join(", "), suffix].filter(Boolean).join(" ")}

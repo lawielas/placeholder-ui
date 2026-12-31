@@ -70,8 +70,11 @@ export function SparkleText({
     return () => clearInterval(timer);
   }, [frequency, sparkleSize]);
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
-    <Tag {...props} className={`relative inline-block font-bold tracking-tight ${className}`} style={{ color: textColor, fontSize, lineHeight: 1.15, ...style }}>
+    <Tag {...props} className={`relative inline-block font-bold tracking-tight [overflow-wrap:anywhere] ${className}`} style={{ color: textColor, fontSize: textSize, lineHeight: 1.15, ...style }}>
       <span aria-hidden="true" className="pointer-events-none absolute -inset-[0.25em] z-10">
         {sparkles.map((sparkle) => (
           <svg

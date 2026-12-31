@@ -51,9 +51,9 @@ export function SectionHeader({ level: Heading, title, eyebrow, subtitle, accent
           {eyebrow}
         </p>
       )}
-      <Heading className="text-3xl font-semibold tracking-tight text-balance @2xl:text-4xl">{title}</Heading>
+      <Heading className="text-3xl font-semibold tracking-tight text-balance [overflow-wrap:anywhere] @2xl:text-4xl">{title}</Heading>
       {subtitle && (
-        <p className="text-lg text-pretty" style={{ color: mutedColor }}>
+        <p className="text-lg text-pretty [overflow-wrap:anywhere]" style={{ color: mutedColor }}>
           {subtitle}
         </p>
       )}

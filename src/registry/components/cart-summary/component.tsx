@@ -135,7 +135,7 @@ export function CartSummary({
 
   return (
     <BlockShell {...props} aria-labelledby={`${id}-title`} backgroundColor={backgroundColor} textColor={textColor}>
-      <Heading ref={headingRef} id={`${id}-title`} tabIndex={-1} className="mb-8 text-3xl font-semibold tracking-tight outline-none">
+      <Heading ref={headingRef} id={`${id}-title`} tabIndex={-1} className="mb-8 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] outline-none">
         {title}
       </Heading>
       <p role="status" className="sr-only">

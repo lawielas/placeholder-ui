@@ -73,6 +73,23 @@ export function PreviewRuntime({ slug }: PreviewRuntimeProps) {
     return () => window.removeEventListener("message", onMessage);
   }, [definition, slug]);
 
+  // Sample links and forms point at pages that don't exist here, and following
+  // one would replace the preview. On window, so components' own handlers run first.
+  useEffect(() => {
+    function stay(event: Event) {
+      if (event.type === "submit") return event.preventDefault();
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (link && !link.getAttribute("href")!.startsWith("#")) event.preventDefault();
+    }
+
+    window.addEventListener("click", stay);
+    window.addEventListener("submit", stay);
+    return () => {
+      window.removeEventListener("click", stay);
+      window.removeEventListener("submit", stay);
+    };
+  }, []);
+
   // Report the content height so the studio can size the frame to fit.
   useEffect(() => {
     const content = contentRef.current;

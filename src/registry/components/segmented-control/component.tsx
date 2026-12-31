@@ -69,23 +69,32 @@ export function SegmentedControl({
     const target = labelsRef.current[selected];
     const thumb = thumbRef.current;
     if (!target || !thumb) return;
-    thumb.style.width = `${target.offsetWidth}px`;
-    thumb.style.transform = `translateX(${target.offsetLeft}px)`;
-    thumb.style.opacity = "1";
+    const place = () => {
+      thumb.style.width = `${target.offsetWidth}px`;
+      thumb.style.height = `${target.offsetHeight}px`;
+      thumb.style.transform = `translate(${target.offsetLeft}px, ${target.offsetTop}px)`;
+      thumb.style.opacity = "1";
+    };
+    place();
+    // Options wrap when there isn't room, so follow them as the width changes.
+    if (typeof ResizeObserver === "undefined" || !thumb.parentElement) return;
+    const observer = new ResizeObserver(place);
+    observer.observe(thumb.parentElement);
+    return () => observer.disconnect();
   }, [selected, optionsText, size]);
 
   return (
-    <fieldset {...props} className={className} style={style}>
+    <fieldset {...props} className={`min-w-0 ${className}`} style={style}>
       <legend className="sr-only">{label}</legend>
       <div
-        className="relative inline-flex p-1"
+        className="relative inline-flex max-w-full flex-wrap p-1"
         style={{ backgroundColor: trackColor, borderRadius: borderRadius + 4 }}
       >
         <span
           ref={thumbRef}
           aria-hidden="true"
-          className={`absolute top-1 bottom-1 left-0 opacity-0 shadow-sm ${
-            animate ? "transition-[transform,width] duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none" : ""
+          className={`absolute top-0 left-0 opacity-0 shadow-sm ${
+            animate ? "transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:transition-none" : ""
           }`}
           style={{ backgroundColor: thumbColor, borderRadius }}
         />

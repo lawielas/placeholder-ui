@@ -66,15 +66,18 @@ export function GradientText({
     return () => animation.cancel();
   }, [animate, duration]);
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
     <Tag
       {...props}
       ref={ref as never}
-      className={`bg-clip-text leading-tight text-balance text-transparent ${className}`}
+      className={`bg-clip-text leading-tight [overflow-wrap:anywhere] text-balance text-transparent ${className}`}
       style={{
         backgroundImage: `linear-gradient(${angle}deg, ${colorFrom}, ${colorVia}, ${colorTo}, ${colorFrom})`,
         backgroundSize: animate ? "200% 100%" : "100% 100%",
-        fontSize,
+        fontSize: textSize,
         fontWeight: Number(fontWeight),
         letterSpacing,
         ...style,

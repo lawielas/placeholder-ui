@@ -296,6 +296,9 @@ export function TranslateText({
     );
   }
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
     <div
       {...props}
@@ -311,8 +314,8 @@ export function TranslateText({
       }}
     >
       <Tag
-        className="w-full font-semibold tracking-tight"
-        style={{ fontSize, lineHeight: 1.2 }}
+        className="w-full font-semibold tracking-tight [overflow-wrap:anywhere]"
+        style={{ fontSize: textSize, lineHeight: 1.2 }}
       >
         {primary && (
           <span className="sr-only" lang={primary.lang} dir={primary.dir}>
