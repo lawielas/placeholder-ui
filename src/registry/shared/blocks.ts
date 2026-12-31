@@ -38,6 +38,18 @@ export function headingLevelControl(follows: string, group = "Layout") {
   };
 }
 
+/** The same control for blocks whose title is their only heading. */
+export const titleLevelControl = {
+  key: "headingLevel" as const,
+  label: "Heading Level",
+  type: "select" as const,
+  group: "Layout",
+  options: [
+    { label: "h2", value: "h2" },
+    { label: "h1", value: "h1" },
+  ],
+};
+
 export const blockColorSchema = {
   backgroundColor: hexColor,
   textColor: hexColor,
