@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import {
   FAMILIES,
@@ -10,6 +10,7 @@ import {
   type Feeling,
 } from "../types";
 import { ColorCard } from "./swatches";
+import { useEarlyText } from "@/lib/use-early-text";
 
 const chip =
   "rounded-full border border-line px-3 py-1 text-sm font-medium text-ink-soft transition-colors hover:border-line-strong aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-strong";
@@ -17,6 +18,8 @@ const chip =
 /** Every color, filtered by name, family and feeling, grouped by family. */
 export function ColorBrowser({ colors }: { colors: Color[] }) {
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEarlyText(searchRef, setQuery);
   const [family, setFamily] = useState<Family | null>(null);
   const [feeling, setFeeling] = useState<Feeling | null>(null);
   const searchId = useId();
@@ -44,6 +47,7 @@ export function ColorBrowser({ colors }: { colors: Color[] }) {
           </label>
           <input
             id={searchId}
+            ref={searchRef}
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
