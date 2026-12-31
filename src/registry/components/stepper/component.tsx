@@ -59,6 +59,10 @@ export function Stepper({
   const [internal, setInternal] = useState(Math.min(currentStep, steps.length - 1));
   const current = Math.min(stepProp ?? internal, steps.length - 1);
   const vertical = orientation === "vertical";
+  // Too many labels for a phone: there, one line under the circles names the current step.
+  const crowded = !vertical && steps.length > 4;
+  // On a narrow screen the circles shrink together, leaving room for the lines between.
+  const circle = vertical ? size : `min(${size}px, ${Math.round(72 / steps.length)}cqw)`;
 
   function go(next: number) {
     const clamped = Math.max(0, Math.min(steps.length - 1, next));
@@ -67,7 +71,7 @@ export function Stepper({
   }
 
   return (
-    <div {...props} className={`w-full max-w-xl space-y-6 ${className}`} style={style}>
+    <div {...props} className={`@container w-full max-w-xl space-y-6 ${className}`} style={style}>
       <ol aria-label="Progress" className={`flex ${vertical ? "flex-col" : "items-start"}`}>
         {steps.map((label, index) => {
           const done = index < current;
@@ -78,14 +82,14 @@ export function Stepper({
               key={`${label}-${index}`}
               aria-current={active ? "step" : undefined}
               // Labels sit under their circles: left-aligned, the last one right-aligned.
-              className={`relative flex ${vertical ? "gap-3 pb-6 last:pb-0" : "flex-1 flex-col items-start text-left last:flex-none last:items-end last:text-right"}`}
+              className={`relative flex ${vertical ? "gap-3 pb-6 last:pb-0" : "min-w-0 flex-1 flex-col items-start text-left last:flex-none last:items-end last:text-right"}`}
             >
               <div className={`flex items-center ${vertical ? "flex-col self-stretch" : "w-full"}`}>
                 <span
                   className="relative z-10 grid shrink-0 place-items-center rounded-full border-2 text-sm font-semibold transition-colors duration-300 motion-reduce:transition-none"
                   style={{
-                    width: size,
-                    height: size,
+                    width: circle,
+                    height: circle,
                     borderColor: done || active ? activeColor : inactiveColor,
                     backgroundColor: done ? activeColor : "transparent",
                     color: done ? activeTextColor : active ? activeColor : labelColor,
@@ -93,7 +97,7 @@ export function Stepper({
                   }}
                 >
                   {done ? (
-                    <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-1/2" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 12.5l4.5 4.5L19 7.5" />
                     </svg>
                   ) : (
@@ -103,7 +107,7 @@ export function Stepper({
                 {!last && (
                   <span
                     aria-hidden="true"
-                    className={`relative overflow-hidden rounded-full ${vertical ? "my-1 w-0.5 flex-1" : "mx-2 h-0.5 flex-1"}`}
+                    className={`relative overflow-hidden rounded-full ${vertical ? "my-1 w-0.5 flex-1" : `h-0.5 flex-1 ${crowded ? "mx-1 @md:mx-2" : "mx-2"}`}`}
                     style={{ backgroundColor: inactiveColor, minHeight: vertical ? 16 : undefined }}
                   >
                     <span
@@ -118,7 +122,7 @@ export function Stepper({
                 )}
               </div>
               <span
-                className={`text-sm ${active ? "font-semibold" : "font-medium"} ${vertical ? "pt-1.5" : "mt-2"}`}
+                className={`text-sm ${active ? "font-semibold" : "font-medium"} ${vertical ? "pt-1.5" : "mt-2 max-w-full [overflow-wrap:anywhere]"} ${crowded ? "@max-md:sr-only" : ""}`}
                 style={{ color: labelColor }}
               >
                 {label}
@@ -128,6 +132,11 @@ export function Stepper({
           );
         })}
       </ol>
+      {crowded && (
+        <p aria-hidden="true" className="-mt-3 text-sm font-semibold @md:hidden" style={{ color: labelColor }}>
+          {current + 1}. {steps[current]}
+        </p>
+      )}
 
       {showControls && (
         <div className="flex justify-between gap-3">

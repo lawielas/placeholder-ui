@@ -95,11 +95,14 @@ export function TypewriterText({
 
   const typed = (phrases[state.index] ?? "").slice(0, state.length);
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
     <Tag
       {...props}
-      className={`font-semibold tracking-tight ${className}`}
-      style={{ color: textColor, fontSize, lineHeight: 1.15, ...style }}
+      className={`font-semibold tracking-tight [overflow-wrap:anywhere] ${className}`}
+      style={{ color: textColor, fontSize: textSize, lineHeight: 1.15, ...style }}
     >
       <span className="sr-only">
         {prefix} {phrases.join(", ")}

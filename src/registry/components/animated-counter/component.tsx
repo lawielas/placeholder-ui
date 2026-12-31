@@ -110,11 +110,14 @@ export function AnimatedCounter({
     // format/finalText derive from these values.
   }, [value, prefix, suffix, decimals, separator, duration, easing, startOnView]);
 
+  // Big numbers get smaller on a phone, more so with more digits, instead of running off the side.
+  const textSize = `min(${fontSize}px, ${Math.min(18, Math.floor(130 / finalText.length))}vw)`;
+
   return (
     <div {...props} className={`text-center ${className}`} style={style}>
       <p
         className="font-semibold tracking-tight tabular-nums"
-        style={{ color: valueColor, fontSize, lineHeight: 1.05 }}
+        style={{ color: valueColor, fontSize: textSize, lineHeight: 1.05 }}
       >
         <span className="sr-only">{finalText}</span>
         <span ref={numberRef} aria-hidden="true">

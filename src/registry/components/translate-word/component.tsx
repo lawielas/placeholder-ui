@@ -236,6 +236,9 @@ export function TranslateWord({
     return () => observer.disconnect();
   }, [active, wordsKey, fontSize]);
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
     <div
       {...props}
@@ -251,8 +254,8 @@ export function TranslateWord({
       }}
     >
       <Tag
-        className="font-semibold tracking-tight"
-        style={{ fontSize, lineHeight: 1.25 }}
+        className="font-semibold tracking-tight [overflow-wrap:anywhere]"
+        style={{ fontSize: textSize, lineHeight: 1.25 }}
       >
         <span className="sr-only">
           {prefix && <>{prefix} </>}

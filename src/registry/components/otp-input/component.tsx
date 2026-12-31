@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useId,
   useRef,
   useState,
@@ -121,15 +122,15 @@ export function OtpInput({
   const middle = Math.ceil(length / 2);
 
   return (
-    <fieldset {...props} aria-labelledby={labelId} className={`space-y-2 ${className}`} style={style}>
+    <fieldset {...props} aria-labelledby={labelId} className={`min-w-0 space-y-2 ${className}`} style={style}>
       <legend id={labelId} className="mb-2 text-sm font-medium" style={{ color: labelColor }}>
         {label}
       </legend>
       <div className="flex items-center gap-2">
         {cells.map((digit, index) => (
-          <div key={index} className="flex items-center gap-2">
+          <Fragment key={index}>
             {splitInMiddle && index === middle && (
-              <span aria-hidden="true" className="h-0.5 w-3 rounded-full" style={{ backgroundColor: borderColor }} />
+              <span aria-hidden="true" className="h-0.5 w-3 shrink-0 rounded-full" style={{ backgroundColor: borderColor }} />
             )}
             <input
               ref={(element) => {
@@ -153,13 +154,14 @@ export function OtpInput({
               autoComplete={index === 0 ? "one-time-code" : "off"}
               pattern="[0-9]*"
               aria-label={`Digit ${index + 1} of ${length}`}
-              className={`border-2 text-center text-xl font-semibold tabular-nums caret-transparent outline-none transition-[border-color,transform,box-shadow] duration-200 focus:shadow-[0_0_0_4px_var(--otp-ring)] motion-reduce:transition-none ${
+              // Boxes shrink together when a long code meets a narrow screen.
+              className={`min-w-0 border-2 text-center text-xl font-semibold tabular-nums caret-transparent outline-none transition-[border-color,transform,box-shadow] duration-200 focus:shadow-[0_0_0_4px_var(--otp-ring)] motion-reduce:transition-none ${
                 digit ? "scale-105" : "scale-100"
               }`}
               style={
                 {
                   width: boxSize,
-                  height: boxSize * 1.15,
+                  aspectRatio: "1 / 1.15",
                   borderRadius,
                   color: textColor,
                   backgroundColor,
@@ -168,7 +170,7 @@ export function OtpInput({
                 } as CSSProperties
               }
             />
-          </div>
+          </Fragment>
         ))}
       </div>
       <p aria-live="polite" className="sr-only">

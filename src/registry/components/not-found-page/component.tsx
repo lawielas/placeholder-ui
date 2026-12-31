@@ -93,7 +93,7 @@ export function NotFoundPage({
             {code}
           </p>
         )}
-        <Heading className="text-3xl font-semibold tracking-tight text-balance @2xl:text-4xl">{title}</Heading>
+        <Heading className="text-3xl font-semibold tracking-tight text-balance [overflow-wrap:anywhere] @2xl:text-4xl">{title}</Heading>
         {text && (
           <p className="text-lg text-pretty" style={{ color: mutedColor }}>
             {text}
