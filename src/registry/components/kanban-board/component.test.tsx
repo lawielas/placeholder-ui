@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { KanbanBoard } from "./component";
@@ -45,6 +45,22 @@ describe("KanbanBoard", () => {
     fireEvent.drop(item("B"), { dataTransfer });
     expect(cards(0)).toEqual(["A", "D", "B", "C"]);
     expect(cards(1)).toEqual([]);
+  });
+
+  it("lands a card dropped before the last move was drawn", () => {
+    render(<KanbanBoard columns={columns} />);
+    const item = (title: string) => screen.getByText(title).closest("li")!;
+    const fire = (title: string, type: string) =>
+      item(title).dispatchEvent(
+        Object.assign(new Event(type, { bubbles: true, cancelable: true }), { dataTransfer: { setData: vi.fn() } }),
+      );
+    // One act: React draws nothing in between, like a quick drop in a browser.
+    act(() => {
+      fire("D", "dragstart");
+      fire("B", "dragover");
+      fire("B", "drop");
+    });
+    expect(cards(0)).toEqual(["A", "D", "B", "C"]);
   });
 
   it("adds cards", () => {

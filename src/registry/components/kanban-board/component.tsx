@@ -91,6 +91,8 @@ export function KanbanBoard({
   const [dragged, setDragged] = useState<number | null>(null);
   /** Where a dragged card would land: before this card, or at the column's end. */
   const [target, setTarget] = useState<{ column: number; index: number } | null>(null);
+  const held = useRef<number | null>(null);
+  const landing = useRef<{ column: number; index: number } | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
   const [focus, setFocus] = useState<{ card: number; button: "left" | "right" } | null>(null);
 
@@ -145,18 +147,26 @@ export function KanbanBoard({
     setFocus({ card: card.id, button });
   }
 
+  // A drop can follow the last move before React has drawn it, so the refs say what's true now.
+  function aim(card: number | null, place: { column: number; index: number } | null) {
+    held.current = card;
+    landing.current = place;
+    setDragged(card);
+    setTarget(place);
+  }
+
   function over(event: DragEvent, column: number, index: number) {
-    if (dragged === null) return;
+    if (held.current === null) return;
     event.preventDefault();
     event.stopPropagation();
-    if (target?.column !== column || target.index !== index) setTarget({ column, index });
+    event.dataTransfer.dropEffect = "move";
+    if (landing.current?.column !== column || landing.current.index !== index) aim(held.current, { column, index });
   }
 
   function drop(event: DragEvent) {
     event.preventDefault();
-    if (dragged !== null && target) move(dragged, target.column, target.index);
-    setDragged(null);
-    setTarget(null);
+    if (held.current !== null && landing.current) move(held.current, landing.current.column, landing.current.index);
+    aim(null, null);
   }
 
   function add(event: FormEvent<HTMLFormElement>, column: number) {
@@ -230,12 +240,9 @@ export function KanbanBoard({
                     onDragStart={(event) => {
                       event.dataTransfer.effectAllowed = "move";
                       event.dataTransfer.setData("text/plain", card.title);
-                      setDragged(card.id);
+                      aim(card.id, null);
                     }}
-                    onDragEnd={() => {
-                      setDragged(null);
-                      setTarget(null);
-                    }}
+                    onDragEnd={() => aim(null, null)}
                     onDragOver={(event) => over(event, columnIndex, index)}
                     onKeyDown={(event) => onCardKeyDown(event, card, columnIndex)}
                     className="flex cursor-grab items-start gap-1 border py-1.5 pr-1.5 pl-3 text-sm shadow-xs active:cursor-grabbing"

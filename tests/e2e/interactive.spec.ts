@@ -48,6 +48,8 @@ test("kanban board: a card can be dragged to another column", async ({ page }) =
   await page.mouse.move(from.x + 10, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(to.x + 30, to.y + to.height / 2, { steps: 10 });
+  // WebKit can skip the last move before a stop; like a hand settling, move a little more.
+  await page.mouse.move(to.x + 32, to.y + to.height / 2 + 1, { steps: 2 });
   await page.mouse.up();
   await expect(doing.getByRole("listitem")).toHaveCount(3);
   await expect(doing.getByRole("listitem").first()).toContainText("Check contrast in dark mode");
