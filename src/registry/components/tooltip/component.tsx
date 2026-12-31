@@ -34,19 +34,20 @@ export const tooltipDefaults: TooltipConfig = {
 
 type TooltipProps = Partial<TooltipConfig> & Omit<HTMLAttributes<HTMLSpanElement>, "children">;
 
-// Where the tooltip sits, and the edge it grows from.
+// Where the tooltip sits, and the edge it grows from. Phones have no room
+// beside the trigger, so left and right sit on top there.
 const PLACEMENT = {
   top: { box: "bottom-full left-1/2 -translate-x-1/2 pb-2", origin: "bottom", shift: "translate-y-1" },
   bottom: { box: "top-full left-1/2 -translate-x-1/2 pt-2", origin: "top", shift: "-translate-y-1" },
-  left: { box: "right-full top-1/2 -translate-y-1/2 pr-2", origin: "right", shift: "translate-x-1" },
-  right: { box: "left-full top-1/2 -translate-y-1/2 pl-2", origin: "left", shift: "-translate-x-1" },
+  left: { box: "max-sm:bottom-full max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:pb-2 sm:top-1/2 sm:right-full sm:-translate-y-1/2 sm:pr-2", origin: "right", shift: "translate-x-1" },
+  right: { box: "max-sm:bottom-full max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:pb-2 sm:top-1/2 sm:left-full sm:-translate-y-1/2 sm:pl-2", origin: "left", shift: "-translate-x-1" },
 };
 
 const ARROW = {
   top: "top-full left-1/2 -translate-x-1/2 -translate-y-1/2",
   bottom: "bottom-full left-1/2 -translate-x-1/2 translate-y-1/2",
-  left: "left-full top-1/2 -translate-x-1/2 -translate-y-1/2",
-  right: "right-full top-1/2 translate-x-1/2 -translate-y-1/2",
+  left: "max-sm:top-full max-sm:left-1/2 sm:top-1/2 sm:left-full -translate-x-1/2 -translate-y-1/2",
+  right: "max-sm:top-full max-sm:left-1/2 max-sm:-translate-x-1/2 sm:top-1/2 sm:right-full sm:translate-x-1/2 -translate-y-1/2",
 };
 
 /**

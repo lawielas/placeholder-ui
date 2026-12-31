@@ -110,18 +110,21 @@ export function RevealText({
     };
   }, [text, splitBy, effect, stagger, duration, startOnView]);
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
     <Tag
       {...props}
       ref={ref as never}
-      className={`font-semibold tracking-tight text-balance ${className}`}
-      style={{ color: textColor, fontSize, lineHeight: 1.15, ...style }}
+      className={`font-semibold tracking-tight [overflow-wrap:anywhere] text-balance ${className}`}
+      style={{ color: textColor, fontSize: textSize, lineHeight: 1.15, ...style }}
     >
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {words.map((word, wordIndex) => (
           <span key={wordIndex}>
-            <span className="inline-block whitespace-nowrap">
+            <span className="inline-block">
               {splitBy === "letters" ? (
                 [...word].map((letter, letterIndex) => (
                   <span key={letterIndex} data-piece="" className="inline-block">

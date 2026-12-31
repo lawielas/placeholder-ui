@@ -156,9 +156,9 @@ export function DashboardOverview({
       className={`@container w-full ${className}`}
       style={{ backgroundColor, color: textColor, ...style }}
     >
-      <div className="mx-auto grid max-w-6xl gap-5 p-5 @3xl:p-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 p-5 @3xl:p-8">
         <header className="flex flex-wrap items-end justify-between gap-2">
-          <Heading className="text-2xl font-semibold tracking-tight">{title}</Heading>
+          <Heading className="min-w-0 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{title}</Heading>
           {subtitle && (
             <p className="text-sm" style={{ color: mutedColor }}>
               {subtitle}
@@ -196,10 +196,10 @@ export function DashboardOverview({
           </dl>
         )}
 
-        <div className={`grid gap-5 ${showActivity && feed.length > 0 ? "@4xl:grid-cols-[1.6fr_1fr]" : ""}`}>
+        <div className={`grid grid-cols-1 gap-5 ${showActivity && feed.length > 0 ? "@4xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : ""}`}>
           <figure className="m-0 flex flex-col gap-4 border p-5" style={card}>
             <figcaption>
-              <SubHeading className="text-base font-semibold">{chartTitle}</SubHeading>
+              <SubHeading className="text-base font-semibold [overflow-wrap:anywhere]">{chartTitle}</SubHeading>
             </figcaption>
 
             {/* The bars are a picture of the table below, which screen readers read instead. */}
@@ -241,7 +241,9 @@ export function DashboardOverview({
               ))}
             </div>
 
-            <table className="sr-only">
+            {/* On a wrapper: a table ignores sr-only's width and would widen the page. */}
+            <div className="sr-only">
+            <table>
               <caption>{chartTitle}</caption>
               <thead>
                 <tr>
@@ -261,6 +263,7 @@ export function DashboardOverview({
                 ))}
               </tbody>
             </table>
+            </div>
           </figure>
 
           {showActivity && feed.length > 0 && (

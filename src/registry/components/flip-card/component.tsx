@@ -112,7 +112,7 @@ export function FlipCard({
     >
       <div
         data-flipped={flipped || undefined}
-        className="grid transition-transform ease-[cubic-bezier(0.22,1,0.36,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
+        className="grid grid-cols-1 transition-transform ease-[cubic-bezier(0.22,1,0.36,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
         style={{ transitionDuration: `${duration}ms`, transform: `${rotate}(${flipped ? 180 : 0}deg)` }}
       >
         <section
@@ -122,7 +122,7 @@ export function FlipCard({
           style={{ ...face, backgroundColor: frontColor, color: frontTextColor }}
         >
           {frontEyebrow && <p className="text-xs font-semibold tracking-widest uppercase opacity-90">{frontEyebrow}</p>}
-          <h3 className="text-3xl font-semibold tracking-tight">{frontTitle}</h3>
+          <h3 className="text-3xl font-semibold tracking-tight [overflow-wrap:anywhere]">{frontTitle}</h3>
           {frontText && <p className="leading-relaxed">{frontText}</p>}
           <button ref={frontButton} type="button" onClick={() => flip(true, true)} className={button} style={{ outlineColor: frontTextColor }}>
             {flipLabel}
@@ -138,7 +138,7 @@ export function FlipCard({
           className="flex flex-col gap-2 border border-black/10 p-6 shadow-xl [grid-area:1/1]"
           style={{ ...face, backgroundColor: backColor, color: backTextColor, transform: `${rotate}(180deg)` }}
         >
-          <h3 className="text-xl font-semibold tracking-tight">{backTitle}</h3>
+          <h3 className="text-xl font-semibold tracking-tight [overflow-wrap:anywhere]">{backTitle}</h3>
           {backText && <p className="leading-relaxed">{backText}</p>}
           <button ref={backButton} type="button" onClick={() => flip(false, true)} className={button} style={{ outlineColor: backTextColor }}>
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

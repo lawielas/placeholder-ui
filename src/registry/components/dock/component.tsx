@@ -96,7 +96,6 @@ export function Dock({
           (1 + (magnification / 100 - 1) * Math.sin((pull * Math.PI) / 2));
       }
       icon.style.width = `${size}px`;
-      icon.style.height = `${size}px`;
     }
   }
 
@@ -104,7 +103,7 @@ export function Dock({
     <nav
       {...props}
       aria-label="Dock"
-      className={`inline-flex ${className}`}
+      className={`inline-flex max-w-full min-w-0 ${className}`}
       style={{ ...style }}
     >
       <ul
@@ -121,30 +120,29 @@ export function Dock({
           if (event.pointerType !== "mouse") resize(null);
         }}
         onPointerCancel={() => resize(null)}
-        className="flex touch-pan-y items-end gap-2 border p-2 shadow-xl"
+        className="flex min-w-0 touch-pan-y items-end gap-2 border p-2 shadow-xl"
         style={{
           backgroundColor: `color-mix(in srgb, ${backgroundColor} 80%, transparent)`,
           borderColor: "rgb(0 0 0 / 0.08)",
           borderRadius,
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
-          minHeight: baseSize + 16,
         }}
       >
         {entries.map((entry, index) => (
           <li
             key={`${entry.label}-${index}`}
-            className="group/dock relative flex"
+            className="group/dock relative flex min-w-0"
           >
             <a
               href={entry.href}
               aria-label={entry.label}
               data-dock-icon=""
-              className="grid place-items-center shadow-sm transition-[width,height] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+              // Square, and free to shrink so a full dock still fits a phone.
+              className="grid aspect-square min-w-0 place-items-center shadow-sm transition-[width] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
               style={
                 {
                   width: baseSize,
-                  height: baseSize,
                   borderRadius: borderRadius * 0.6,
                   backgroundColor: iconBackground,
                   color: iconColor,

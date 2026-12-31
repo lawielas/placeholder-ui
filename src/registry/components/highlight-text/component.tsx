@@ -98,11 +98,14 @@ export function HighlightText({
     };
   }, [variant, duration, delay, startOnView, height]);
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
     <Tag
       {...props}
-      className={`font-semibold tracking-tight text-balance ${className}`}
-      style={{ color: textColor, fontSize, lineHeight: 1.25, ...style }}
+      className={`font-semibold tracking-tight [overflow-wrap:anywhere] text-balance ${className}`}
+      style={{ color: textColor, fontSize: textSize, lineHeight: 1.25, ...style }}
     >
       {before && <>{before} </>}
       <mark

@@ -62,17 +62,20 @@ export function ShinyText({
 
   const half = shineWidth / 2;
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 18vw)`;
+
   return (
     <Tag
       {...props}
       ref={ref as never}
-      className={`bg-clip-text tracking-tight text-transparent ${className}`}
+      className={`bg-clip-text tracking-tight [overflow-wrap:anywhere] text-transparent ${className}`}
       style={{
         // The base color shows when the sheen is off-screen or animation is off.
         backgroundImage: `linear-gradient(110deg, ${textColor} ${50 - half}%, ${shineColor} 50%, ${textColor} ${50 + half}%)`,
         backgroundSize: "250% 100%",
         backgroundPosition: animate ? "150% 0" : "-50% 0",
-        fontSize,
+        fontSize: textSize,
         fontWeight: Number(fontWeight),
         lineHeight: 1.15,
         ...style,

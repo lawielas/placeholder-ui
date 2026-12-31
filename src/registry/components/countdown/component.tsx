@@ -115,6 +115,9 @@ export function Countdown({
   const parts = split(remaining ?? 0).filter((part) => showSeconds || part.key !== "seconds");
   const minuteKey = remaining === null ? "" : spoken(split(remaining));
 
+  // Big text gets smaller on a phone instead of running off the side.
+  const textSize = `min(${fontSize}px, 11vw)`;
+
   return (
     <div {...props} className={`inline-flex flex-col items-center gap-3 text-center ${className}`} style={{ color: textColor, ...style }}>
       {label && !done && <p className="text-sm font-semibold tracking-wide uppercase opacity-90">{label}</p>}
@@ -124,7 +127,7 @@ export function Countdown({
       </div>
 
       {done ? (
-        <p aria-hidden="true" className="font-semibold tracking-tight" style={{ fontSize }}>
+        <p aria-hidden="true" className="font-semibold tracking-tight" style={{ fontSize: textSize }}>
           {endText}
         </p>
       ) : (
@@ -134,7 +137,7 @@ export function Countdown({
             return (
               <div key={part.key} className="flex items-start">
                 {variant === "inline" && index > 0 && (
-                  <span className="px-1 font-semibold opacity-60" style={{ fontSize }}>
+                  <span className="px-1 font-semibold opacity-60" style={{ fontSize: textSize }}>
                     :
                   </span>
                 )}
@@ -142,7 +145,7 @@ export function Countdown({
                   <span
                     className={`relative flex overflow-hidden font-semibold tabular-nums ${variant === "cards" ? "rounded-xl px-3 py-2 shadow-lg" : ""}`}
                     style={{
-                      fontSize,
+                      fontSize: textSize,
                       lineHeight: 1.1,
                       backgroundColor: variant === "cards" ? cardColor : undefined,
                       color: variant === "cards" ? cardTextColor : undefined,
