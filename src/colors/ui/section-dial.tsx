@@ -79,7 +79,7 @@ export function SectionDial({ sections }: { sections: DialSection[] }) {
     if (!heading.hasAttribute("tabindex"))
       heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
-    window.history.replaceState(window.history.state, "", `#${id}`);
+    window.history.replaceState(null, "", `#${id}`);
   }
 
   const current = position;

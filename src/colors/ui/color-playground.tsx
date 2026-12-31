@@ -109,8 +109,10 @@ export function ColorPlayground() {
     );
     if (fonts.heading) query.set("heading", fonts.heading);
     if (fonts.body) query.set("body", fonts.body);
+    // null, not history.state: Next.js skips calls that carry its own state,
+    // and later writes the address it remembers back over this one.
     window.history.replaceState(
-      window.history.state,
+      null,
       "",
       `${window.location.pathname}?${query}`,
     );

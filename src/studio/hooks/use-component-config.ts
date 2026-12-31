@@ -60,8 +60,9 @@ export function useComponentConfig<
     const url = `${pathname}${search ? `?${search}` : ""}${hash}`;
 
     if (url !== `${pathname}${window.location.search}${hash}`) {
-      // Keep Next.js' history state so back/forward keep working.
-      window.history.replaceState(window.history.state, "", url);
+      // null, not history.state: Next.js adds its own state for back/forward. Given its
+      // state, it skips the call and later writes the old address back over this one.
+      window.history.replaceState(null, "", url);
     }
     // Remember this studio so "Open studio" can bring people back to it.
     saveLastStudio(definition.id, search);
