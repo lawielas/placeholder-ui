@@ -104,7 +104,7 @@ export function ComponentStudio<T extends ComponentConfig>({
     const url = new URL(window.location.href);
     if (kitEnabled) url.searchParams.set("kit", encodeKit(kit));
     else url.searchParams.delete("kit");
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
   }, [kit, kitEnabled, kitLoaded]);
 
   // Apply the kit (light or dark set, following the preview); when it's
@@ -138,7 +138,7 @@ export function ComponentStudio<T extends ComponentConfig>({
     const url = new URL(window.location.href);
     if (id) url.searchParams.set("typeface", id);
     else url.searchParams.delete("typeface");
-    window.history.replaceState(window.history.state, "", url);
+    window.history.replaceState(null, "", url);
     saveLastStudio(definition.id, url.search);
   }
 
